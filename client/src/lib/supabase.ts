@@ -1,17 +1,29 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const SUPABASE_URL =
-  import.meta.env.VITE_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '';
+const rawUrl = (
+  import.meta.env.VITE_SUPABASE_URL ||
+  import.meta.env.PUBLIC_SUPABASE_URL ||
+  ''
+).trim();
+const rawKey = (
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  import.meta.env.PUBLIC_SUPABASE_ANON_KEY ||
+  ''
+).trim();
 
-export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+let client: SupabaseClient | null = null;
+if (rawUrl.startsWith('http') && rawKey.length > 0) {
+  try {
+    client = createClient(rawUrl, rawKey, {
       realtime: { params: { eventsPerSecond: 20 } }
-    })
-  : null;
+    });
+  } catch (err) {
+    console.error('Supabase init error:', err);
+  }
+}
+
+export const supabase = client;
+export const isSupabaseConfigured = Boolean(client);
 
 export function calculateElo(
   ratingA: number,
