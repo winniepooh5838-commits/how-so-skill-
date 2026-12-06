@@ -587,7 +587,7 @@
           type="button"
           disabled={!isSupabaseConfigured}
           onclick={joinQueue}
-          class="rounded-xl bg-[#ebbbff] hover:bg-[#f2d1ff] disabled:opacity-40 py-3.5 font-extrabold text-[#0a0a0a] transition cursor-pointer"
+          class="btn-primary rounded-xl disabled:opacity-40 py-3.5 font-extrabold cursor-pointer"
         >
           Find Match ({selectedTimeControl})
         </button>

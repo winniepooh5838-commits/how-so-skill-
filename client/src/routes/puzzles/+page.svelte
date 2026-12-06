@@ -211,7 +211,7 @@
         <button
           type="button"
           onclick={pickNextPuzzle}
-          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#ebbbff] hover:bg-[#f2d1ff] py-2.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+          class="btn-primary flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold cursor-pointer"
         >
           <span>Next Puzzle</span>
           <Icons8 name="forward" color="111111" size={14} />

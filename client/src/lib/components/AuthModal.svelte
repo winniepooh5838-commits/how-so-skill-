@@ -127,7 +127,7 @@
         <button
           type="submit"
           disabled={submitting}
-          class="w-full rounded-lg bg-[#ebbbff] hover:bg-[#f2d1ff] disabled:opacity-50 py-2.5 text-sm font-bold text-[#0a0a0a] transition cursor-pointer"
+          class="btn-primary w-full rounded-xl disabled:opacity-50 py-2.5 text-sm font-bold cursor-pointer"
         >
           {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
         </button>

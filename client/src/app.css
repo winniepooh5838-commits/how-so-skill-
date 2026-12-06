@@ -2,6 +2,26 @@
 
 :root {
   color-scheme: dark;
+  --primary: #ebbbff;
+  --button-primary-gradient-top: oklch(from var(--primary) calc(l + 0.08) calc(c + 0.0006) calc(h - 0.09));
+  --button-primary-gradient-bottom: var(--primary);
+  --button-primary-gradient-hover-top: oklch(from var(--primary) calc(l + 0.1) c h);
+  --button-primary-gradient-hover-bottom: oklch(from var(--primary) calc(l + 0.02) c h);
+}
+
+.btn-primary {
+  background-image: linear-gradient(to bottom, var(--button-primary-gradient-top), var(--button-primary-gradient-bottom));
+  color: #0a0a0a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: all 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-image: linear-gradient(to bottom, var(--button-primary-gradient-hover-top), var(--button-primary-gradient-hover-bottom));
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 body {
