@@ -119,7 +119,10 @@
             : 'text-[#d4d4d8] hover:bg-[#151517] hover:text-white'}"
           title={collapsed ? item.label : undefined}
         >
-          <Icon class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}" />
+          <Icon
+            class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
+            fill={active ? 'currentColor' : 'none'}
+          />
           {#if !collapsed}
             <span>{item.label}</span>
           {/if}
@@ -135,7 +138,10 @@
             ? 'bg-[#1c1c1f] text-white'
             : 'text-[#d4d4d8] hover:bg-[#151517] hover:text-white'}"
         >
-          <User class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
+          <User
+            class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
+            fill={profileActive ? 'currentColor' : 'none'}
+          />
           {#if !collapsed}
             <span>Profile</span>
           {/if}
