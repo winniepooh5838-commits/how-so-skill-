@@ -61,8 +61,8 @@
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
-      <span class="inline-flex items-center gap-1 rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
-        <Icons8 name="lightning-bolt" color="ebbbff" size={12} />
+      <span class="inline-flex items-center gap-1.5 rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
+        <img src="/elo-icon.png" alt="Elo" class="h-3.5 w-3.5 object-contain select-none pointer-events-none" />
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
