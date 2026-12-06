@@ -443,6 +443,10 @@
   }
 
   onMount(() => {
+    const tcParam = page.url.searchParams.get('tc');
+    if (tcParam && TIME_CONTROLS.some((t) => t.value === tcParam)) {
+      selectedTimeControl = tcParam;
+    }
     const code = page.url.searchParams.get('challenge');
     if (code && supabase) {
       joinChallenge(code);

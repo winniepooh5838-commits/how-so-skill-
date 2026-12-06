@@ -3,7 +3,9 @@
   import { Chess } from 'chess.js';
   import ChessBoard from '#lib/components/ChessBoard.svelte';
   import { supabase } from '#lib/supabase';
-  import { Swords, Bot, Puzzle, Microscope, ArrowRight, Trophy } from 'lucide-svelte';
+  import { auth } from '#lib/stores/auth.svelte';
+  import { BOT_PROFILES } from '#lib/config';
+  import { Swords, Bot, Puzzle, Microscope, Trophy, Users, Flame, Zap } from 'lucide-svelte';
 
   interface RecentGame {
     id: string;
@@ -13,168 +15,316 @@
     black_rating: number;
     time_control: string;
     result: string;
-    termination: string;
+    moves_count: number;
+    pgn: string;
   }
 
-  let previewChess = new Chess();
-  let previewFen = $state(previewChess.fen());
-  let lastMove = $state<{ from: string; to: string } | null>(null);
+  interface DailyPuzzle {
+    id: string;
+    title: string;
+    fen: string;
+    rating: number;
+  }
+
+  interface SuggestedPlayer {
+    username: string;
+    blitz_rating: number;
+    avatar_color: string;
+  }
+
+  let selectedTc = $state('10+0');
   let recentGames = $state<RecentGame[]>([]);
+  let dailyPuzzle = $state<DailyPuzzle | null>(null);
+  let suggestedPlayer = $state<SuggestedPlayer | null>(null);
 
-  function handlePreviewMove(from: string, to: string, promotion?: string) {
-    try {
-      const m = previewChess.move({ from, to, promotion: promotion || 'q' });
-      if (m) {
-        previewFen = previewChess.fen();
-        lastMove = { from: m.from, to: m.to };
-      }
-    } catch {
-      // ignore
-    }
-  }
+  const startingFen = new Chess().fen();
+  const tacticPreviewFen = 'r5rk/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1';
+  const featuredBot = BOT_PROFILES[2]; // Sven 1200
 
   onMount(async () => {
     if (!supabase) return;
-    const { data } = await supabase
-      .from('games')
-      .select('id, white_name, black_name, white_rating, black_rating, time_control, result, termination')
-      .order('created_at', { ascending: false })
-      .limit(6);
-    if (data) recentGames = data;
+
+    const [gamesRes, puzzlesRes, playersRes] = await Promise.all([
+      supabase
+        .from('games')
+        .select('id, white_name, black_name, white_rating, black_rating, time_control, result, moves_count, pgn')
+        .order('created_at', { ascending: false })
+        .limit(8),
+      supabase.from('puzzles').select('id, title, fen, rating').limit(12),
+      supabase
+        .from('profiles')
+        .select('username, blitz_rating, avatar_color')
+        .order('blitz_rating', { ascending: false })
+        .limit(5)
+    ]);
+
+    if (gamesRes.data) recentGames = gamesRes.data;
+    if (puzzlesRes.data && puzzlesRes.data.length > 0) {
+      const dayIdx = new Date().getDate() % puzzlesRes.data.length;
+      dailyPuzzle = puzzlesRes.data[dayIdx];
+    }
+    if (playersRes.data && playersRes.data.length > 0) {
+      const other = playersRes.data.find((p) => p.username !== auth.user?.username);
+      suggestedPlayer = other ?? playersRes.data[0];
+    }
   });
 </script>
 
-<div class="mx-auto max-w-6xl space-y-8">
-  <!-- Hero Section -->
-  <div class="grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-8 items-center rounded-2xl bg-[#1f1e1b] border border-white/10 p-6 md:p-8 shadow-xl">
-    <div class="w-full max-w-[420px] mx-auto">
-      <ChessBoard fen={previewFen} {lastMove} onMove={handlePreviewMove} />
-      <div class="mt-2 flex items-center justify-between text-xs text-stone-400">
-        <span>Try a move on the interactive board</span>
-        <button
-          type="button"
-          onclick={() => {
-            previewChess = new Chess();
-            previewFen = previewChess.fen();
-            lastMove = null;
-          }}
-          class="text-[#81b64c] hover:underline cursor-pointer"
+<div class="mx-auto max-w-[1140px] space-y-5">
+  <!-- Top Profile / Streak Bar -->
+  <div class="flex items-center justify-between px-1">
+    <div class="flex items-center gap-3">
+      <div
+        class="h-8 w-8 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a]"
+        style="background-color: {auth.user?.avatarColor ?? '#81b64c'}"
+      >
+        {auth.displayName[0].toUpperCase()}
+      </div>
+      <span class="text-sm font-bold text-white">{auth.displayName}</span>
+      <span class="inline-flex items-center gap-1 rounded bg-[#181818] border border-[#ffffff14] px-2 py-0.5 text-xs font-mono text-neutral-300">
+        <Zap class="w-3 h-3 text-[#81b64c]" />
+        {auth.user?.blitzRating ?? 1200}
+      </span>
+    </div>
+
+    <div class="flex items-center gap-1.5 text-sm font-bold text-white">
+      <Flame class="w-4 h-4 text-amber-400" />
+      <span>Puzzle {auth.user?.puzzleRating ?? 1200}</span>
+    </div>
+  </div>
+
+  <!-- Main 4-Column Chess.com-style Top Panel -->
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 rounded-xl bg-[#141414] border border-[#ffffff14] p-4">
+    <!-- Col 1: Quick Play Controls -->
+    <div class="flex flex-col justify-between gap-2.5">
+      <div class="space-y-2.5">
+        <div class="text-sm font-bold text-white">Play Online</div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          {#each [
+            { label: '10 min', tc: '10+0' },
+            { label: '5 min', tc: '5+0' },
+            { label: '3 min', tc: '3+0' }
+          ] as opt}
+            <button
+              type="button"
+              onclick={() => (selectedTc = opt.tc)}
+              class="rounded-md py-1.5 text-xs font-semibold border transition cursor-pointer {selectedTc === opt.tc
+                ? 'bg-[#1e1e1e] border-[#81b64c] text-white'
+                : 'bg-[#1b1b1b] border-[#ffffff14] text-neutral-300 hover:bg-[#242424]'}"
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+
+        <a
+          href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
+          class="block w-full rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-3 text-center text-sm font-extrabold text-[#111111] shadow-md transition"
         >
-          Reset board
-        </button>
+          Start Game
+        </a>
+      </div>
+
+      <div class="space-y-1.5 pt-1">
+        <a
+          href="/play/online"
+          class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
+        >
+          <Swords class="w-3.5 h-3.5 text-[#81b64c]" />
+          <span>Play Online</span>
+        </a>
+        <a
+          href="/leaderboard"
+          class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
+        >
+          <Trophy class="w-3.5 h-3.5 text-amber-400" />
+          <span>Leaderboard</span>
+        </a>
+        <a
+          href="/analysis"
+          class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
+        >
+          <Microscope class="w-3.5 h-3.5 text-sky-400" />
+          <span>Analysis Board</span>
+        </a>
+        <a
+          href="/play/online"
+          class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
+        >
+          <Users class="w-3.5 h-3.5 text-emerald-400" />
+          <span>Play a Friend</span>
+        </a>
       </div>
     </div>
 
-    <div class="space-y-6">
-      <div>
-        <span class="inline-block rounded-full bg-[#81b64c]/15 px-3 py-1 text-xs font-semibold text-[#81b64c] mb-3">
-          Real-Time Chess Platform
-        </span>
-        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-          Play Chess Online.<br />
-          <span class="text-[#81b64c]">Sharpen Your Mind.</span>
-        </h1>
-        <p class="mt-3 text-stone-400 text-sm md:text-base max-w-xl">
-          Challenge players worldwide with live clocks, battle Stockfish AI bots from 400 to 2800 Elo,
-          solve tactical puzzles, and analyze every move with a built-in engine.
-        </p>
+    <!-- Col 2: Tactics Puzzles Card -->
+    <div class="flex flex-col justify-between gap-3">
+      <div class="overflow-hidden rounded-md border border-white/10">
+        <ChessBoard fen={tacticPreviewFen} interactive={false} />
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <a
-          href="/play/online"
-          class="flex items-center justify-between rounded-xl bg-[#81b64c] hover:bg-[#93c85c] p-4 text-[#161512] transition shadow-lg"
-        >
-          <div class="flex items-center gap-3">
-            <Swords class="w-6 h-6" />
-            <div>
-              <div class="font-extrabold text-base">Play Online</div>
-              <div class="text-xs font-medium opacity-80">Bullet, Blitz & Rapid</div>
-            </div>
-          </div>
-          <ArrowRight class="w-5 h-5" />
-        </a>
-
-        <a
-          href="/play/bot"
-          class="flex items-center justify-between rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/10 p-4 text-white transition"
-        >
-          <div class="flex items-center gap-3">
-            <Bot class="w-6 h-6 text-[#81b64c]" />
-            <div>
-              <div class="font-bold text-base">Play Bots</div>
-              <div class="text-xs text-stone-400">6 Stockfish personalities</div>
-            </div>
-          </div>
-          <ArrowRight class="w-5 h-5 text-stone-400" />
-        </a>
-
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
+          <Puzzle class="w-4 h-4 text-amber-400 shrink-0" />
+          <span>Rating {auth.user?.puzzleRating ?? 1200}</span>
+        </div>
+        <div class="h-1.5 w-full rounded-full bg-[#242424] overflow-hidden">
+          <div class="h-full w-3/5 rounded-full bg-amber-500"></div>
+        </div>
         <a
           href="/puzzles"
-          class="flex items-center justify-between rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/10 p-4 text-white transition"
+          class="block w-full rounded-lg bg-[#242424] hover:bg-[#2e2e2e] py-2.5 text-center text-xs font-bold text-white transition"
         >
-          <div class="flex items-center gap-3">
-            <Puzzle class="w-6 h-6 text-amber-400" />
-            <div>
-              <div class="font-bold text-base">Tactics Puzzles</div>
-              <div class="text-xs text-stone-400">Train your calculation</div>
-            </div>
-          </div>
-          <ArrowRight class="w-5 h-5 text-stone-400" />
+          Solve Puzzles
         </a>
+      </div>
+    </div>
 
+    <!-- Col 3: Analysis Card -->
+    <div class="flex flex-col justify-between gap-3">
+      <div class="overflow-hidden rounded-md border border-white/10">
+        <ChessBoard fen={startingFen} interactive={false} />
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
+          <Microscope class="w-4 h-4 text-sky-400 shrink-0" />
+          <span>Stockfish 19 Engine</span>
+        </div>
+        <div class="text-[11px] text-neutral-400">Live evaluation bar &amp; lines</div>
         <a
           href="/analysis"
-          class="flex items-center justify-between rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/10 p-4 text-white transition"
+          class="block w-full rounded-lg bg-[#242424] hover:bg-[#2e2e2e] py-2.5 text-center text-xs font-bold text-white transition"
         >
-          <div class="flex items-center gap-3">
-            <Microscope class="w-6 h-6 text-sky-400" />
-            <div>
-              <div class="font-bold text-base">Analysis Board</div>
-              <div class="text-xs text-stone-400">Stockfish 19 eval bar</div>
-            </div>
-          </div>
-          <ArrowRight class="w-5 h-5 text-stone-400" />
+          Analyze Position
+        </a>
+      </div>
+    </div>
+
+    <!-- Col 4: Play Bots Card -->
+    <div class="flex flex-col justify-between gap-3">
+      <div class="overflow-hidden rounded-md border border-white/10">
+        <ChessBoard fen={startingFen} orientation="b" interactive={false} />
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
+          <Bot class="w-4 h-4 text-[#81b64c] shrink-0" />
+          <span>{featuredBot.name} ({featuredBot.rating})</span>
+        </div>
+        <div class="text-[11px] text-neutral-400 truncate">{featuredBot.tagline}</div>
+        <a
+          href="/play/bot"
+          class="block w-full rounded-lg bg-[#242424] hover:bg-[#2e2e2e] py-2.5 text-center text-xs font-bold text-white transition"
+        >
+          Play vs. Bots
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Recent Games -->
-  <div class="rounded-2xl bg-[#1f1e1b] border border-white/10 p-6">
-    <div class="flex items-center justify-between mb-4">
-      <div class="flex items-center gap-2">
-        <Trophy class="w-5 h-5 text-[#81b64c]" />
-        <h2 class="text-lg font-bold text-white">Recent Online Games</h2>
+  <!-- Lower 2-Column Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-4 items-start">
+    <!-- Left Column: Recommended Opponent + Game History -->
+    <div class="space-y-4">
+      <!-- Recommended Opponent -->
+      <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+        <div class="text-sm font-bold text-white">Recommended Opponent</div>
+        <div class="flex items-center gap-4">
+          <div class="w-24 h-24 shrink-0 overflow-hidden rounded-md border border-white/10">
+            <ChessBoard fen={startingFen} interactive={false} />
+          </div>
+          <div class="space-y-1.5">
+            {#if suggestedPlayer}
+              <div class="text-sm font-bold text-white">{suggestedPlayer.username}</div>
+              <div class="text-xs text-neutral-400">Blitz · Rated {suggestedPlayer.blitz_rating}</div>
+              <div class="inline-block rounded bg-[#81b64c]/15 px-2 py-0.5 text-[10px] font-bold text-[#81b64c] uppercase">
+                Similar Level
+              </div>
+            {:else}
+              <div class="text-sm font-bold text-white">{featuredBot.name} ({featuredBot.rating})</div>
+              <div class="text-xs text-neutral-400">{featuredBot.tagline}</div>
+            {/if}
+            <div>
+              <a
+                href={suggestedPlayer ? '/play/online' : '/play/bot'}
+                class="inline-block rounded-lg bg-[#81b64c] hover:bg-[#93c85c] px-4 py-1.5 text-xs font-extrabold text-[#111111] transition"
+              >
+                Challenge
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
-      <a href="/leaderboard" class="text-xs text-[#81b64c] hover:underline">View Leaderboard →</a>
+
+      <!-- Game History Table -->
+      <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-white">Game History</h2>
+          <a href="/leaderboard" class="text-xs text-[#81b64c] hover:underline">Leaderboard →</a>
+        </div>
+
+        {#if recentGames.length === 0}
+          <p class="text-xs text-neutral-500 py-4">
+            No online games recorded yet. Start a match in
+            <a href="/play/online" class="text-[#81b64c] underline">Play Online</a>!
+          </p>
+        {:else}
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-[#ffffff14] text-neutral-400">
+                  <th class="pb-2 font-medium">Players</th>
+                  <th class="pb-2 font-medium">Result</th>
+                  <th class="pb-2 font-medium">Time</th>
+                  <th class="pb-2 font-medium">Moves</th>
+                  <th class="pb-2 font-medium text-right">Review</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.05]">
+                {#each recentGames as g}
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="py-2.5 text-neutral-200 font-medium">
+                      {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
+                    </td>
+                    <td class="py-2.5 font-mono text-[#81b64c]">{g.result}</td>
+                    <td class="py-2.5 font-mono text-neutral-400">{g.time_control}</td>
+                    <td class="py-2.5 font-mono text-neutral-400">{g.moves_count}</td>
+                    <td class="py-2.5 text-right">
+                      <a
+                        href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
+                        class="text-[#81b64c] hover:underline font-semibold"
+                      >
+                        Analyze
+                      </a>
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        {/if}
+      </div>
     </div>
 
-    {#if recentGames.length === 0}
-      <p class="text-sm text-stone-500 py-4">
-        No online games recorded yet. Start a match in <a href="/play/online" class="text-[#81b64c] underline">Play Online</a>!
-      </p>
-    {:else}
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {#each recentGames as g}
-          <a
-            href={`/analysis?gameId=${g.id}`}
-            class="rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/5 p-3.5 transition block"
-          >
-            <div class="flex items-center justify-between text-xs text-stone-400 mb-2">
-              <span class="font-mono bg-white/5 px-2 py-0.5 rounded">{g.time_control}</span>
-              <span class="capitalize">{g.termination}</span>
-            </div>
-            <div class="text-sm font-semibold text-white flex justify-between">
-              <span>⬜ {g.white_name} ({g.white_rating})</span>
-              <span class="font-mono text-[#81b64c]">{g.result}</span>
-            </div>
-            <div class="text-sm font-semibold text-stone-300 mt-1">
-              ⬛ {g.black_name} ({g.black_rating})
-            </div>
-          </a>
-        {/each}
+    <!-- Right Column: Daily Puzzle -->
+    <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+      <div class="text-sm font-bold text-white">Daily Puzzle</div>
+      <div class="overflow-hidden rounded-md border border-white/10">
+        <ChessBoard fen={dailyPuzzle?.fen ?? tacticPreviewFen} interactive={false} />
       </div>
-    {/if}
+      <div>
+        <div class="text-sm font-bold text-white">
+          {dailyPuzzle?.title ?? 'Classic Smothered Mate'}
+        </div>
+        <div class="text-xs text-neutral-400">
+          Rating {dailyPuzzle?.rating ?? 1350} · White to move
+        </div>
+      </div>
+      <a
+        href="/puzzles"
+        class="block w-full rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-center text-xs font-extrabold text-[#111111] transition"
+      >
+        Solve Daily Puzzle
+      </a>
+    </div>
   </div>
 </div>
