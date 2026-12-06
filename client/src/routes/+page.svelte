@@ -56,13 +56,13 @@
     <div class="flex items-center gap-3">
       <div
         class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a]"
-        style="background-color: {auth.user?.avatarColor ?? '#81b64c'}"
+        style="background-color: {auth.user?.avatarColor ?? '#b794f4'}"
       >
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
       <span class="inline-flex items-center gap-1 rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
-        <Icons8 name="lightning-bolt" color="81b64c" size={12} />
+        <Icons8 name="lightning-bolt" color="b794f4" size={12} />
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
@@ -98,7 +98,7 @@
               type="button"
               onclick={() => (selectedTc = opt.tc)}
               class="rounded-lg py-2.5 px-2 text-center border transition cursor-pointer {selectedTc === opt.tc
-                ? 'bg-[#181818] border-[#81b64c] text-white'
+                ? 'bg-[#181818] border-[#b794f4] text-white'
                 : 'bg-[#181818] border-[#ffffff14] text-neutral-300 hover:bg-[#222222]'}"
             >
               <div class="text-sm font-bold">{opt.label}</div>
@@ -109,7 +109,7 @@
 
         <a
           href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
-          class="flex items-center justify-center gap-2 w-full rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-3.5 text-sm font-extrabold text-[#0a0a0a] transition"
+          class="flex items-center justify-center gap-2 w-full rounded-lg bg-[#b794f4] hover:bg-[#c6a8f8] py-3.5 text-sm font-extrabold text-[#0a0a0a] transition"
         >
           <Icons8 name="sword" filled={true} color="0a0a0a" size={16} />
           <span>Find Match ({selectedTc})</span>
@@ -202,7 +202,7 @@
   <div class="rounded-xl bg-[#111111] border border-[#ffffff14] p-5 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold text-white">Recent Games</h2>
-      <a href="/leaderboard" class="text-xs text-[#81b64c] hover:underline">Leaderboard →</a>
+      <a href="/leaderboard" class="text-xs text-[#b794f4] hover:underline">Leaderboard →</a>
     </div>
 
     {#if recentGames.length === 0}
@@ -227,13 +227,13 @@
                 <td class="py-2.5 text-neutral-200 font-medium">
                   {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
                 </td>
-                <td class="py-2.5 font-mono text-[#81b64c]">{g.result}</td>
+                <td class="py-2.5 font-mono text-[#b794f4]">{g.result}</td>
                 <td class="py-2.5 font-mono text-neutral-400">{g.time_control}</td>
                 <td class="py-2.5 font-mono text-neutral-400">{g.moves_count}</td>
                 <td class="py-2.5 text-right">
                   <a
                     href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
-                    class="text-[#81b64c] hover:underline font-semibold"
+                    class="text-[#b794f4] hover:underline font-semibold"
                   >
                     Analyze
                   </a>

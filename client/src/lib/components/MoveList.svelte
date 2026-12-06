@@ -33,7 +33,7 @@
           type="button"
           onclick={() => onSelect?.(row.wIdx)}
           class="px-2 py-1 text-left rounded transition cursor-pointer {currentIndex === row.wIdx
-            ? 'bg-[#81b64c]/30 text-white font-semibold'
+            ? 'bg-[#b794f4]/30 text-white font-semibold'
             : 'text-stone-200 hover:bg-white/5'}"
         >
           {row.white}
@@ -43,7 +43,7 @@
             type="button"
             onclick={() => onSelect?.(row.bIdx)}
             class="px-2 py-1 text-left rounded transition cursor-pointer {currentIndex === row.bIdx
-              ? 'bg-[#81b64c]/30 text-white font-semibold'
+              ? 'bg-[#b794f4]/30 text-white font-semibold'
               : 'text-stone-200 hover:bg-white/5'}"
           >
             {row.black}

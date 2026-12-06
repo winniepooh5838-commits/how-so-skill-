@@ -57,6 +57,6 @@
     <span class="tracking-tighter text-stone-300">{summary.captured.join('')}</span>
   {/if}
   {#if summary.advantage > 0}
-    <span class="font-semibold text-[#81b64c]">+{summary.advantage}</span>
+    <span class="font-semibold text-[#b794f4]">+{summary.advantage}</span>
   {/if}
 </div>

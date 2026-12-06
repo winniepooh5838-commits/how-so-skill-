@@ -172,7 +172,7 @@
             <span>{selectedBot.name}</span>
             <span class="text-xs font-normal text-stone-400">({selectedBot.rating})</span>
             {#if botThinking}
-              <span class="text-[11px] text-[#81b64c] animate-pulse">thinking...</span>
+              <span class="text-[11px] text-[#b794f4] animate-pulse">thinking...</span>
             {/if}
           </div>
           <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
@@ -192,7 +192,7 @@
     <!-- Bottom Player (You) -->
     <div class="flex items-center justify-between rounded-lg bg-[#111111] border border-white/10 px-3.5 py-2">
       <div class="flex items-center gap-2.5">
-        <div class="h-7 w-7 rounded-full bg-[#81b64c] text-[#0a0a0a] flex items-center justify-center text-xs font-bold">
+        <div class="h-7 w-7 rounded-full bg-[#b794f4] text-[#0a0a0a] flex items-center justify-center text-xs font-bold">
           Y
         </div>
         <div>
@@ -216,7 +216,7 @@
               startNewGame(playerColor);
             }}
             class="rounded-lg p-2 text-left border transition cursor-pointer {selectedBot.id === bot.id
-              ? 'bg-[#81b64c]/15 border-[#81b64c] text-white'
+              ? 'bg-[#b794f4]/15 border-[#b794f4] text-white'
               : 'bg-[#181818] border-white/5 text-stone-300 hover:bg-[#222222]'}"
           >
             <div class="text-base leading-none mb-1">{bot.avatar}</div>
@@ -250,13 +250,13 @@
     </div>
 
     {#if gameOverText}
-      <div class="rounded-lg bg-[#81b64c]/15 border border-[#81b64c]/40 p-3 text-center space-y-2">
+      <div class="rounded-lg bg-[#b794f4]/15 border border-[#b794f4]/40 p-3 text-center space-y-2">
         <div class="text-sm font-bold text-white">{gameOverText}</div>
         <div class="flex gap-2 justify-center">
           <button
             type="button"
             onclick={() => startNewGame(playerColor)}
-            class="rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+            class="rounded-lg bg-[#b794f4] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
           >
             Rematch
           </button>
@@ -307,9 +307,9 @@
       <button
         type="button"
         onclick={() => startNewGame(playerColor)}
-        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#81b64c]/20 hover:bg-[#81b64c]/30 py-2 text-[11px] text-[#81b64c] font-semibold cursor-pointer"
+        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#b794f4]/20 hover:bg-[#b794f4]/30 py-2 text-[11px] text-[#b794f4] font-semibold cursor-pointer"
       >
-        <Icons8 name="plus-math" color="81b64c" size={16} />
+        <Icons8 name="plus-math" color="b794f4" size={16} />
         <span>New</span>
       </button>
     </div>

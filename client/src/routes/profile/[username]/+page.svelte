@@ -111,7 +111,7 @@
         </div>
         <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Blitz</div>
-          <div class="font-mono text-sm font-bold text-[#81b64c]">{user.blitz_rating}</div>
+          <div class="font-mono text-sm font-bold text-[#b794f4]">{user.blitz_rating}</div>
         </div>
         <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Rapid</div>
@@ -152,9 +152,9 @@
                 </button>
                 <a
                   href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
-                  class="inline-flex items-center gap-1 rounded bg-[#81b64c]/20 hover:bg-[#81b64c]/30 px-2.5 py-1 text-xs font-semibold text-[#81b64c]"
+                  class="inline-flex items-center gap-1 rounded bg-[#b794f4]/20 hover:bg-[#b794f4]/30 px-2.5 py-1 text-xs font-semibold text-[#b794f4]"
                 >
-                  <Icons8 name="microscope" color="81b64c" size={12} />
+                  <Icons8 name="microscope" color="b794f4" size={12} />
                   Analyze
                 </a>
               </div>

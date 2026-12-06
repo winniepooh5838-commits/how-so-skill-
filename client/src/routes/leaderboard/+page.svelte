@@ -58,7 +58,7 @@
 <div class="mx-auto max-w-3xl rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-5">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
-      <Icons8 name="trophy" color="81b64c" size={24} />
+      <Icons8 name="trophy" color="b794f4" size={24} />
       Leaderboard
     </h1>
 
@@ -68,7 +68,7 @@
           type="button"
           onclick={() => loadLeaderboard(cat)}
           class="rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer {category === cat
-            ? 'bg-[#81b64c] text-[#0a0a0a]'
+            ? 'bg-[#b794f4] text-[#0a0a0a]'
             : 'text-stone-300 hover:text-white'}"
         >
           {cat}
@@ -100,7 +100,7 @@
             </div>
             <span class="font-semibold text-white">{player.username}</span>
           </div>
-          <span class="font-mono text-base font-bold text-[#81b64c]">{getRating(player)}</span>
+          <span class="font-mono text-base font-bold text-[#b794f4]">{getRating(player)}</span>
         </a>
       {/each}
     </div>

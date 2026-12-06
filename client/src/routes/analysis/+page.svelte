@@ -163,7 +163,7 @@
     <div class="rounded-lg bg-[#181818] border border-white/5 p-3 space-y-1.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs font-bold text-white">
-          <Icons8 name="processor" color="81b64c" size={16} />
+          <Icons8 name="processor" color="b794f4" size={16} />
           <span>Stockfish 19</span>
           {#if engineEnabled && evalData.depth > 0}
             <span class="text-[10px] font-normal text-stone-400">depth {evalData.depth}</span>
@@ -173,7 +173,7 @@
           type="button"
           onclick={() => (engineEnabled = !engineEnabled)}
           class="rounded px-2 py-0.5 text-[11px] font-semibold cursor-pointer {engineEnabled
-            ? 'bg-[#81b64c] text-[#0a0a0a]'
+            ? 'bg-[#b794f4] text-[#0a0a0a]'
             : 'bg-white/10 text-stone-300'}"
         >
           {engineEnabled ? 'ON' : 'OFF'}
@@ -241,12 +241,12 @@
           type="text"
           bind:value={pgnInput}
           placeholder="Paste PGN or FEN..."
-          class="flex-1 rounded-lg bg-[#0a0a0a] border border-white/10 px-2.5 py-1.5 text-xs text-white focus:border-[#81b64c] focus:outline-none"
+          class="flex-1 rounded-lg bg-[#0a0a0a] border border-white/10 px-2.5 py-1.5 text-xs text-white focus:border-[#b794f4] focus:outline-none"
         />
         <button
           type="button"
           onclick={() => loadFromPgn(pgnInput)}
-          class="flex items-center gap-1 rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+          class="flex items-center gap-1 rounded-lg bg-[#b794f4] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
           <Icons8 name="upload" color="111111" size={14} />
           Load

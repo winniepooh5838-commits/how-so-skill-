@@ -10,7 +10,7 @@ export interface UserProfile {
   avatarColor: string;
 }
 
-const AVATAR_COLORS = ['#81b64c', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
+const AVATAR_COLORS = ['#b794f4', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
 
 function mapProfile(row: {
   id: string;

@@ -74,7 +74,7 @@
               type="email"
               bind:value={identifier}
               required
-              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#81b64c] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#b794f4] focus:outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -90,7 +90,7 @@
               required
               minlength="3"
               maxlength="20"
-              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#81b64c] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#b794f4] focus:outline-none"
               placeholder="grandmaster_99"
             />
           </div>
@@ -103,7 +103,7 @@
               type="email"
               bind:value={email}
               required
-              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#81b64c] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#b794f4] focus:outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -119,7 +119,7 @@
             bind:value={password}
             required
             minlength="6"
-            class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#81b64c] focus:outline-none"
+            class="w-full rounded-lg bg-[#181818] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#b794f4] focus:outline-none"
             placeholder="••••••••"
           />
         </div>
@@ -127,7 +127,7 @@
         <button
           type="submit"
           disabled={submitting}
-          class="w-full rounded-lg bg-[#81b64c] hover:bg-[#93c85c] disabled:opacity-50 py-2.5 text-sm font-bold text-[#0a0a0a] transition cursor-pointer"
+          class="w-full rounded-lg bg-[#b794f4] hover:bg-[#c6a8f8] disabled:opacity-50 py-2.5 text-sm font-bold text-[#0a0a0a] transition cursor-pointer"
         >
           {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
@@ -142,7 +142,7 @@
               mode = 'register';
               error = '';
             }}
-            class="text-[#81b64c] hover:underline font-medium cursor-pointer"
+            class="text-[#b794f4] hover:underline font-medium cursor-pointer"
           >
             Create an account
           </button>
@@ -154,7 +154,7 @@
               mode = 'login';
               error = '';
             }}
-            class="text-[#81b64c] hover:underline font-medium cursor-pointer"
+            class="text-[#b794f4] hover:underline font-medium cursor-pointer"
           >
             Sign in
           </button>

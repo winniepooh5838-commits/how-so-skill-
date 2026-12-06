@@ -180,8 +180,8 @@
       </div>
 
       {#if status === 'solved'}
-        <div class="rounded-lg bg-[#81b64c]/15 border border-[#81b64c]/40 p-3.5 flex items-center gap-2.5 text-sm font-bold text-[#93c85c]">
-          <Icons8 name="ok" color="81b64c" size={20} />
+        <div class="rounded-lg bg-[#b794f4]/15 border border-[#b794f4]/40 p-3.5 flex items-center gap-2.5 text-sm font-bold text-[#c6a8f8]">
+          <Icons8 name="ok" color="b794f4" size={20} />
           <div>
             <div>Puzzle Solved!</div>
             {#if ratingDelta !== null}
@@ -211,7 +211,7 @@
         <button
           type="button"
           onclick={pickNextPuzzle}
-          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#b794f4] hover:bg-[#c6a8f8] py-2.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
           <span>Next Puzzle</span>
           <Icons8 name="forward" color="111111" size={14} />
