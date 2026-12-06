@@ -81,7 +81,7 @@
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-bold text-white">{auth.displayName}</span>
-      <span class="inline-flex items-center gap-1 rounded bg-[#181818] border border-[#ffffff14] px-2 py-0.5 text-xs font-mono text-neutral-300">
+      <span class="inline-flex items-center gap-1 rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
         <Icons8 name="lightning-bolt" color="81b64c" size={12} />
         {auth.user?.blitzRating ?? 1200}
       </span>
