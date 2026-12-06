@@ -269,29 +269,12 @@
         </div>
       </div>
 
-      <!-- Bot Grid -->
-      <div class="flex-1 overflow-y-auto px-4 space-y-3">
-        <div class="grid grid-cols-3 gap-2">
-          {#each BOT_PROFILES as bot}
-            <button
-              type="button"
-              onclick={() => (selectedBot = bot)}
-              class="rounded-xl p-2.5 text-center transition cursor-pointer {selectedBot.id === bot.id
-                ? 'bg-[#262626] text-white'
-                : 'bg-[#181818] text-neutral-300 hover:bg-[#202020]'}"
-            >
-              <div class="text-2xl leading-none mb-1.5">{bot.avatar}</div>
-              <div class="text-xs font-bold truncate">{bot.name}</div>
-              <div class="text-[10px] font-mono text-neutral-400">{bot.rating}</div>
-            </button>
-          {/each}
+      <!-- All Bots List -->
+      <div class="flex-1 overflow-y-auto px-4 space-y-2">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-1">
+          All Bots
         </div>
-
-        <!-- Bot Tiers List -->
-        <div class="space-y-1.5 pt-1">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-1">
-            All Bots
-          </div>
+        <div class="space-y-1.5">
           {#each BOT_PROFILES as bot}
             <button
               type="button"
