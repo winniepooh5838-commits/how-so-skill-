@@ -58,7 +58,7 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="group flex md:flex-col justify-between bg-[#0d0d0e] border-b md:border-b-0 md:border-r border-white/[0.06] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="group flex md:flex-col justify-between bg-[#111111] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[232px]'}"
 >
@@ -117,8 +117,8 @@
         <a
           href={item.href}
           class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {active
-            ? 'bg-white/[0.06] text-white'
-            : 'text-[#d4d4d8] hover:bg-white/[0.04] hover:text-white'}"
+            ? 'bg-[#1e1e1e] text-white'
+            : 'text-[#e5e5e5] hover:bg-[#181818] hover:text-white'}"
           title={collapsed ? item.label : undefined}
         >
           <Icon
@@ -182,7 +182,7 @@
     {#if !collapsed}
       <div class="relative flex items-center gap-2 px-1">
         <div
-          class="flex items-center gap-1.5 rounded-full bg-[#18181b] border border-white/[0.08] px-3 py-1.5 text-xs font-semibold text-white"
+          class="flex items-center gap-1.5 rounded-full bg-[#181818] border border-[#ffffff14] px-3 py-1.5 text-xs font-semibold text-white"
           title="Blitz Rating"
         >
           <Zap class="w-3.5 h-3.5 text-neutral-300" />
@@ -192,7 +192,7 @@
         <button
           type="button"
           onclick={() => (showThemes = !showThemes)}
-          class="flex items-center gap-1.5 rounded-full bg-[#18181b] hover:bg-[#222226] border border-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          class="flex items-center gap-1.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
         >
           <Palette class="w-3.5 h-3.5 text-neutral-300" />
           <span>Theme</span>
