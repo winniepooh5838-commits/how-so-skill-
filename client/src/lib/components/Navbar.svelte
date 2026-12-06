@@ -57,13 +57,14 @@
 </script>
 
 <aside
-  class="flex md:flex-col justify-between bg-[#0d0d0e] border-b md:border-b-0 md:border-r border-white/[0.06] px-3 py-3.5 md:sticky md:top-0 md:h-screen shrink-0 transition-all duration-150 {collapsed
+  data-collapsible={collapsed ? 'icon' : 'expanded'}
+  class="group flex md:flex-col justify-between bg-[#0d0d0e] border-b md:border-b-0 md:border-r border-white/[0.06] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[232px]'}"
 >
-  <div class="flex md:flex-col items-center md:items-stretch gap-3 md:gap-1 w-full">
+  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1">
     <!-- Brand Header -->
-    <div class="flex items-center justify-between px-2.5 py-1.5 md:mb-2">
+    <div class="flex items-center justify-between px-4 py-3.5 md:mb-1 shrink-0">
       <a href="/" class="flex items-center gap-2 text-white select-none">
         {#if collapsed}
           <span class="text-xl font-black tracking-wider">A</span>
@@ -83,32 +84,33 @@
       </button>
     </div>
 
-    <!-- Search Trigger -->
-    <button
-      type="button"
-      onclick={() => (showSearch = !showSearch)}
-      class="hidden md:flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-[#d4d4d8] hover:bg-[#171719] hover:text-white transition cursor-pointer"
-      title="Search player"
-    >
-      <Search class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
-      {#if !collapsed}
-        <span>Search</span>
+    <div class="flex-1 overflow-auto py-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
+      <!-- Search Trigger -->
+      <button
+        type="button"
+        onclick={() => (showSearch = !showSearch)}
+        class="hidden md:flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-[#d4d4d8] hover:bg-white/[0.04] hover:text-white transition cursor-pointer"
+        title="Search player"
+      >
+        <Search class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
+        {#if !collapsed}
+          <span>Search</span>
+        {/if}
+      </button>
+
+      {#if showSearch && !collapsed}
+        <form onsubmit={handleSearchSubmit} class="px-1">
+          <input
+            type="text"
+            bind:value={searchQuery}
+            placeholder="Find player..."
+            class="w-full rounded-lg bg-[#161618] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:border-white/25 focus:outline-none"
+          />
+        </form>
       {/if}
-    </button>
 
-    {#if showSearch && !collapsed}
-      <form onsubmit={handleSearchSubmit} class="px-1 pb-1.5">
-        <input
-          type="text"
-          bind:value={searchQuery}
-          placeholder="Find player..."
-          class="w-full rounded-lg bg-[#161618] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:border-white/25 focus:outline-none"
-        />
-      </form>
-    {/if}
-
-    <!-- Main Nav -->
-    <nav class="flex md:flex-col gap-0.5 overflow-x-auto">
+      <!-- Main Nav -->
+      <nav class="flex md:flex-col gap-1 overflow-x-auto">
       {#each navItems as item}
         {@const active = isActive(item.href, item.exact)}
         {@const Icon = item.icon}
@@ -171,11 +173,12 @@
           </span>
         {/if}
       </button>
-    </nav>
+      </nav>
+    </div>
   </div>
 
   <!-- Bottom Section (Luduvo-style pills + profile row) -->
-  <div class="hidden md:flex flex-col gap-3 pt-3">
+  <div class="hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
     {#if !collapsed}
       <div class="relative flex items-center gap-2 px-1">
         <div
