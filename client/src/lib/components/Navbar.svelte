@@ -2,7 +2,6 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import { BOARD_THEMES } from '#lib/config';
   import {
     Home,
     Swords,
@@ -13,11 +12,9 @@
     User,
     Volume2,
     VolumeX,
-    Palette,
     PanelLeft,
     LogOut,
-    LogIn,
-    Zap
+    LogIn
   } from 'lucide-svelte';
 
   interface Props {
@@ -26,7 +23,6 @@
 
   let { onOpenAuth }: Props = $props();
   let collapsed = $state(false);
-  let showThemes = $state(false);
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home, exact: true },
@@ -140,51 +136,8 @@
     </div>
   </div>
 
-  <!-- Bottom Section (Luduvo-style pills + profile row) -->
+  <!-- Bottom Section (profile row) -->
   <div class="hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
-    {#if !collapsed}
-      <div class="relative flex items-center gap-2 px-1">
-        <div
-          class="flex items-center gap-1.5 rounded-full bg-[#181818] border border-[#ffffff14] px-3 py-1.5 text-xs font-semibold text-white"
-          title="Blitz Rating"
-        >
-          <Zap class="w-3.5 h-3.5 text-neutral-300" />
-          <span>{auth.user?.blitzRating ?? 1200}</span>
-        </div>
-
-        <button
-          type="button"
-          onclick={() => (showThemes = !showThemes)}
-          class="flex items-center gap-1.5 rounded-full bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
-        >
-          <Palette class="w-3.5 h-3.5 text-neutral-300" />
-          <span>Theme</span>
-        </button>
-
-        {#if showThemes}
-          <div class="absolute bottom-11 left-0 right-0 rounded-xl bg-[#161618] border border-white/10 p-1.5 shadow-2xl z-40">
-            {#each BOARD_THEMES as t}
-              <button
-                type="button"
-                onclick={() => {
-                  prefs.setTheme(t.id);
-                  showThemes = false;
-                }}
-                class="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-left hover:bg-white/5 cursor-pointer {prefs.themeId === t.id
-                  ? 'text-white font-semibold bg-white/5'
-                  : 'text-neutral-300'}"
-              >
-                <span class="flex h-3.5 w-3.5 overflow-hidden rounded-xs border border-white/20">
-                  <span class="w-1/2 h-full" style="background:{t.light}"></span>
-                  <span class="w-1/2 h-full" style="background:{t.dark}"></span>
-                </span>
-                <span>{t.name}</span>
-              </button>
-            {/each}
-          </div>
-        {/if}
-      </div>
-    {/if}
 
     {#if auth.user}
       <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#151517] transition">
