@@ -89,7 +89,7 @@
       <button
         type="button"
         onclick={() => (showSearch = !showSearch)}
-        class="hidden md:flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium text-[#d4d4d8] hover:bg-white/[0.04] hover:text-white transition cursor-pointer"
+        class="hidden md:flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
         title="Search player"
       >
         <Search class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
@@ -116,7 +116,7 @@
         {@const Icon = item.icon}
         <a
           href={item.href}
-          class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {active
+          class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
             ? 'bg-[#181818] text-white'
             : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
           title={collapsed ? item.label : undefined}
@@ -136,7 +136,7 @@
         {@const profileActive = page.url.pathname.startsWith('/profile')}
         <a
           href={`/profile/${auth.user.username}`}
-          class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {profileActive
+          class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
             ? 'bg-[#181818] text-white'
             : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
         >
@@ -154,10 +154,10 @@
       <button
         type="button"
         onclick={() => prefs.toggleSound()}
-        class="hidden md:flex items-center justify-between rounded-lg px-3 py-2 text-[13.5px] font-medium text-[#d4d4d8] hover:bg-[#151517] hover:text-white transition cursor-pointer"
+        class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
         title="Toggle sound"
       >
-        <span class="flex items-center gap-3.5">
+        <span class="flex items-center gap-3">
           {#if prefs.soundEnabled}
             <Volume2 class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
           {:else}
