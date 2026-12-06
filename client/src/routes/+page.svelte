@@ -61,8 +61,7 @@
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
-      <span class="inline-flex items-center gap-1.5 rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
-        <img src="/elo-icon.png" alt="Elo" class="h-5 w-5 object-contain select-none pointer-events-none" />
+      <span class="inline-flex items-center rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
