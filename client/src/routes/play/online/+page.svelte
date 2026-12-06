@@ -654,37 +654,39 @@
   <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
     {#if lobbyState !== 'playing'}
       <!-- 3-Tab Header -->
-      <div class="grid grid-cols-3 bg-[#161616]">
-        <button
-          type="button"
-          onclick={() => (rightTab = 'new')}
-          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'new'
-            ? 'bg-[#111111] text-white'
-            : 'text-neutral-400 hover:text-white'}"
-        >
-          <PlusCircle class="w-4 h-4" />
-          <span>New Game</span>
-        </button>
-        <button
-          type="button"
-          onclick={() => (rightTab = 'games')}
-          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'games'
-            ? 'bg-[#111111] text-white'
-            : 'text-neutral-400 hover:text-white'}"
-        >
-          <Swords class="w-4 h-4" />
-          <span>Games</span>
-        </button>
-        <button
-          type="button"
-          onclick={() => (rightTab = 'players')}
-          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'players'
-            ? 'bg-[#111111] text-white'
-            : 'text-neutral-400 hover:text-white'}"
-        >
-          <Users class="w-4 h-4" />
-          <span>Players</span>
-        </button>
+      <div class="p-1.5 bg-[#0e0e0e]">
+        <div class="grid grid-cols-3 gap-1">
+          <button
+            type="button"
+            onclick={() => (rightTab = 'new')}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer {rightTab === 'new'
+              ? 'bg-[#1c1c1c] text-white'
+              : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#151515]'}"
+          >
+            <PlusCircle class="w-4 h-4" />
+            <span>New Game</span>
+          </button>
+          <button
+            type="button"
+            onclick={() => (rightTab = 'games')}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer {rightTab === 'games'
+              ? 'bg-[#1c1c1c] text-white'
+              : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#151515]'}"
+          >
+            <Swords class="w-4 h-4" />
+            <span>Games</span>
+          </button>
+          <button
+            type="button"
+            onclick={() => (rightTab = 'players')}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer {rightTab === 'players'
+              ? 'bg-[#1c1c1c] text-white'
+              : 'text-neutral-400 hover:text-neutral-200 hover:bg-[#151515]'}"
+          >
+            <Users class="w-4 h-4" />
+            <span>Players</span>
+          </button>
+        </div>
       </div>
 
       <!-- Tab Content -->
@@ -817,14 +819,6 @@
             {/if}
           </div>
 
-          <!-- Footer status -->
-          <div class="flex items-center justify-between text-xs text-neutral-400 pt-4 border-t border-white/[0.06]">
-            <span class="flex items-center gap-2">
-              <span class="h-2 w-2 rounded-full {isSupabaseConfigured ? 'bg-[#ebbbff]' : 'bg-rose-500'}"></span>
-              <span>{isSupabaseConfigured ? 'Matchmaking Ready' : 'Offline'}</span>
-            </span>
-            <span class="font-mono">{recentGames.length} recent games</span>
-          </div>
         {:else if rightTab === 'games'}
           <div class="space-y-2">
             {#if recentGames.length === 0}
