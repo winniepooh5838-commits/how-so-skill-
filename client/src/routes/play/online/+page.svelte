@@ -542,7 +542,7 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
-          <Icons8 name="sword" color="b794f4" size={24} />
+          <Icons8 name="sword" color="ebbbff" size={24} />
           Play Online
         </h1>
         <p class="text-xs text-stone-400 mt-1">
@@ -551,7 +551,7 @@
             : 'Supabase env vars not configured yet'}
         </p>
       </div>
-      <span class="h-2.5 w-2.5 rounded-full {isSupabaseConfigured ? 'bg-[#b794f4]' : 'bg-rose-500'}"></span>
+      <span class="h-2.5 w-2.5 rounded-full {isSupabaseConfigured ? 'bg-[#ebbbff]' : 'bg-rose-500'}"></span>
     </div>
 
     {#if challengeError}
@@ -571,7 +571,7 @@
             disabled={lobbyState !== 'idle'}
             onclick={() => (selectedTimeControl = tc.value)}
             class="rounded-xl p-3 text-center border transition cursor-pointer disabled:opacity-50 {selectedTimeControl === tc.value
-              ? 'bg-[#b794f4]/15 border-[#b794f4] text-white'
+              ? 'bg-[#ebbbff]/15 border-[#ebbbff] text-white'
               : 'bg-[#181818] border-white/5 text-stone-300 hover:bg-[#222222]'}"
           >
             <div class="text-sm font-bold">{tc.label}</div>
@@ -587,7 +587,7 @@
           type="button"
           disabled={!isSupabaseConfigured}
           onclick={joinQueue}
-          class="rounded-xl bg-[#b794f4] hover:bg-[#c6a8f8] disabled:opacity-40 py-3.5 font-extrabold text-[#0a0a0a] transition cursor-pointer"
+          class="rounded-xl bg-[#ebbbff] hover:bg-[#f2d1ff] disabled:opacity-40 py-3.5 font-extrabold text-[#0a0a0a] transition cursor-pointer"
         >
           Find Match ({selectedTimeControl})
         </button>
@@ -597,12 +597,12 @@
           onclick={createChallenge}
           class="flex items-center justify-center gap-2 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 border border-white/10 py-3.5 font-bold text-white transition cursor-pointer"
         >
-          <Icons8 name="link" color="b794f4" size={16} />
+          <Icons8 name="link" color="ebbbff" size={16} />
           Play a Friend
         </button>
       </div>
     {:else if lobbyState === 'searching'}
-      <div class="rounded-xl bg-[#181818] border border-[#b794f4]/30 p-5 text-center space-y-3">
+      <div class="rounded-xl bg-[#181818] border border-[#ebbbff]/30 p-5 text-center space-y-3">
         <div class="text-sm font-bold text-white animate-pulse">
           Searching for a {selectedTimeControl} opponent...
         </div>
@@ -616,7 +616,7 @@
         </button>
       </div>
     {:else if lobbyState === 'waiting_challenge'}
-      <div class="rounded-xl bg-[#181818] border border-[#b794f4]/30 p-5 space-y-3">
+      <div class="rounded-xl bg-[#181818] border border-[#ebbbff]/30 p-5 space-y-3">
         <div class="text-sm font-bold text-white">Share this invite link with a friend:</div>
         <div class="flex items-center gap-2">
           <input
@@ -628,7 +628,7 @@
           <button
             type="button"
             onclick={copyInviteLink}
-            class="flex items-center gap-1.5 rounded-lg bg-[#b794f4] px-3 py-2 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+            class="flex items-center gap-1.5 rounded-lg bg-[#ebbbff] px-3 py-2 text-xs font-bold text-[#0a0a0a] cursor-pointer"
           >
             {#if copied}
               <Icons8 name="checkmark" color="111111" size={14} />
@@ -695,7 +695,7 @@
             <button
               type="button"
               onclick={() => void broadcastAndFinish('1/2-1/2', 'draw')}
-              class="rounded bg-[#b794f4] px-3 py-1 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+              class="rounded bg-[#ebbbff] px-3 py-1 text-xs font-bold text-[#0a0a0a] cursor-pointer"
             >
               Accept
             </button>
@@ -714,7 +714,7 @@
       {/if}
 
       {#if gameOver}
-        <div class="rounded-lg bg-[#b794f4]/15 border border-[#b794f4]/40 p-3.5 text-center space-y-2.5">
+        <div class="rounded-lg bg-[#ebbbff]/15 border border-[#ebbbff]/40 p-3.5 text-center space-y-2.5">
           <div class="text-base font-extrabold text-white">{gameOver.result}</div>
           <div class="text-xs text-stone-300 capitalize">Ended by {gameOver.termination}</div>
           {#if gameOver.ratingDelta !== 0}
@@ -726,7 +726,7 @@
             <button
               type="button"
               onclick={voteRematch}
-              class="rounded-lg bg-[#b794f4] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
+              class="rounded-lg bg-[#ebbbff] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
             >
               {oppRematchVote ? 'Accept Rematch' : myRematchVote ? 'Waiting...' : 'Rematch'}
             </button>

@@ -401,7 +401,7 @@
           <button
             type="button"
             onclick={() => choosePromotion(promo)}
-            class="h-16 w-16 rounded-lg bg-[#222222] p-2 hover:bg-[#b794f4]/30 transition cursor-pointer"
+            class="h-16 w-16 rounded-lg bg-[#222222] p-2 hover:bg-[#ebbbff]/30 transition cursor-pointer"
             title={`Promote to ${promo.toUpperCase()}`}
           >
             <ChessPiece piece={`${promotionPending.color}${promo.toUpperCase()}`} />
