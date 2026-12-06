@@ -12,7 +12,22 @@
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import Icons8 from '#lib/components/Icons8.svelte';
+  import {
+    User,
+    PlusCircle,
+    Swords,
+    Users,
+    Zap,
+    Handshake,
+    Bot,
+    Trophy,
+    X,
+    Check,
+    Copy,
+    Microscope,
+    RotateCw,
+    Flag
+  } from 'lucide-svelte';
 
   type LobbyState = 'idle' | 'searching' | 'waiting_challenge' | 'playing';
   type RightTab = 'new' | 'games' | 'players';
@@ -579,7 +594,7 @@
     <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
       <div class="flex items-center gap-2.5">
         <div class="h-7 w-7 rounded-md bg-[#181818] flex items-center justify-center shrink-0">
-          <Icons8 name="user--v1" color="a3a3a3" size={16} />
+          <User class="w-4 h-4 text-neutral-400" />
         </div>
         <div>
           {#if lobbyState === 'playing'}
@@ -647,7 +662,7 @@
             ? 'bg-[#111111] text-white'
             : 'text-neutral-400 hover:text-white'}"
         >
-          <Icons8 name="plus-math" color={rightTab === 'new' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <PlusCircle class="w-4 h-4" />
           <span>New Game</span>
         </button>
         <button
@@ -657,7 +672,7 @@
             ? 'bg-[#111111] text-white'
             : 'text-neutral-400 hover:text-white'}"
         >
-          <Icons8 name="sword" color={rightTab === 'games' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <Swords class="w-4 h-4" />
           <span>Games</span>
         </button>
         <button
@@ -667,7 +682,7 @@
             ? 'bg-[#111111] text-white'
             : 'text-neutral-400 hover:text-white'}"
         >
-          <Icons8 name="conference-call" color={rightTab === 'players' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <Users class="w-4 h-4" />
           <span>Players</span>
         </button>
       </div>
@@ -690,7 +705,7 @@
               class="w-full flex items-center justify-between rounded-xl bg-[#181818] hover:bg-[#202020] disabled:opacity-50 px-4 py-3 text-sm font-semibold text-white transition cursor-pointer"
             >
               <span class="flex items-center gap-2.5">
-                <Icons8 name="lightning-bolt" color="ebbbff" size={16} />
+                <Zap class="w-4 h-4 text-[#ebbbff]" />
                 <span>{selectedTcInfo.label} ({selectedTcInfo.category})</span>
               </span>
               <span class="text-xs text-neutral-400">{showTcPicker ? '▲' : '▼'}</span>
@@ -733,7 +748,7 @@
                   onclick={createChallenge}
                   class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
                 >
-                  <Icons8 name="handshake" filled={true} color="ffffff" size={17} />
+                  <Handshake class="w-4 h-4 text-white" />
                   <span>Play a Friend</span>
                 </button>
 
@@ -741,7 +756,7 @@
                   href="/play/bot"
                   class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
-                  <Icons8 name="bot" filled={true} color="ffffff" size={17} />
+                  <Bot class="w-4 h-4 text-white" />
                   <span>Play vs. Bots</span>
                 </a>
 
@@ -749,7 +764,7 @@
                   href="/leaderboard"
                   class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
-                  <Icons8 name="trophy" filled={true} color="ffffff" size={17} />
+                  <Trophy class="w-4 h-4 text-white" />
                   <span>Leaderboard</span>
                 </a>
               </div>
@@ -763,7 +778,7 @@
                   onclick={leaveQueue}
                   class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 px-4 py-2 text-xs font-semibold text-rose-300 cursor-pointer"
                 >
-                  <Icons8 name="delete-sign" color="fda4af" size={14} />
+                  <X class="w-3.5 h-3.5" />
                   Cancel Search
                 </button>
               </div>
@@ -783,10 +798,10 @@
                     class="btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer"
                   >
                     {#if copied}
-                      <Icons8 name="checkmark" color="111111" size={14} />
+                      <Check class="w-3.5 h-3.5" />
                       Copied
                     {:else}
-                      <Icons8 name="copy" color="111111" size={14} />
+                      <Copy class="w-3.5 h-3.5" />
                       Copy
                     {/if}
                   </button>
@@ -893,7 +908,7 @@
                 href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
                 class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
               >
-                <Icons8 name="microscope" color="e5e5e5" size={14} />
+                <Microscope class="w-3.5 h-3.5" />
                 Analyze
               </a>
               <button
@@ -922,7 +937,7 @@
             onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
           >
-            <Icons8 name="synchronize" color="d4d4d4" size={16} />
+            <RotateCw class="w-4 h-4" />
             <span>Flip</span>
           </button>
 
@@ -932,7 +947,7 @@
             onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
-            <Icons8 name="handshake" color="d4d4d4" size={16} />
+            <Handshake class="w-4 h-4" />
             <span>Draw</span>
           </button>
 
@@ -942,7 +957,7 @@
               onclick={() => void broadcastAndFinish('*', 'aborted')}
               class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
             >
-              <Icons8 name="delete-sign" color="d4d4d4" size={16} />
+              <X class="w-4 h-4" />
               <span>Abort</span>
             </button>
           {:else}
@@ -952,7 +967,7 @@
               onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
               class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
             >
-              <Icons8 name="flag" color="d4d4d4" size={16} />
+              <Flag class="w-4 h-4" />
               <span>Resign</span>
             </button>
           {/if}

@@ -3,7 +3,7 @@
   import ChessBoard from '#lib/components/ChessBoard.svelte';
   import { supabase } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
-  import Icons8 from '#lib/components/Icons8.svelte';
+  import { Swords, Users, Bot, Puzzle, Microscope } from 'lucide-svelte';
 
   interface RecentGame {
     id: string;
@@ -109,7 +109,7 @@
           href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
           class="btn-primary flex items-center justify-center gap-2 w-full rounded-xl py-3 text-sm font-extrabold"
         >
-          <Icons8 name="sword" filled={true} color="0a0a0a" size={16} />
+          <Swords class="w-4 h-4" />
           <span>Find Match ({selectedTc})</span>
         </a>
 
@@ -118,14 +118,14 @@
             href="/play/online"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="conference-call" filled={true} color="ffffff" size={16} />
+            <Users class="w-4 h-4 text-white" />
             <span>Play a Friend</span>
           </a>
           <a
             href="/play/bot"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="bot" filled={true} color="ffffff" size={16} />
+            <Bot class="w-4 h-4 text-white" />
             <span>Play vs. Bots</span>
           </a>
         </div>
@@ -166,7 +166,7 @@
       href="/play/bot"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <Icons8 name="bot" filled={true} color="ffffff" size={32} />
+      <Bot class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
         <div class="text-xs text-neutral-400">6 Stockfish personalities (400–2800)</div>
@@ -177,7 +177,7 @@
       href="/puzzles"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <Icons8 name="puzzle" filled={true} color="ffffff" size={32} />
+      <Puzzle class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
         <div class="text-xs text-neutral-400">Train calculation &amp; pattern speed</div>
@@ -188,7 +188,7 @@
       href="/analysis"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <Icons8 name="microscope" filled={true} color="ffffff" size={32} />
+      <Microscope class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
         <div class="text-xs text-neutral-400">Stockfish 19 eval bar &amp; PGN import</div>

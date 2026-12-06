@@ -2,7 +2,20 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import Icons8 from './Icons8.svelte';
+  import {
+    Home,
+    Swords,
+    Bot,
+    Puzzle,
+    Microscope,
+    Trophy,
+    User,
+    Volume2,
+    VolumeX,
+    PanelLeft,
+    LogOut,
+    LogIn
+  } from 'lucide-svelte';
 
   interface Props {
     onOpenAuth: () => void;
@@ -12,12 +25,12 @@
   let collapsed = $state(false);
 
   const navItems = [
-    { href: '/', label: 'Home', icon: 'home--v1', filledIcon: 'home', exact: true },
-    { href: '/play/online', label: 'Play Online', icon: 'sword', filledIcon: 'sword' },
-    { href: '/play/bot', label: 'Play Bots', icon: 'bot', filledIcon: 'bot' },
-    { href: '/puzzles', label: 'Puzzles', icon: 'puzzle', filledIcon: 'puzzle' },
-    { href: '/analysis', label: 'Analysis', icon: 'microscope', filledIcon: 'microscope' },
-    { href: '/leaderboard', label: 'Leaderboard', icon: 'trophy', filledIcon: 'trophy' }
+    { href: '/', label: 'Home', icon: Home, exact: true },
+    { href: '/play/online', label: 'Play Online', icon: Swords },
+    { href: '/play/bot', label: 'Play Bots', icon: Bot },
+    { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
+    { href: '/analysis', label: 'Analysis', icon: Microscope },
+    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy }
   ];
 
   function isActive(href: string, exact = false): boolean {
@@ -50,7 +63,7 @@
         class="hidden md:flex items-center justify-center rounded-md p-1 text-neutral-500 hover:text-neutral-200 hover:bg-white/5 transition cursor-pointer"
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        <Icons8 name="sidebar-menu" color="a3a3a3" size={16} />
+        <PanelLeft class="w-4 h-4" />
       </button>
     </div>
 
@@ -59,6 +72,7 @@
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
         {#each navItems as item}
           {@const active = isActive(item.href, item.exact)}
+          {@const Icon = item.icon}
           <a
             href={item.href}
             class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
@@ -66,11 +80,9 @@
               : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
-            <Icons8
-              name={active ? item.filledIcon : item.icon}
-              filled={active}
-              color={active ? 'ffffff' : 'e5e5e5'}
-              size={17}
+            <Icon
+              class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
+              fill={active ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -87,11 +99,9 @@
               ? 'bg-[#181818] text-white'
               : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
           >
-            <Icons8
-              name={profileActive ? 'user' : 'user--v1'}
-              filled={profileActive}
-              color={profileActive ? 'ffffff' : 'e5e5e5'}
-              size={17}
+            <User
+              class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
+              fill={profileActive ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>Profile</span>
@@ -108,9 +118,9 @@
         >
           <span class="flex items-center gap-3">
             {#if prefs.soundEnabled}
-              <Icons8 name="room-sound" color="e5e5e5" size={17} />
+              <Volume2 class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
             {:else}
-              <Icons8 name="no-audio" color="737373" size={17} />
+              <VolumeX class="w-[17px] h-[17px] shrink-0 text-neutral-500" />
             {/if}
             {#if !collapsed}
               <span>Sound</span>
@@ -151,7 +161,7 @@
             class="text-neutral-500 hover:text-rose-400 p-1 cursor-pointer"
             title="Sign out"
           >
-            <Icons8 name="exit" color="a3a3a3" size={15} />
+            <LogOut class="w-3.5 h-3.5" />
           </button>
         {/if}
       </div>
@@ -161,8 +171,8 @@
         onclick={onOpenAuth}
         class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
       >
-        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center shrink-0">
-          <Icons8 name="login-rounded-right" color="e5e5e5" size={16} />
+        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
+          <LogIn class="w-4 h-4" />
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">

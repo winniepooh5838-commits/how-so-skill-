@@ -1,6 +1,6 @@
 <script lang="ts">
   import { auth } from '#lib/stores/auth.svelte';
-  import Icons8 from './Icons8.svelte';
+  import { X } from 'lucide-svelte';
 
   interface Props {
     open: boolean;
@@ -45,7 +45,7 @@
         class="absolute top-4 right-4 text-stone-400 hover:text-white cursor-pointer"
         aria-label="Close modal"
       >
-        <Icons8 name="delete-sign" color="a3a3a3" size={18} />
+        <X class="w-5 h-5" />
       </button>
 
       <h2 class="text-xl font-bold text-white mb-1">
