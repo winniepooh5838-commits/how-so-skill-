@@ -66,8 +66,7 @@
       </span>
     </div>
 
-    <div class="flex items-center gap-1.5 text-xs font-semibold text-neutral-300">
-      <Icons8 name="fire-element" color="f59e0b" size={15} />
+    <div class="text-xs font-semibold text-neutral-300">
       <span>Puzzle {auth.user?.puzzleRating ?? 1200}</span>
     </div>
   </div>
