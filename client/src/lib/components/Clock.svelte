@@ -26,7 +26,7 @@
     ? isLow
       ? 'bg-rose-600 text-white animate-pulse'
       : 'bg-[#f0efed] text-[#0a0a0a]'
-    : 'bg-[#181818] text-stone-400 border border-white/5'}"
+    : 'bg-[#181818] text-stone-400'}"
 >
   {formatted}
 </div>
