@@ -120,14 +120,14 @@
             href="/play/online"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="conference-call" color="ffffff" size={16} />
+            <Icons8 name="conference-call" filled={true} color="ffffff" size={16} />
             <span>Play a Friend</span>
           </a>
           <a
             href="/play/bot"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="bot" color="ffffff" size={16} />
+            <Icons8 name="bot" filled={true} color="ffffff" size={16} />
             <span>Play vs. Bots</span>
           </a>
         </div>
@@ -168,7 +168,7 @@
       href="/play/bot"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <Icons8 name="bot" color="ffffff" size={32} />
+      <Icons8 name="bot" filled={true} color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
         <div class="text-xs text-neutral-400">6 Stockfish personalities (400–2800)</div>
@@ -179,7 +179,7 @@
       href="/puzzles"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <Icons8 name="puzzle" color="ffffff" size={32} />
+      <Icons8 name="puzzle" filled={true} color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
         <div class="text-xs text-neutral-400">Train calculation &amp; pattern speed</div>
@@ -190,7 +190,7 @@
       href="/analysis"
       class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <Icons8 name="microscope" color="ffffff" size={32} />
+      <Icons8 name="microscope" filled={true} color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
         <div class="text-xs text-neutral-400">Stockfish 19 eval bar &amp; PGN import</div>
