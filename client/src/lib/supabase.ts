@@ -1,29 +1,32 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const rawUrl = (
-  import.meta.env.VITE_SUPABASE_URL ||
-  import.meta.env.PUBLIC_SUPABASE_URL ||
-  ''
-).trim();
-const rawKey = (
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  import.meta.env.PUBLIC_SUPABASE_ANON_KEY ||
-  ''
-).trim();
+const clean = (v?: string) => (v || '').trim().replace(/^["']|["']$/g, '');
+
+const rawUrl = clean(import.meta.env.VITE_SUPABASE_URL || import.meta.env.PUBLIC_SUPABASE_URL);
+const rawKey = clean(
+  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.PUBLIC_SUPABASE_ANON_KEY
+);
 
 let client: SupabaseClient | null = null;
-if (rawUrl.startsWith('http') && rawKey.length > 0) {
+let initError = '';
+
+if (!rawUrl || !rawKey) {
+  initError = `Missing env at build time (url=${Boolean(rawUrl)}, key=${Boolean(rawKey)})`;
+} else if (!rawUrl.startsWith('http')) {
+  initError = 'VITE_SUPABASE_URL must start with https://';
+} else {
   try {
     client = createClient(rawUrl, rawKey, {
       realtime: { params: { eventsPerSecond: 20 } }
     });
   } catch (err) {
-    console.error('Supabase init error:', err);
+    initError = err instanceof Error ? err.message : 'Supabase init failed';
   }
 }
 
 export const supabase = client;
 export const isSupabaseConfigured = Boolean(client);
+export const supabaseInitError = initError;
 
 export function calculateElo(
   ratingA: number,

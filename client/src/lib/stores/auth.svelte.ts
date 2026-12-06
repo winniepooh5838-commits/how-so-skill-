@@ -1,4 +1,4 @@
-import { supabase } from '../supabase';
+import { supabase, supabaseInitError } from '../supabase';
 
 export interface UserProfile {
   id: string;
@@ -80,7 +80,7 @@ class AuthStore {
   }
 
   async login(email: string, password: string): Promise<{ ok: boolean; error?: string }> {
-    if (!supabase) return { ok: false, error: 'Supabase is not configured yet' };
+    if (!supabase) return { ok: false, error: supabaseInitError || 'Supabase is not configured yet' };
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
@@ -99,7 +99,7 @@ class AuthStore {
     email: string,
     password: string
   ): Promise<{ ok: boolean; error?: string }> {
-    if (!supabase) return { ok: false, error: 'Supabase is not configured yet' };
+    if (!supabase) return { ok: false, error: supabaseInitError || 'Supabase is not configured yet' };
 
     const cleanUser = username.trim();
     if (cleanUser.length < 3 || cleanUser.length > 20 || !/^[a-zA-Z0-9_]+$/.test(cleanUser)) {
