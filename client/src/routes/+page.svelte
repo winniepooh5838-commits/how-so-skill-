@@ -120,14 +120,14 @@
             href="/play/online"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="conference-call" color="34d399" size={15} />
+            <Icons8 name="conference-call" color="ffffff" size={16} />
             <span>Play a Friend</span>
           </a>
           <a
             href="/play/bot"
             class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] border border-[#ffffff14] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
-            <Icons8 name="bot" color="81b64c" size={15} />
+            <Icons8 name="bot" color="ffffff" size={16} />
             <span>Play vs. Bots</span>
           </a>
         </div>
@@ -166,11 +166,9 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <a
       href="/play/bot"
-      class="flex items-center gap-3.5 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <div class="h-10 w-10 rounded-lg bg-[#181818] flex items-center justify-center shrink-0">
-        <Icons8 name="bot" color="81b64c" size={20} />
-      </div>
+      <Icons8 name="bot" color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
         <div class="text-xs text-neutral-400">6 Stockfish personalities (400–2800)</div>
@@ -179,11 +177,9 @@
 
     <a
       href="/puzzles"
-      class="flex items-center gap-3.5 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <div class="h-10 w-10 rounded-lg bg-[#181818] flex items-center justify-center shrink-0">
-        <Icons8 name="puzzle" color="f59e0b" size={20} />
-      </div>
+      <Icons8 name="puzzle" color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
         <div class="text-xs text-neutral-400">Train calculation &amp; pattern speed</div>
@@ -192,11 +188,9 @@
 
     <a
       href="/analysis"
-      class="flex items-center gap-3.5 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] border border-[#ffffff14] p-4 transition"
     >
-      <div class="h-10 w-10 rounded-lg bg-[#181818] flex items-center justify-center shrink-0">
-        <Icons8 name="microscope" color="38bdf8" size={20} />
-      </div>
+      <Icons8 name="microscope" color="ffffff" size={32} />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
         <div class="text-xs text-neutral-400">Stockfish 19 eval bar &amp; PGN import</div>
