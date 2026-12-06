@@ -117,8 +117,8 @@
         <a
           href={item.href}
           class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {active
-            ? 'bg-[#1e1e1e] text-white'
-            : 'text-[#e5e5e5] hover:bg-[#181818] hover:text-white'}"
+            ? 'bg-[#181818] text-white'
+            : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
           title={collapsed ? item.label : undefined}
         >
           <Icon
@@ -137,8 +137,8 @@
         <a
           href={`/profile/${auth.user.username}`}
           class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {profileActive
-            ? 'bg-[#1c1c1f] text-white'
-            : 'text-[#d4d4d8] hover:bg-[#151517] hover:text-white'}"
+            ? 'bg-[#181818] text-white'
+            : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
         >
           <User
             class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
