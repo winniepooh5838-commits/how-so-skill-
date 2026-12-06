@@ -94,7 +94,7 @@
   </div>
 
   <!-- Main 4-Column Chess.com-style Top Panel -->
-  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 rounded-xl bg-[#141414] border border-[#ffffff14] p-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 rounded-xl bg-[#111111] border border-[#ffffff14] p-4">
     <!-- Col 1: Quick Play Controls -->
     <div class="flex flex-col justify-between gap-2.5">
       <div class="space-y-2.5">
@@ -226,7 +226,7 @@
     <!-- Left Column: Recommended Opponent + Game History -->
     <div class="space-y-4">
       <!-- Recommended Opponent -->
-      <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+      <div class="rounded-xl bg-[#111111] border border-[#ffffff14] p-4 space-y-3">
         <div class="text-sm font-bold text-white">Recommended Opponent</div>
         <div class="flex items-center gap-4">
           <div class="w-24 h-24 shrink-0 overflow-hidden rounded-md border border-white/10">
@@ -256,7 +256,7 @@
       </div>
 
       <!-- Game History Table -->
-      <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+      <div class="rounded-xl bg-[#111111] border border-[#ffffff14] p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-white">Game History</h2>
           <a href="/leaderboard" class="text-xs text-[#81b64c] hover:underline">Leaderboard →</a>
@@ -306,7 +306,7 @@
     </div>
 
     <!-- Right Column: Daily Puzzle -->
-    <div class="rounded-xl bg-[#141414] border border-[#ffffff14] p-4 space-y-3">
+    <div class="rounded-xl bg-[#111111] border border-[#ffffff14] p-4 space-y-3">
       <div class="text-sm font-bold text-white">Daily Puzzle</div>
       <div class="overflow-hidden rounded-md border border-white/10">
         <ChessBoard fen={dailyPuzzle?.fen ?? tacticPreviewFen} interactive={false} />

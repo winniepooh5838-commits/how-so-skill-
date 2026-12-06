@@ -396,12 +396,12 @@
   <!-- Promotion Modal -->
   {#if promotionPending}
     <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-[1px]">
-      <div class="flex gap-2 rounded-xl bg-[#262421] p-3 shadow-2xl border border-white/10">
+      <div class="flex gap-2 rounded-xl bg-[#181818] p-3 shadow-2xl border border-white/10">
         {#each ['q', 'r', 'b', 'n'] as const as promo}
           <button
             type="button"
             onclick={() => choosePromotion(promo)}
-            class="h-16 w-16 rounded-lg bg-[#312e2b] p-2 hover:bg-[#81b64c]/30 transition cursor-pointer"
+            class="h-16 w-16 rounded-lg bg-[#222222] p-2 hover:bg-[#81b64c]/30 transition cursor-pointer"
             title={`Promote to ${promo.toUpperCase()}`}
           >
             <ChessPiece piece={`${promotionPending.color}${promo.toUpperCase()}`} />

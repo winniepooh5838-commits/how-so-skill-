@@ -79,19 +79,19 @@
 
 <div class="mx-auto max-w-4xl space-y-6">
   {#if error}
-    <div class="rounded-xl bg-[#1f1e1b] border border-white/10 p-8 text-center text-stone-400">
+    <div class="rounded-xl bg-[#111111] border border-white/10 p-8 text-center text-stone-400">
       {error}
     </div>
   {:else if loading || !user}
-    <div class="rounded-xl bg-[#1f1e1b] border border-white/10 p-8 text-center text-stone-400">
+    <div class="rounded-xl bg-[#111111] border border-white/10 p-8 text-center text-stone-400">
       Loading profile...
     </div>
   {:else}
     <!-- Header -->
-    <div class="rounded-2xl bg-[#1f1e1b] border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="rounded-2xl bg-[#111111] border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
         <div
-          class="h-14 w-14 rounded-full flex items-center justify-center text-2xl font-extrabold text-[#161512]"
+          class="h-14 w-14 rounded-full flex items-center justify-center text-2xl font-extrabold text-[#0a0a0a]"
           style="background-color: {user.avatar_color}"
         >
           {user.username[0].toUpperCase()}
@@ -105,19 +105,19 @@
       </div>
 
       <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="rounded-lg bg-[#262421] px-3 py-2">
+        <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Bullet</div>
           <div class="font-mono text-sm font-bold text-white">{user.bullet_rating}</div>
         </div>
-        <div class="rounded-lg bg-[#262421] px-3 py-2">
+        <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Blitz</div>
           <div class="font-mono text-sm font-bold text-[#81b64c]">{user.blitz_rating}</div>
         </div>
-        <div class="rounded-lg bg-[#262421] px-3 py-2">
+        <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Rapid</div>
           <div class="font-mono text-sm font-bold text-white">{user.rapid_rating}</div>
         </div>
-        <div class="rounded-lg bg-[#262421] px-3 py-2">
+        <div class="rounded-lg bg-[#181818] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Puzzle</div>
           <div class="font-mono text-sm font-bold text-amber-400">{user.puzzle_rating}</div>
         </div>
@@ -125,12 +125,12 @@
     </div>
 
     <!-- Game History -->
-    <div class="rounded-2xl bg-[#1f1e1b] border border-white/10 p-6 space-y-3">
+    <div class="rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">Recent Games</h2>
       {#if games.length === 0}
         <p class="text-sm text-stone-500">No games played yet.</p>
       {:else}
-        <div class="divide-y divide-white/5 rounded-xl bg-[#262421] border border-white/5 overflow-hidden">
+        <div class="divide-y divide-white/5 rounded-xl bg-[#181818] border border-white/5 overflow-hidden">
           {#each games as g}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3">
               <div>

@@ -166,9 +166,9 @@
   </div>
 
   <!-- Right Panel -->
-  <div class="flex flex-col gap-3 rounded-xl bg-[#1f1e1b] border border-white/10 p-4 h-[620px]">
+  <div class="flex flex-col gap-3 rounded-xl bg-[#111111] border border-white/10 p-4 h-[620px]">
     <!-- Engine Header -->
-    <div class="rounded-lg bg-[#262421] border border-white/5 p-3 space-y-1.5">
+    <div class="rounded-lg bg-[#181818] border border-white/5 p-3 space-y-1.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs font-bold text-white">
           <Cpu class="w-4 h-4 text-[#81b64c]" />
@@ -181,7 +181,7 @@
           type="button"
           onclick={() => (engineEnabled = !engineEnabled)}
           class="rounded px-2 py-0.5 text-[11px] font-semibold cursor-pointer {engineEnabled
-            ? 'bg-[#81b64c] text-[#161512]'
+            ? 'bg-[#81b64c] text-[#0a0a0a]'
             : 'bg-white/10 text-stone-300'}"
         >
           {engineEnabled ? 'ON' : 'OFF'}
@@ -203,7 +203,7 @@
       <button
         type="button"
         onclick={() => stepTo(-1)}
-        class="flex items-center justify-center rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-stone-300 cursor-pointer"
+        class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Start"
       >
         <ChevronFirst class="w-4 h-4" />
@@ -211,7 +211,7 @@
       <button
         type="button"
         onclick={() => stepTo(viewIndex - 1)}
-        class="flex items-center justify-center rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-stone-300 cursor-pointer"
+        class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Previous"
       >
         <ChevronLeft class="w-4 h-4" />
@@ -219,7 +219,7 @@
       <button
         type="button"
         onclick={() => stepTo(viewIndex + 1)}
-        class="flex items-center justify-center rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-stone-300 cursor-pointer"
+        class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Next"
       >
         <ChevronRight class="w-4 h-4" />
@@ -227,7 +227,7 @@
       <button
         type="button"
         onclick={() => stepTo(moves.length - 1)}
-        class="flex items-center justify-center rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-stone-300 cursor-pointer"
+        class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="End"
       >
         <ChevronLast class="w-4 h-4" />
@@ -235,7 +235,7 @@
       <button
         type="button"
         onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-        class="flex items-center justify-center rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-stone-300 cursor-pointer"
+        class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Flip board"
       >
         <RotateCw class="w-4 h-4" />
@@ -249,12 +249,12 @@
           type="text"
           bind:value={pgnInput}
           placeholder="Paste PGN or FEN..."
-          class="flex-1 rounded-lg bg-[#161512] border border-white/10 px-2.5 py-1.5 text-xs text-white focus:border-[#81b64c] focus:outline-none"
+          class="flex-1 rounded-lg bg-[#0a0a0a] border border-white/10 px-2.5 py-1.5 text-xs text-white focus:border-[#81b64c] focus:outline-none"
         />
         <button
           type="button"
           onclick={() => loadFromPgn(pgnInput)}
-          class="flex items-center gap-1 rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#161512] cursor-pointer"
+          class="flex items-center gap-1 rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
           <Upload class="w-3.5 h-3.5" />
           Load

@@ -164,7 +164,7 @@
   <!-- Board Column -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player (Bot) -->
-    <div class="flex items-center justify-between rounded-lg bg-[#1f1e1b] border border-white/10 px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] border border-white/10 px-3.5 py-2">
       <div class="flex items-center gap-2.5">
         <span class="text-xl">{selectedBot.avatar}</span>
         <div>
@@ -190,9 +190,9 @@
     />
 
     <!-- Bottom Player (You) -->
-    <div class="flex items-center justify-between rounded-lg bg-[#1f1e1b] border border-white/10 px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] border border-white/10 px-3.5 py-2">
       <div class="flex items-center gap-2.5">
-        <div class="h-7 w-7 rounded-full bg-[#81b64c] text-[#161512] flex items-center justify-center text-xs font-bold">
+        <div class="h-7 w-7 rounded-full bg-[#81b64c] text-[#0a0a0a] flex items-center justify-center text-xs font-bold">
           Y
         </div>
         <div>
@@ -204,7 +204,7 @@
   </div>
 
   <!-- Right Panel -->
-  <div class="flex flex-col gap-4 rounded-xl bg-[#1f1e1b] border border-white/10 p-4 h-[640px]">
+  <div class="flex flex-col gap-4 rounded-xl bg-[#111111] border border-white/10 p-4 h-[640px]">
     <div>
       <h2 class="text-sm font-bold uppercase tracking-wider text-stone-400 mb-2">Choose Bot</h2>
       <div class="grid grid-cols-3 gap-1.5">
@@ -217,7 +217,7 @@
             }}
             class="rounded-lg p-2 text-left border transition cursor-pointer {selectedBot.id === bot.id
               ? 'bg-[#81b64c]/15 border-[#81b64c] text-white'
-              : 'bg-[#262421] border-white/5 text-stone-300 hover:bg-[#312e2b]'}"
+              : 'bg-[#181818] border-white/5 text-stone-300 hover:bg-[#222222]'}"
           >
             <div class="text-base leading-none mb-1">{bot.avatar}</div>
             <div class="text-xs font-bold truncate">{bot.name}</div>
@@ -233,8 +233,8 @@
         type="button"
         onclick={() => startNewGame('w')}
         class="flex-1 rounded py-1.5 font-semibold cursor-pointer {playerColor === 'w'
-          ? 'bg-white text-[#161512]'
-          : 'bg-[#262421] text-stone-300'}"
+          ? 'bg-white text-[#0a0a0a]'
+          : 'bg-[#181818] text-stone-300'}"
       >
         White
       </button>
@@ -243,7 +243,7 @@
         onclick={() => startNewGame('b')}
         class="flex-1 rounded py-1.5 font-semibold cursor-pointer {playerColor === 'b'
           ? 'bg-stone-700 text-white border border-white/20'
-          : 'bg-[#262421] text-stone-300'}"
+          : 'bg-[#181818] text-stone-300'}"
       >
         Black
       </button>
@@ -256,13 +256,13 @@
           <button
             type="button"
             onclick={() => startNewGame(playerColor)}
-            class="rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#161512] cursor-pointer"
+            class="rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
           >
             Rematch
           </button>
           <a
             href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
-            class="inline-flex items-center gap-1 rounded-lg bg-[#262421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#312e2b]"
+            class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
           >
             <Microscope class="w-3.5 h-3.5" />
             Analyze
@@ -281,7 +281,7 @@
       <button
         type="button"
         onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-[#312e2b] py-2 text-[11px] text-stone-300 cursor-pointer"
+        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
       >
         <RotateCw class="w-4 h-4" />
         <span>Flip</span>
@@ -290,7 +290,7 @@
         type="button"
         onclick={takeback}
         disabled={botThinking || moveHistory.length === 0 || Boolean(gameOverText)}
-        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-[#312e2b] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
       >
         <Undo2 class="w-4 h-4" />
         <span>Takeback</span>
@@ -299,7 +299,7 @@
         type="button"
         onclick={resign}
         disabled={Boolean(gameOverText)}
-        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+        class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
       >
         <Flag class="w-4 h-4" />
         <span>Resign</span>

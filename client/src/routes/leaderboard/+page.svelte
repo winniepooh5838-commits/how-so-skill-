@@ -55,20 +55,20 @@
   }
 </script>
 
-<div class="mx-auto max-w-3xl rounded-2xl bg-[#1f1e1b] border border-white/10 p-6 space-y-5">
+<div class="mx-auto max-w-3xl rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-5">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
       <Trophy class="w-6 h-6 text-[#81b64c]" />
       Leaderboard
     </h1>
 
-    <div class="flex gap-1.5 rounded-lg bg-[#262421] p-1">
+    <div class="flex gap-1.5 rounded-lg bg-[#181818] p-1">
       {#each ['bullet', 'blitz', 'rapid', 'puzzle'] as const as cat}
         <button
           type="button"
           onclick={() => loadLeaderboard(cat)}
           class="rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer {category === cat
-            ? 'bg-[#81b64c] text-[#161512]'
+            ? 'bg-[#81b64c] text-[#0a0a0a]'
             : 'text-stone-300 hover:text-white'}"
         >
           {cat}
@@ -84,7 +84,7 @@
       No registered players yet. Create an account to appear on the leaderboard!
     </div>
   {:else}
-    <div class="divide-y divide-white/5 rounded-xl bg-[#262421] border border-white/5 overflow-hidden">
+    <div class="divide-y divide-white/5 rounded-xl bg-[#181818] border border-white/5 overflow-hidden">
       {#each players as player, idx}
         <a
           href={`/profile/${player.username}`}
@@ -93,7 +93,7 @@
           <div class="flex items-center gap-3">
             <span class="w-6 text-sm font-mono font-bold text-stone-400">#{idx + 1}</span>
             <div
-              class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#161512]"
+              class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a]"
               style="background-color: {player.avatar_color}"
             >
               {player.username[0].toUpperCase()}

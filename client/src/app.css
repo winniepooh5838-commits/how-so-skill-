@@ -26,7 +26,7 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #1f1e1b;
+  background: #111111;
 }
 ::-webkit-scrollbar-thumb {
   background: #3d3b37;

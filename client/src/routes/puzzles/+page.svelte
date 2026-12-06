@@ -153,7 +153,7 @@
     />
   </div>
 
-  <div class="rounded-xl bg-[#1f1e1b] border border-white/10 p-5 space-y-5">
+  <div class="rounded-xl bg-[#111111] border border-white/10 p-5 space-y-5">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2 text-lg font-extrabold text-white">
         <Puzzle class="w-5 h-5 text-amber-400" />
@@ -166,7 +166,7 @@
     </div>
 
     {#if puzzle}
-      <div class="rounded-lg bg-[#262421] p-3.5 border border-white/5 space-y-2">
+      <div class="rounded-lg bg-[#181818] p-3.5 border border-white/5 space-y-2">
         <div class="text-sm font-bold text-white">{puzzle.title}</div>
         <div class="flex items-center justify-between text-xs text-stone-400">
           <span>{orientation === 'w' ? 'White to move' : 'Black to move'}</span>
@@ -203,7 +203,7 @@
           type="button"
           onclick={showHint}
           disabled={status === 'solved'}
-          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#262421] hover:bg-[#312e2b] disabled:opacity-40 py-2.5 text-xs font-semibold text-stone-200 cursor-pointer"
+          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-stone-200 cursor-pointer"
         >
           <Lightbulb class="w-4 h-4 text-amber-400" />
           Hint
@@ -211,7 +211,7 @@
         <button
           type="button"
           onclick={pickNextPuzzle}
-          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-xs font-bold text-[#161512] cursor-pointer"
+          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
           <span>Next Puzzle</span>
           <ArrowRight class="w-4 h-4" />
