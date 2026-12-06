@@ -1,11 +1,9 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { goto } from '$app/navigation';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { BOARD_THEMES } from '#lib/config';
   import {
-    Search,
     Home,
     Swords,
     Bot,
@@ -29,8 +27,6 @@
   let { onOpenAuth }: Props = $props();
   let collapsed = $state(false);
   let showThemes = $state(false);
-  let showSearch = $state(false);
-  let searchQuery = $state('');
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home, exact: true },
@@ -44,15 +40,6 @@
   function isActive(href: string, exact = false): boolean {
     if (exact) return page.url.pathname === href;
     return page.url.pathname.startsWith(href);
-  }
-
-  function handleSearchSubmit(e: Event) {
-    e.preventDefault();
-    const q = searchQuery.trim();
-    if (!q) return;
-    showSearch = false;
-    searchQuery = '';
-    void goto(`/profile/${encodeURIComponent(q)}`);
   }
 </script>
 
@@ -85,30 +72,6 @@
     </div>
 
     <div class="flex-1 overflow-auto py-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
-      <!-- Search Trigger -->
-      <button
-        type="button"
-        onclick={() => (showSearch = !showSearch)}
-        class="hidden md:flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
-        title="Search player"
-      >
-        <Search class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
-        {#if !collapsed}
-          <span>Search</span>
-        {/if}
-      </button>
-
-      {#if showSearch && !collapsed}
-        <form onsubmit={handleSearchSubmit} class="px-1">
-          <input
-            type="text"
-            bind:value={searchQuery}
-            placeholder="Find player..."
-            class="w-full rounded-lg bg-[#161618] border border-white/10 px-2.5 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:border-white/25 focus:outline-none"
-          />
-        </form>
-      {/if}
-
       <!-- Main Nav -->
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
       {#each navItems as item}
