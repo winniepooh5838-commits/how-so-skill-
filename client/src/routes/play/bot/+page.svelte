@@ -185,8 +185,12 @@
     <!-- Top Player (Bot) -->
     <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
       <div class="flex items-center gap-2.5">
-        <div class="h-8 w-8 rounded-md bg-[#181818] flex items-center justify-center text-lg shrink-0">
-          {selectedBot.avatar}
+        <div class="h-8 w-8 rounded-md bg-[#181818] flex items-center justify-center text-lg overflow-hidden shrink-0">
+          {#if selectedBot.avatar.startsWith('/')}
+            <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
+          {:else}
+            {selectedBot.avatar}
+          {/if}
         </div>
         <div>
           <div class="text-sm font-bold text-white flex items-center gap-2">
@@ -257,8 +261,12 @@
     {#if !gameStarted}
       <!-- Bot Spotlight -->
       <div class="p-4 flex items-center gap-3.5 shrink-0">
-        <div class="h-14 w-14 rounded-xl bg-[#181818] flex items-center justify-center text-3xl shrink-0">
-          {selectedBot.avatar}
+        <div class="h-14 w-14 rounded-xl bg-[#181818] flex items-center justify-center text-3xl overflow-hidden shrink-0">
+          {#if selectedBot.avatar.startsWith('/')}
+            <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
+          {:else}
+            {selectedBot.avatar}
+          {/if}
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
@@ -284,7 +292,11 @@
                 : 'bg-[#161616] text-neutral-300 hover:bg-[#1e1e1e]'}"
             >
               <span class="flex items-center gap-2.5 text-xs font-semibold">
-                <span>{bot.avatar}</span>
+                {#if bot.avatar.startsWith('/')}
+                  <img src={bot.avatar} alt={bot.name} class="h-5 w-5 rounded object-cover shrink-0" />
+                {:else}
+                  <span class="w-5 text-center">{bot.avatar}</span>
+                {/if}
                 <span>{bot.name}</span>
               </span>
               <span class="text-xs font-mono text-neutral-400">{bot.rating}</span>

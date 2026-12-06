@@ -51,13 +51,13 @@ export interface BotProfile {
 
 export const BOT_PROFILES: BotProfile[] = [
   {
-    id: 'martin',
-    name: 'Martin',
+    id: 'elly',
+    name: 'Elly',
     rating: 400,
     skillLevel: 0,
     moveTimeMs: 120,
     tagline: 'Just learning how the pieces move.',
-    avatar: '🐣'
+    avatar: '/bots/elly.png'
   },
   {
     id: 'elena',
