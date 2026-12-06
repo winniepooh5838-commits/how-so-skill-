@@ -57,7 +57,7 @@
 </script>
 
 <aside
-  class="flex md:flex-col justify-between bg-[#0a0a0b] border-b md:border-b-0 md:border-r border-white/[0.07] px-3 py-3.5 md:sticky md:top-0 md:h-screen shrink-0 transition-all duration-150 {collapsed
+  class="flex md:flex-col justify-between bg-[#101012] border-b md:border-b-0 md:border-r border-white/[0.08] px-3 py-3.5 md:sticky md:top-0 md:h-screen shrink-0 transition-all duration-150 {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[232px]'}"
 >
@@ -115,8 +115,8 @@
         <a
           href={item.href}
           class="flex items-center gap-3.5 rounded-lg px-3 py-2 text-[13.5px] font-medium transition whitespace-nowrap {active
-            ? 'bg-[#1c1c1f] text-white'
-            : 'text-[#d4d4d8] hover:bg-[#151517] hover:text-white'}"
+            ? 'bg-[#212124] text-white'
+            : 'text-[#d4d4d8] hover:bg-[#19191c] hover:text-white'}"
           title={collapsed ? item.label : undefined}
         >
           <Icon
