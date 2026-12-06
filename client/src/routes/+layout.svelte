@@ -11,7 +11,7 @@
   <title>Alyxia Chess — Play, Analyze & Master Chess</title>
 </svelte:head>
 
-<div class="flex flex-col md:flex-row min-h-screen bg-[#09090b] text-[#e6e4e0]">
+<div class="flex flex-col md:flex-row min-h-screen bg-[#0a0a0b] text-[#e6e4e0]">
   <Navbar onOpenAuth={() => (authOpen = true)} />
   <main class="flex-1 p-4 md:p-6 overflow-y-auto">
     {@render children()}
