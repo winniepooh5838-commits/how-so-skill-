@@ -1,50 +1,79 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import { API_URL } from '#lib/config';
+  import { supabase } from '#lib/supabase';
   import { Microscope, Copy } from 'lucide-svelte';
 
-  interface ProfileResponse {
-    user: {
-      id: string;
-      username: string;
-      bulletRating: number;
-      blitzRating: number;
-      rapidRating: number;
-      puzzleRating: number;
-      avatarColor: string;
-      createdAt: string;
-    };
-    stats: { total: number; wins: number; losses: number; draws: number };
-    games: Array<{
-      id: string;
-      whiteName: string;
-      blackName: string;
-      whiteRating: number;
-      blackRating: number;
-      timeControl: string;
-      result: string;
-      termination: string;
-      pgn: string;
-      createdAt: string;
-    }>;
+  interface ProfileData {
+    id: string;
+    username: string;
+    bullet_rating: number;
+    blitz_rating: number;
+    rapid_rating: number;
+    puzzle_rating: number;
+    avatar_color: string;
   }
 
-  let profile = $state<ProfileResponse | null>(null);
+  interface GameRow {
+    id: string;
+    white_id: string | null;
+    black_id: string | null;
+    white_name: string;
+    black_name: string;
+    white_rating: number;
+    black_rating: number;
+    time_control: string;
+    result: string;
+    termination: string;
+    pgn: string;
+  }
+
+  let user = $state<ProfileData | null>(null);
+  let games = $state<GameRow[]>([]);
+  let stats = $state({ total: 0, wins: 0, losses: 0, draws: 0 });
   let error = $state('');
+  let loading = $state(true);
 
   onMount(async () => {
     const username = page.params.username;
-    try {
-      const res = await fetch(`${API_URL}/api/users/${username}`);
-      if (!res.ok) {
-        error = 'Player not found';
-        return;
-      }
-      profile = await res.json();
-    } catch {
-      error = 'Unable to load profile';
+    if (!supabase) {
+      error = 'Supabase is not configured';
+      loading = false;
+      return;
     }
+
+    const { data: u } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('username', username)
+      .maybeSingle();
+
+    if (!u) {
+      error = 'Player not found';
+      loading = false;
+      return;
+    }
+
+    user = u;
+
+    const { data: gRows } = await supabase
+      .from('games')
+      .select('*')
+      .or(`white_id.eq.${u.id},black_id.eq.${u.id}`)
+      .order('created_at', { ascending: false })
+      .limit(30);
+
+    games = gRows || [];
+    let wins = 0;
+    let losses = 0;
+    let draws = 0;
+    for (const g of games) {
+      if (g.result === '1/2-1/2') draws++;
+      else if ((g.white_id === u.id && g.result === '1-0') || (g.black_id === u.id && g.result === '0-1')) wins++;
+      else if (g.result === '1-0' || g.result === '0-1') losses++;
+    }
+    stats = { total: games.length, wins, losses, draws };
+    loading = false;
   });
 </script>
 
@@ -53,7 +82,7 @@
     <div class="rounded-xl bg-[#1f1e1b] border border-white/10 p-8 text-center text-stone-400">
       {error}
     </div>
-  {:else if !profile}
+  {:else if loading || !user}
     <div class="rounded-xl bg-[#1f1e1b] border border-white/10 p-8 text-center text-stone-400">
       Loading profile...
     </div>
@@ -63,14 +92,14 @@
       <div class="flex items-center gap-4">
         <div
           class="h-14 w-14 rounded-full flex items-center justify-center text-2xl font-extrabold text-[#161512]"
-          style="background-color: {profile.user.avatarColor}"
+          style="background-color: {user.avatar_color}"
         >
-          {profile.user.username[0].toUpperCase()}
+          {user.username[0].toUpperCase()}
         </div>
         <div>
-          <h1 class="text-2xl font-extrabold text-white">{profile.user.username}</h1>
+          <h1 class="text-2xl font-extrabold text-white">{user.username}</h1>
           <p class="text-xs text-stone-400">
-            {profile.stats.total} games · {profile.stats.wins}W / {profile.stats.draws}D / {profile.stats.losses}L
+            {stats.total} games · {stats.wins}W / {stats.draws}D / {stats.losses}L
           </p>
         </div>
       </div>
@@ -78,19 +107,19 @@
       <div class="grid grid-cols-4 gap-2 text-center">
         <div class="rounded-lg bg-[#262421] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Bullet</div>
-          <div class="font-mono text-sm font-bold text-white">{profile.user.bulletRating}</div>
+          <div class="font-mono text-sm font-bold text-white">{user.bullet_rating}</div>
         </div>
         <div class="rounded-lg bg-[#262421] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Blitz</div>
-          <div class="font-mono text-sm font-bold text-[#81b64c]">{profile.user.blitzRating}</div>
+          <div class="font-mono text-sm font-bold text-[#81b64c]">{user.blitz_rating}</div>
         </div>
         <div class="rounded-lg bg-[#262421] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Rapid</div>
-          <div class="font-mono text-sm font-bold text-white">{profile.user.rapidRating}</div>
+          <div class="font-mono text-sm font-bold text-white">{user.rapid_rating}</div>
         </div>
         <div class="rounded-lg bg-[#262421] px-3 py-2">
           <div class="text-[10px] text-stone-400 uppercase">Puzzle</div>
-          <div class="font-mono text-sm font-bold text-amber-400">{profile.user.puzzleRating}</div>
+          <div class="font-mono text-sm font-bold text-amber-400">{user.puzzle_rating}</div>
         </div>
       </div>
     </div>
@@ -98,18 +127,18 @@
     <!-- Game History -->
     <div class="rounded-2xl bg-[#1f1e1b] border border-white/10 p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">Recent Games</h2>
-      {#if profile.games.length === 0}
+      {#if games.length === 0}
         <p class="text-sm text-stone-500">No games played yet.</p>
       {:else}
         <div class="divide-y divide-white/5 rounded-xl bg-[#262421] border border-white/5 overflow-hidden">
-          {#each profile.games as g}
+          {#each games as g}
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3">
               <div>
                 <div class="text-sm font-semibold text-white">
-                  {g.whiteName} ({g.whiteRating}) vs {g.blackName} ({g.blackRating})
+                  {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
                 </div>
                 <div class="text-xs text-stone-400">
-                  {g.timeControl} · {g.result} ({g.termination})
+                  {g.time_control} · {g.result} ({g.termination})
                 </div>
               </div>
               <div class="flex items-center gap-2">
@@ -122,7 +151,7 @@
                   PGN
                 </button>
                 <a
-                  href={`/analysis?gameId=${g.id}`}
+                  href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
                   class="inline-flex items-center gap-1 rounded bg-[#81b64c]/20 hover:bg-[#81b64c]/30 px-2.5 py-1 text-xs font-semibold text-[#81b64c]"
                 >
                   <Microscope class="w-3 h-3" />

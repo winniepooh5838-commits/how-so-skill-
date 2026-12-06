@@ -1,16 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { API_URL } from '#lib/config';
+  import { supabase } from '#lib/supabase';
   import { Trophy } from 'lucide-svelte';
 
   interface PlayerRow {
     id: string;
     username: string;
-    bulletRating: number;
-    blitzRating: number;
-    rapidRating: number;
-    puzzleRating: number;
-    avatarColor: string;
+    bullet_rating: number;
+    blitz_rating: number;
+    rapid_rating: number;
+    puzzle_rating: number;
+    avatar_color: string;
   }
 
   let category = $state<'blitz' | 'bullet' | 'rapid' | 'puzzle'>('blitz');
@@ -20,15 +20,27 @@
   async function loadLeaderboard(cat: typeof category) {
     category = cat;
     loading = true;
-    try {
-      const res = await fetch(`${API_URL}/api/leaderboard?category=${cat}`);
-      if (res.ok) {
-        const data = await res.json();
-        players = data.players || [];
-      }
-    } finally {
+    if (!supabase) {
       loading = false;
+      return;
     }
+    const col =
+      cat === 'bullet'
+        ? 'bullet_rating'
+        : cat === 'rapid'
+          ? 'rapid_rating'
+          : cat === 'puzzle'
+            ? 'puzzle_rating'
+            : 'blitz_rating';
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, username, bullet_rating, blitz_rating, rapid_rating, puzzle_rating, avatar_color')
+      .order(col, { ascending: false })
+      .limit(25);
+
+    players = data || [];
+    loading = false;
   }
 
   onMount(() => {
@@ -36,10 +48,10 @@
   });
 
   function getRating(p: PlayerRow): number {
-    if (category === 'bullet') return p.bulletRating;
-    if (category === 'rapid') return p.rapidRating;
-    if (category === 'puzzle') return p.puzzleRating;
-    return p.blitzRating;
+    if (category === 'bullet') return p.bullet_rating;
+    if (category === 'rapid') return p.rapid_rating;
+    if (category === 'puzzle') return p.puzzle_rating;
+    return p.blitz_rating;
   }
 </script>
 
@@ -82,7 +94,7 @@
             <span class="w-6 text-sm font-mono font-bold text-stone-400">#{idx + 1}</span>
             <div
               class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#161512]"
-              style="background-color: {player.avatarColor}"
+              style="background-color: {player.avatar_color}"
             >
               {player.username[0].toUpperCase()}
             </div>

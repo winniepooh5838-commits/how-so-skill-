@@ -1,9 +1,8 @@
-import { API_URL } from '../config';
+import { supabase } from '../supabase';
 
 export interface UserProfile {
   id: string;
   username: string;
-  email: string;
   bulletRating: number;
   blitzRating: number;
   rapidRating: number;
@@ -11,9 +10,30 @@ export interface UserProfile {
   avatarColor: string;
 }
 
+const AVATAR_COLORS = ['#81b64c', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
+
+function mapProfile(row: {
+  id: string;
+  username: string;
+  bullet_rating: number;
+  blitz_rating: number;
+  rapid_rating: number;
+  puzzle_rating: number;
+  avatar_color: string;
+}): UserProfile {
+  return {
+    id: row.id,
+    username: row.username,
+    bulletRating: row.bullet_rating,
+    blitzRating: row.blitz_rating,
+    rapidRating: row.rapid_rating,
+    puzzleRating: row.puzzle_rating,
+    avatarColor: row.avatar_color
+  };
+}
+
 class AuthStore {
   user = $state<UserProfile | null>(null);
-  token = $state<string | null>(null);
   loading = $state<boolean>(true);
   guestName = $state<string>('Guest');
 
@@ -26,14 +46,7 @@ class AuthStore {
         this.guestName = `Guest_${Math.floor(1000 + Math.random() * 9000)}`;
         localStorage.setItem('alyxia_guest', this.guestName);
       }
-
-      const savedToken = localStorage.getItem('alyxia_token');
-      if (savedToken) {
-        this.token = savedToken;
-        void this.refreshMe();
-      } else {
-        this.loading = false;
-      }
+      void this.refreshMe();
     } else {
       this.loading = false;
     }
@@ -44,44 +57,41 @@ class AuthStore {
   }
 
   async refreshMe() {
-    if (!this.token) {
+    if (!supabase) {
       this.loading = false;
       return;
     }
     try {
-      const res = await fetch(`${API_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${this.token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        this.user = data.user;
-      } else {
-        this.logout();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const userId = sessionData.session?.user?.id;
+      if (!userId) {
+        this.user = null;
+        return;
       }
-    } catch {
-      // Server might be starting up
+      const { data } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      if (data) this.user = mapProfile(data);
     } finally {
       this.loading = false;
     }
   }
 
-  async login(identifier: string, password: string): Promise<{ ok: boolean; error?: string }> {
-    try {
-      const res = await fetch(`${API_URL}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password })
-      });
-      const data = await res.json();
-      if (!res.ok) return { ok: false, error: data.error || 'Login failed' };
+  async login(email: string, password: string): Promise<{ ok: boolean; error?: string }> {
+    if (!supabase) return { ok: false, error: 'Supabase is not configured yet' };
 
-      this.token = data.token;
-      this.user = data.user;
-      localStorage.setItem('alyxia_token', data.token);
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Unable to reach server' };
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password
+    });
+    if (error || !data.user) {
+      return { ok: false, error: error?.message || 'Invalid email or password' };
     }
+
+    await this.refreshMe();
+    return { ok: true };
   }
 
   async register(
@@ -89,29 +99,51 @@ class AuthStore {
     email: string,
     password: string
   ): Promise<{ ok: boolean; error?: string }> {
-    try {
-      const res = await fetch(`${API_URL}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password })
-      });
-      const data = await res.json();
-      if (!res.ok) return { ok: false, error: data.error || 'Registration failed' };
+    if (!supabase) return { ok: false, error: 'Supabase is not configured yet' };
 
-      this.token = data.token;
-      this.user = data.user;
-      localStorage.setItem('alyxia_token', data.token);
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Unable to reach server' };
+    const cleanUser = username.trim();
+    if (cleanUser.length < 3 || cleanUser.length > 20 || !/^[a-zA-Z0-9_]+$/.test(cleanUser)) {
+      return { ok: false, error: 'Username must be 3-20 alphanumeric/underscore characters' };
     }
+
+    // Check username uniqueness first
+    const { data: existing } = await supabase
+      .from('profiles')
+      .select('id')
+      .ilike('username', cleanUser)
+      .maybeSingle();
+
+    if (existing) {
+      return { ok: false, error: 'Username is already taken' };
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password
+    });
+    if (error || !data.user) {
+      return { ok: false, error: error?.message || 'Registration failed' };
+    }
+
+    const avatarColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+    const { error: profileErr } = await supabase.from('profiles').insert({
+      id: data.user.id,
+      username: cleanUser,
+      avatar_color: avatarColor
+    });
+
+    if (profileErr) {
+      return { ok: false, error: profileErr.message };
+    }
+
+    await this.refreshMe();
+    return { ok: true };
   }
 
-  logout() {
-    this.token = null;
+  async logout() {
     this.user = null;
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('alyxia_token');
+    if (supabase) {
+      await supabase.auth.signOut();
     }
   }
 }

@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { Chess } from 'chess.js';
   import ChessBoard from '#lib/components/ChessBoard.svelte';
-  import { API_URL } from '#lib/config';
+  import { supabase, calculateElo } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
@@ -17,6 +17,7 @@
     themes: string;
   }
 
+  let allPuzzles = $state<PuzzleData[]>([]);
   let puzzle = $state<PuzzleData | null>(null);
   let chess = new Chess();
   let fen = $state(chess.fen());
@@ -30,59 +31,50 @@
   let streak = $state(0);
   let ratingDelta = $state<number | null>(null);
 
-  async function loadNextPuzzle() {
+  function pickNextPuzzle() {
+    if (allPuzzles.length === 0) return;
     status = 'playing';
     hadMistake = false;
     hintArrow = null;
     lastMove = null;
     ratingDelta = null;
 
-    const exclude = puzzle?.id ? `?exclude=${puzzle.id}` : '';
-    const headers: Record<string, string> = {};
-    if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
+    const targetRating = auth.user?.puzzleRating ?? 1200;
+    const candidates = allPuzzles.filter((p) => p.id !== puzzle?.id);
+    const pool = (candidates.length > 0 ? candidates : allPuzzles)
+      .slice()
+      .sort((a, b) => Math.abs(a.rating - targetRating) - Math.abs(b.rating - targetRating))
+      .slice(0, 5);
 
-    try {
-      const res = await fetch(`${API_URL}/api/puzzles/next${exclude}`, { headers });
-      if (!res.ok) return;
-      const data = await res.json();
-      const p: PuzzleData = data.puzzle;
-
-      puzzle = p;
-      chess = new Chess(p.fen);
-      fen = chess.fen();
-      orientation = chess.turn();
-      solutionMoves = p.moves.split(' ');
-      stepIndex = 0;
-    } catch {
-      // server offline
-    }
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    puzzle = chosen;
+    chess = new Chess(chosen.fen);
+    fen = chess.fen();
+    orientation = chess.turn();
+    solutionMoves = chosen.moves.split(' ');
+    stepIndex = 0;
   }
 
-  onMount(() => {
-    void loadNextPuzzle();
+  onMount(async () => {
+    if (!supabase) return;
+    const { data } = await supabase.from('puzzles').select('*');
+    if (data && data.length > 0) {
+      allPuzzles = data;
+      pickNextPuzzle();
+    }
   });
 
   async function recordAttempt(solved: boolean) {
-    if (!puzzle) return;
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (auth.token) headers.Authorization = `Bearer ${auth.token}`;
-
-    try {
-      const res = await fetch(`${API_URL}/api/puzzles/${puzzle.id}/attempt`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ solved })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (typeof data.ratingDelta === 'number' && data.ratingDelta !== 0) {
-          ratingDelta = data.ratingDelta;
-          void auth.refreshMe();
-        }
-      }
-    } catch {
-      // ignore
-    }
+    if (!puzzle || !supabase || !auth.user) return;
+    const { newRatingA, deltaA } = calculateElo(
+      auth.user.puzzleRating,
+      puzzle.rating,
+      solved ? 1 : 0,
+      24
+    );
+    ratingDelta = deltaA;
+    await supabase.from('profiles').update({ puzzle_rating: newRatingA }).eq('id', auth.user.id);
+    await auth.refreshMe();
   }
 
   function handleMove(from: string, to: string, promotion?: string) {
@@ -105,7 +97,6 @@
       return;
     }
 
-    // Play user's correct move
     const move = chess.move({ from, to, promotion: promotion || 'q' });
     if (!move) return;
     fen = chess.fen();
@@ -126,7 +117,6 @@
 
     playChessSound(move.captured ? 'capture' : 'move', prefs.soundEnabled);
 
-    // Auto-play opponent's reply
     setTimeout(() => {
       const replyUci = solutionMoves[stepIndex];
       if (!replyUci) return;
@@ -220,7 +210,7 @@
         </button>
         <button
           type="button"
-          onclick={loadNextPuzzle}
+          onclick={pickNextPuzzle}
           class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-xs font-bold text-[#161512] cursor-pointer"
         >
           <span>Next Puzzle</span>
@@ -228,7 +218,9 @@
         </button>
       </div>
     {:else}
-      <div class="text-sm text-stone-400 py-6 text-center">Loading puzzle...</div>
+      <div class="text-sm text-stone-400 py-6 text-center">
+        {supabase ? 'Loading puzzles...' : 'Connect Supabase env vars to load puzzles.'}
+      </div>
     {/if}
   </div>
 </div>

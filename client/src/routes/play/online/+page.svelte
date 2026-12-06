@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
   import { page } from '$app/state';
-  import { io, type Socket } from 'socket.io-client';
+  import type { RealtimeChannel } from '@supabase/supabase-js';
   import { Chess } from 'chess.js';
   import ChessBoard from '#lib/components/ChessBoard.svelte';
   import MoveList from '#lib/components/MoveList.svelte';
   import CapturedPieces from '#lib/components/CapturedPieces.svelte';
   import Clock from '#lib/components/Clock.svelte';
-  import { API_URL, TIME_CONTROLS } from '#lib/config';
+  import { TIME_CONTROLS } from '#lib/config';
+  import { supabase, isSupabaseConfigured, calculateElo, getTimeCategory } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
@@ -15,37 +16,52 @@
 
   type LobbyState = 'idle' | 'searching' | 'waiting_challenge' | 'playing';
 
-  let socket: Socket | null = null;
-  let connected = $state(false);
+  interface PlayerSummary {
+    clientId: string;
+    userId?: string;
+    username: string;
+    rating: number;
+  }
+
+  const myClientId =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID().slice(0, 12)
+      : Math.random().toString(36).slice(2, 12);
+
   let lobbyState = $state<LobbyState>('idle');
   let selectedTimeControl = $state('5+0');
   let challengeCode = $state('');
   let challengeError = $state('');
   let copied = $state(false);
 
+  let queueChannel: RealtimeChannel | null = null;
+  let challengeChannel: RealtimeChannel | null = null;
+  let gameChannel: RealtimeChannel | null = null;
+
   // Active game state
   let gameId = $state('');
   let yourColor = $state<'w' | 'b'>('w');
   let orientation = $state<'w' | 'b'>('w');
-  let fen = $state(new Chess().fen());
+  let chess = new Chess();
+  let fen = $state(chess.fen());
   let turn = $state<'w' | 'b'>('w');
   let moveHistory = $state<string[]>([]);
-  let fenHistory = $state<string[]>([new Chess().fen()]);
+  let fenHistory = $state<string[]>([chess.fen()]);
   let viewIndex = $state(-1);
   let lastMove = $state<{ from: string; to: string } | null>(null);
 
-  let whitePlayer = $state({ username: 'White', rating: 1200 });
-  let blackPlayer = $state({ username: 'Black', rating: 1200 });
+  let whitePlayer = $state<PlayerSummary>({ clientId: '', username: 'White', rating: 1200 });
+  let blackPlayer = $state<PlayerSummary>({ clientId: '', username: 'Black', rating: 1200 });
   let whiteTimeMs = $state(300000);
   let blackTimeMs = $state(300000);
+  let incrementMs = $state(0);
   let incomingDrawOffer = $state(false);
-  let rematchOffered = $state(false);
-  let opponentDisconnected = $state(false);
+  let myRematchVote = $state(false);
+  let oppRematchVote = $state(false);
   let gameOver = $state<{
     result: string;
     termination: string;
-    whiteDelta: number;
-    blackDelta: number;
+    ratingDelta: number;
     savedGameId?: string;
   } | null>(null);
 
@@ -56,6 +72,53 @@
     viewIndex >= 0 && viewIndex < moveHistory.length ? fenHistory[viewIndex + 1] : fen
   );
   const isViewingLatest = $derived(viewIndex === -1 || viewIndex === moveHistory.length - 1);
+
+  function getMyRating(tc: string): number {
+    if (!auth.user) return 1200;
+    const cat = getTimeCategory(tc);
+    if (cat === 'bullet') return auth.user.bulletRating;
+    if (cat === 'rapid') return auth.user.rapidRating;
+    return auth.user.blitzRating;
+  }
+
+  function getMySummary(tc: string): PlayerSummary {
+    return {
+      clientId: myClientId,
+      userId: auth.user?.id,
+      username: auth.displayName,
+      rating: getMyRating(tc)
+    };
+  }
+
+  function parseTimeControl(tc: string): { baseMs: number; incMs: number } {
+    const [m, i] = tc.split('+');
+    return {
+      baseMs: Math.max(1, Number(m) || 5) * 60 * 1000,
+      incMs: Math.max(0, Number(i) || 0) * 1000
+    };
+  }
+
+  function cleanupChannels() {
+    if (queueChannel && supabase) {
+      void supabase.removeChannel(queueChannel);
+      queueChannel = null;
+    }
+    if (challengeChannel && supabase) {
+      void supabase.removeChannel(challengeChannel);
+      challengeChannel = null;
+    }
+    if (gameChannel && supabase) {
+      void supabase.removeChannel(gameChannel);
+      gameChannel = null;
+    }
+  }
+
+  function stopLocalClock() {
+    if (clockInterval) {
+      clearInterval(clockInterval);
+      clockInterval = null;
+    }
+  }
 
   function startLocalClock() {
     stopLocalClock();
@@ -68,142 +131,328 @@
       const now = Date.now();
       const dt = now - lastLocalTick;
       lastLocalTick = now;
-      if (turn === 'w') whiteTimeMs = Math.max(0, whiteTimeMs - dt);
-      else blackTimeMs = Math.max(0, blackTimeMs - dt);
+      if (turn === 'w') {
+        whiteTimeMs = Math.max(0, whiteTimeMs - dt);
+        if (whiteTimeMs === 0 && yourColor === 'w') {
+          void broadcastAndFinish('0-1', 'timeout');
+        }
+      } else {
+        blackTimeMs = Math.max(0, blackTimeMs - dt);
+        if (blackTimeMs === 0 && yourColor === 'b') {
+          void broadcastAndFinish('1-0', 'timeout');
+        }
+      }
     }, 100);
   }
 
-  function stopLocalClock() {
-    if (clockInterval) {
-      clearInterval(clockInterval);
-      clockInterval = null;
+  async function persistAndFinish(result: '1-0' | '0-1' | '1/2-1/2' | '*', termination: string) {
+    if (gameOver) return;
+    stopLocalClock();
+
+    let ratingDelta = 0;
+    const isRated =
+      result !== '*' &&
+      moveHistory.length >= 2 &&
+      Boolean(whitePlayer.userId && blackPlayer.userId) &&
+      whitePlayer.userId !== blackPlayer.userId;
+
+    if (isRated && auth.user && supabase) {
+      const oppRating = yourColor === 'w' ? blackPlayer.rating : whitePlayer.rating;
+      const myScore: 1 | 0.5 | 0 =
+        result === '1/2-1/2'
+          ? 0.5
+          : (yourColor === 'w' && result === '1-0') || (yourColor === 'b' && result === '0-1')
+            ? 1
+            : 0;
+      const cat = getTimeCategory(selectedTimeControl);
+      const myCurrent = getMyRating(selectedTimeControl);
+      const { newRatingA, deltaA } = calculateElo(myCurrent, oppRating, myScore);
+      ratingDelta = deltaA;
+
+      const col =
+        cat === 'bullet' ? 'bullet_rating' : cat === 'rapid' ? 'rapid_rating' : 'blitz_rating';
+      await supabase.from('profiles').update({ [col]: newRatingA }).eq('id', auth.user.id);
+      await auth.refreshMe();
     }
+
+    let savedGameId: string | undefined;
+    // White persists the game record to avoid duplicate rows
+    if (yourColor === 'w' && supabase) {
+      const { data } = await supabase
+        .from('games')
+        .insert({
+          white_id: whitePlayer.userId ?? null,
+          black_id: blackPlayer.userId ?? null,
+          white_name: whitePlayer.username,
+          black_name: blackPlayer.username,
+          white_rating: whitePlayer.rating,
+          black_rating: blackPlayer.rating,
+          time_control: selectedTimeControl,
+          category: getTimeCategory(selectedTimeControl),
+          result,
+          termination,
+          pgn: chess.pgn(),
+          final_fen: chess.fen(),
+          moves_count: moveHistory.length
+        })
+        .select('id')
+        .single();
+      savedGameId = data?.id;
+    }
+
+    gameOver = { result, termination, ratingDelta, savedGameId };
+    incomingDrawOffer = false;
+    playChessSound('gameover', prefs.soundEnabled);
   }
 
-  onMount(() => {
-    socket = io(API_URL, {
-      auth: {
-        token: auth.token,
-        guestName: auth.guestName
-      }
+  async function broadcastAndFinish(result: '1-0' | '0-1' | '1/2-1/2' | '*', termination: string) {
+    if (gameOver) return;
+    await gameChannel?.send({
+      type: 'broadcast',
+      event: 'game_over',
+      payload: { result, termination }
+    });
+    await persistAndFinish(result, termination);
+  }
+
+  function enterGame(
+    newGameId: string,
+    white: PlayerSummary,
+    black: PlayerSummary,
+    tc: string
+  ) {
+    cleanupChannels();
+    if (!supabase) return;
+
+    const { baseMs, incMs } = parseTimeControl(tc);
+    gameId = newGameId;
+    selectedTimeControl = tc;
+    whitePlayer = white;
+    blackPlayer = black;
+    yourColor = white.clientId === myClientId ? 'w' : 'b';
+    orientation = yourColor;
+    chess = new Chess();
+    fen = chess.fen();
+    turn = 'w';
+    moveHistory = [];
+    fenHistory = [fen];
+    viewIndex = -1;
+    lastMove = null;
+    whiteTimeMs = baseMs;
+    blackTimeMs = baseMs;
+    incrementMs = incMs;
+    incomingDrawOffer = false;
+    myRematchVote = false;
+    oppRematchVote = false;
+    gameOver = null;
+    lobbyState = 'playing';
+
+    gameChannel = supabase.channel(`game:${newGameId}`, {
+      config: { broadcast: { self: false } }
     });
 
-    socket.on('connect', () => {
-      connected = true;
-      const code = page.url.searchParams.get('challenge');
-      if (code) {
-        socket?.emit('challenge:join', { code });
-      }
-    });
+    gameChannel
+      .on('broadcast', { event: 'move' }, ({ payload }) => {
+        if (gameOver) return;
+        try {
+          const m = chess.move({
+            from: payload.from,
+            to: payload.to,
+            promotion: payload.promotion || 'q'
+          });
+          if (!m) return;
+          fen = chess.fen();
+          turn = chess.turn();
+          whiteTimeMs = payload.whiteTimeMs;
+          blackTimeMs = payload.blackTimeMs;
+          lastLocalTick = Date.now();
+          lastMove = { from: m.from, to: m.to };
+          moveHistory = [...moveHistory, m.san];
+          fenHistory = [...fenHistory, fen];
+          viewIndex = moveHistory.length - 1;
+          incomingDrawOffer = false;
 
-    socket.on('disconnect', () => {
-      connected = false;
-    });
+          if (chess.inCheck()) playChessSound('check', prefs.soundEnabled);
+          else if (m.san.startsWith('O-O')) playChessSound('castle', prefs.soundEnabled);
+          else if (m.captured) playChessSound('capture', prefs.soundEnabled);
+          else playChessSound('move', prefs.soundEnabled);
 
-    socket.on('queue:waiting', () => {
-      lobbyState = 'searching';
-    });
+          if (chess.isGameOver()) {
+            const mover = m.color;
+            if (chess.isCheckmate()) {
+              void persistAndFinish(mover === 'w' ? '1-0' : '0-1', 'checkmate');
+            } else if (chess.isStalemate()) {
+              void persistAndFinish('1/2-1/2', 'stalemate');
+            } else if (chess.isThreefoldRepetition()) {
+              void persistAndFinish('1/2-1/2', 'repetition');
+            } else if (chess.isInsufficientMaterial()) {
+              void persistAndFinish('1/2-1/2', 'insufficient');
+            } else {
+              void persistAndFinish('1/2-1/2', 'draw');
+            }
+          }
+        } catch {
+          // ignore
+        }
+      })
+      .on('broadcast', { event: 'draw_offer' }, () => {
+        if (!gameOver) incomingDrawOffer = true;
+      })
+      .on('broadcast', { event: 'draw_decline' }, () => {
+        incomingDrawOffer = false;
+      })
+      .on('broadcast', { event: 'game_over' }, ({ payload }) => {
+        void persistAndFinish(payload.result, payload.termination);
+      })
+      .on('broadcast', { event: 'rematch' }, () => {
+        oppRematchVote = true;
+        if (myRematchVote) {
+          // Swap colors for rematch
+          enterGame(
+            `${newGameId}_r`,
+            blackPlayer,
+            whitePlayer,
+            selectedTimeControl
+          );
+        }
+      })
+      .subscribe();
 
-    socket.on('queue:left', () => {
-      lobbyState = 'idle';
-    });
-
-    socket.on('challenge:created', (data: { code: string }) => {
-      challengeCode = data.code;
-      lobbyState = 'waiting_challenge';
-      challengeError = '';
-    });
-
-    socket.on('challenge:error', (data: { message: string }) => {
-      challengeError = data.message;
-      lobbyState = 'idle';
-    });
-
-    socket.on('game:started', (data) => {
-      gameId = data.gameId;
-      yourColor = data.yourColor;
-      orientation = data.yourColor;
-      fen = data.fen;
-      turn = data.turn;
-      whitePlayer = data.white;
-      blackPlayer = data.black;
-      whiteTimeMs = data.whiteTimeMs;
-      blackTimeMs = data.blackTimeMs;
-      moveHistory = [];
-      fenHistory = [data.fen];
-      viewIndex = -1;
-      lastMove = null;
-      gameOver = null;
-      incomingDrawOffer = false;
-      rematchOffered = false;
-      opponentDisconnected = false;
-      lobbyState = 'playing';
-      playChessSound('move', prefs.soundEnabled);
-      startLocalClock();
-    });
-
-    socket.on('game:moved', (data) => {
-      fen = data.fen;
-      turn = data.turn;
-      whiteTimeMs = data.whiteTimeMs;
-      blackTimeMs = data.blackTimeMs;
-      lastLocalTick = Date.now();
-      lastMove = { from: data.move.from, to: data.move.to };
-      moveHistory = [...moveHistory, data.move.san];
-      fenHistory = [...fenHistory, data.fen];
-      viewIndex = moveHistory.length - 1;
-      incomingDrawOffer = false;
-
-      if (data.inCheck) playChessSound('check', prefs.soundEnabled);
-      else if (data.move.san.startsWith('O-O')) playChessSound('castle', prefs.soundEnabled);
-      else if (data.move.san.includes('x')) playChessSound('capture', prefs.soundEnabled);
-      else playChessSound('move', prefs.soundEnabled);
-    });
-
-    socket.on('game:draw_offered', () => {
-      incomingDrawOffer = true;
-    });
-
-    socket.on('game:draw_declined', () => {
-      incomingDrawOffer = false;
-    });
-
-    socket.on('game:rematch_offered', () => {
-      rematchOffered = true;
-    });
-
-    socket.on('game:opponent_disconnected', () => {
-      opponentDisconnected = true;
-    });
-
-    socket.on('game:over', (data) => {
-      stopLocalClock();
-      gameOver = data;
-      incomingDrawOffer = false;
-      playChessSound('gameover', prefs.soundEnabled);
-      void auth.refreshMe();
-    });
-  });
-
-  onDestroy(() => {
-    stopLocalClock();
-    socket?.disconnect();
-  });
+    playChessSound('move', prefs.soundEnabled);
+    startLocalClock();
+  }
 
   function joinQueue() {
+    if (!supabase) return;
+    cleanupChannels();
     challengeError = '';
-    socket?.emit('queue:join', { timeControl: selectedTimeControl });
+    lobbyState = 'searching';
+
+    const me = { ...getMySummary(selectedTimeControl), joinedAt: Date.now() };
+    queueChannel = supabase.channel(`matchmaking:${selectedTimeControl}`, {
+      config: {
+        presence: { key: myClientId },
+        broadcast: { self: false }
+      }
+    });
+
+    queueChannel
+      .on('presence', { event: 'sync' }, () => {
+        if (lobbyState !== 'searching' || !queueChannel) return;
+        const state = queueChannel.presenceState<{
+          clientId: string;
+          userId?: string;
+          username: string;
+          rating: number;
+          joinedAt: number;
+        }>();
+        const waiting = Object.values(state)
+          .flat()
+          .sort((a, b) => a.joinedAt - b.joinedAt || a.clientId.localeCompare(b.clientId));
+
+        if (waiting.length >= 2 && waiting[0].clientId === myClientId) {
+          const opp = waiting[1];
+          const newGameId = crypto.randomUUID().slice(0, 12);
+          const p1White = Math.random() < 0.5;
+          const white = p1White ? me : opp;
+          const black = p1White ? opp : me;
+
+          void queueChannel.send({
+            type: 'broadcast',
+            event: 'match_found',
+            payload: {
+              targetId: opp.clientId,
+              gameId: newGameId,
+              white,
+              black,
+              timeControl: selectedTimeControl
+            }
+          });
+          enterGame(newGameId, white, black, selectedTimeControl);
+        }
+      })
+      .on('broadcast', { event: 'match_found' }, ({ payload }) => {
+        if (payload.targetId === myClientId && lobbyState === 'searching') {
+          enterGame(payload.gameId, payload.white, payload.black, payload.timeControl);
+        }
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await queueChannel?.track(me);
+        }
+      });
   }
 
   function leaveQueue() {
-    socket?.emit('queue:leave');
+    cleanupChannels();
     lobbyState = 'idle';
   }
 
   function createChallenge() {
+    if (!supabase) return;
+    cleanupChannels();
     challengeError = '';
-    socket?.emit('challenge:create', { timeControl: selectedTimeControl, color: 'random' });
+    const code = crypto.randomUUID().slice(0, 8);
+    challengeCode = code;
+    lobbyState = 'waiting_challenge';
+
+    const me = getMySummary(selectedTimeControl);
+    challengeChannel = supabase.channel(`challenge:${code}`, {
+      config: { broadcast: { self: false } }
+    });
+
+    challengeChannel
+      .on('broadcast', { event: 'challenge_accepted' }, ({ payload }) => {
+        if (lobbyState !== 'waiting_challenge') return;
+        const p1White = Math.random() < 0.5;
+        const white = p1White ? me : payload.joiner;
+        const black = p1White ? payload.joiner : me;
+        const newGameId = `c_${code}`;
+
+        void challengeChannel?.send({
+          type: 'broadcast',
+          event: 'challenge_start',
+          payload: { gameId: newGameId, white, black, timeControl: selectedTimeControl }
+        });
+        enterGame(newGameId, white, black, selectedTimeControl);
+      })
+      .subscribe();
   }
+
+  function joinChallenge(code: string) {
+    if (!supabase) return;
+    cleanupChannels();
+    const me = getMySummary(selectedTimeControl);
+    challengeChannel = supabase.channel(`challenge:${code}`, {
+      config: { broadcast: { self: false } }
+    });
+
+    challengeChannel
+      .on('broadcast', { event: 'challenge_start' }, ({ payload }) => {
+        enterGame(payload.gameId, payload.white, payload.black, payload.timeControl);
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await challengeChannel?.send({
+            type: 'broadcast',
+            event: 'challenge_accepted',
+            payload: { joiner: me }
+          });
+        }
+      });
+  }
+
+  onMount(() => {
+    const code = page.url.searchParams.get('challenge');
+    if (code && supabase) {
+      joinChallenge(code);
+    }
+  });
+
+  onDestroy(() => {
+    stopLocalClock();
+    cleanupChannels();
+  });
 
   function copyInviteLink() {
     const url = `${window.location.origin}/play/online?challenge=${challengeCode}`;
@@ -213,8 +462,67 @@
   }
 
   function handleMove(from: string, to: string, promotion?: string) {
-    if (gameOver || !isViewingLatest) return;
-    socket?.emit('game:move', { gameId, from, to, promotion });
+    if (gameOver || !isViewingLatest || chess.turn() !== yourColor) return;
+
+    try {
+      const m = chess.move({ from, to, promotion: promotion || 'q' });
+      if (!m) return;
+
+      if (moveHistory.length > 0) {
+        if (m.color === 'w') whiteTimeMs += incrementMs;
+        else blackTimeMs += incrementMs;
+      }
+
+      fen = chess.fen();
+      turn = chess.turn();
+      lastLocalTick = Date.now();
+      lastMove = { from: m.from, to: m.to };
+      moveHistory = [...moveHistory, m.san];
+      fenHistory = [...fenHistory, fen];
+      viewIndex = moveHistory.length - 1;
+      incomingDrawOffer = false;
+
+      if (chess.inCheck()) playChessSound('check', prefs.soundEnabled);
+      else if (m.san.startsWith('O-O')) playChessSound('castle', prefs.soundEnabled);
+      else if (m.captured) playChessSound('capture', prefs.soundEnabled);
+      else playChessSound('move', prefs.soundEnabled);
+
+      void gameChannel?.send({
+        type: 'broadcast',
+        event: 'move',
+        payload: {
+          from: m.from,
+          to: m.to,
+          promotion: m.promotion,
+          whiteTimeMs: Math.round(whiteTimeMs),
+          blackTimeMs: Math.round(blackTimeMs)
+        }
+      });
+
+      if (chess.isGameOver()) {
+        if (chess.isCheckmate()) {
+          void persistAndFinish(m.color === 'w' ? '1-0' : '0-1', 'checkmate');
+        } else if (chess.isStalemate()) {
+          void persistAndFinish('1/2-1/2', 'stalemate');
+        } else if (chess.isThreefoldRepetition()) {
+          void persistAndFinish('1/2-1/2', 'repetition');
+        } else if (chess.isInsufficientMaterial()) {
+          void persistAndFinish('1/2-1/2', 'insufficient');
+        } else {
+          void persistAndFinish('1/2-1/2', 'draw');
+        }
+      }
+    } catch {
+      playChessSound('illegal', prefs.soundEnabled);
+    }
+  }
+
+  function voteRematch() {
+    myRematchVote = true;
+    void gameChannel?.send({ type: 'broadcast', event: 'rematch', payload: {} });
+    if (oppRematchVote) {
+      enterGame(`${gameId}_r`, blackPlayer, whitePlayer, selectedTimeControl);
+    }
   }
 
   const topPlayer = $derived(orientation === 'w' ? blackPlayer : whitePlayer);
@@ -234,10 +542,12 @@
           Play Online
         </h1>
         <p class="text-xs text-stone-400 mt-1">
-          {connected ? `Connected as ${auth.displayName}` : 'Connecting to matchmaking server...'}
+          {isSupabaseConfigured
+            ? `Ready as ${auth.displayName} (Supabase Realtime)`
+            : 'Supabase env vars not configured yet'}
         </p>
       </div>
-      <span class="h-2.5 w-2.5 rounded-full {connected ? 'bg-[#81b64c]' : 'bg-rose-500'}"></span>
+      <span class="h-2.5 w-2.5 rounded-full {isSupabaseConfigured ? 'bg-[#81b64c]' : 'bg-rose-500'}"></span>
     </div>
 
     {#if challengeError}
@@ -271,7 +581,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
         <button
           type="button"
-          disabled={!connected}
+          disabled={!isSupabaseConfigured}
           onclick={joinQueue}
           class="rounded-xl bg-[#81b64c] hover:bg-[#93c85c] disabled:opacity-40 py-3.5 font-extrabold text-[#161512] transition cursor-pointer"
         >
@@ -279,9 +589,9 @@
         </button>
         <button
           type="button"
-          disabled={!connected}
+          disabled={!isSupabaseConfigured}
           onclick={createChallenge}
-          class="flex items-center justify-center gap-2 rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/10 py-3.5 font-bold text-white transition cursor-pointer"
+          class="flex items-center justify-center gap-2 rounded-xl bg-[#262421] hover:bg-[#312e2b] disabled:opacity-40 border border-white/10 py-3.5 font-bold text-white transition cursor-pointer"
         >
           <Link2 class="w-4 h-4 text-[#81b64c]" />
           Play a Friend
@@ -327,7 +637,7 @@
         </div>
         <button
           type="button"
-          onclick={() => (lobbyState = 'idle')}
+          onclick={leaveQueue}
           class="text-xs text-stone-400 hover:text-white underline cursor-pointer"
         >
           Cancel challenge
@@ -339,15 +649,11 @@
   <div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
     <!-- Board Column -->
     <div class="w-full max-w-[600px] mx-auto space-y-2.5">
-      <!-- Top Player -->
       <div class="flex items-center justify-between rounded-lg bg-[#1f1e1b] border border-white/10 px-3.5 py-2">
         <div>
           <div class="text-sm font-bold text-white flex items-center gap-2">
             <span>{topPlayer.username}</span>
             <span class="text-xs font-normal text-stone-400">({topPlayer.rating})</span>
-            {#if opponentDisconnected && !gameOver}
-              <span class="text-[11px] text-amber-400">reconnecting...</span>
-            {/if}
           </div>
           <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
         </div>
@@ -364,7 +670,6 @@
         onMove={handleMove}
       />
 
-      <!-- Bottom Player -->
       <div class="flex items-center justify-between rounded-lg bg-[#1f1e1b] border border-white/10 px-3.5 py-2">
         <div>
           <div class="text-sm font-bold text-white flex items-center gap-2">
@@ -385,7 +690,7 @@
           <div class="flex gap-2 justify-center">
             <button
               type="button"
-              onclick={() => socket?.emit('game:draw_respond', { gameId, accept: true })}
+              onclick={() => void broadcastAndFinish('1/2-1/2', 'draw')}
               class="rounded bg-[#81b64c] px-3 py-1 text-xs font-bold text-[#161512] cursor-pointer"
             >
               Accept
@@ -394,7 +699,7 @@
               type="button"
               onclick={() => {
                 incomingDrawOffer = false;
-                socket?.emit('game:draw_respond', { gameId, accept: false });
+                void gameChannel?.send({ type: 'broadcast', event: 'draw_decline', payload: {} });
               }}
               class="rounded bg-[#262421] px-3 py-1 text-xs font-semibold text-white cursor-pointer"
             >
@@ -408,33 +713,32 @@
         <div class="rounded-lg bg-[#81b64c]/15 border border-[#81b64c]/40 p-3.5 text-center space-y-2.5">
           <div class="text-base font-extrabold text-white">{gameOver.result}</div>
           <div class="text-xs text-stone-300 capitalize">Ended by {gameOver.termination}</div>
-          {#if gameOver.whiteDelta !== 0 || gameOver.blackDelta !== 0}
+          {#if gameOver.ratingDelta !== 0}
             <div class="text-xs text-stone-400">
-              Rating change: {yourColor === 'w'
-                ? `${gameOver.whiteDelta >= 0 ? '+' : ''}${gameOver.whiteDelta}`
-                : `${gameOver.blackDelta >= 0 ? '+' : ''}${gameOver.blackDelta}`}
+              Rating change: {gameOver.ratingDelta >= 0 ? `+${gameOver.ratingDelta}` : gameOver.ratingDelta}
             </div>
           {/if}
           <div class="flex flex-wrap gap-2 justify-center pt-1">
             <button
               type="button"
-              onclick={() => socket?.emit('game:rematch', { gameId })}
+              onclick={voteRematch}
               class="rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#161512] cursor-pointer"
             >
-              {rematchOffered ? 'Accept Rematch' : 'Rematch'}
+              {oppRematchVote ? 'Accept Rematch' : myRematchVote ? 'Waiting...' : 'Rematch'}
             </button>
-            {#if gameOver.savedGameId}
-              <a
-                href={`/analysis?gameId=${gameOver.savedGameId}`}
-                class="inline-flex items-center gap-1 rounded-lg bg-[#262421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#312e2b]"
-              >
-                <Microscope class="w-3.5 h-3.5" />
-                Analyze
-              </a>
-            {/if}
+            <a
+              href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
+              class="inline-flex items-center gap-1 rounded-lg bg-[#262421] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#312e2b]"
+            >
+              <Microscope class="w-3.5 h-3.5" />
+              Analyze
+            </a>
             <button
               type="button"
-              onclick={() => (lobbyState = 'idle')}
+              onclick={() => {
+                cleanupChannels();
+                lobbyState = 'idle';
+              }}
               class="rounded-lg bg-[#262421] px-3 py-1.5 text-xs font-semibold text-stone-300 hover:bg-[#312e2b] cursor-pointer"
             >
               Lobby
@@ -462,7 +766,7 @@
         <button
           type="button"
           disabled={Boolean(gameOver) || moveHistory.length < 2}
-          onclick={() => socket?.emit('game:draw_offer', { gameId })}
+          onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
           class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-[#312e2b] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
         >
           <Handshake class="w-4 h-4" />
@@ -472,7 +776,7 @@
         {#if moveHistory.length < 2 && !gameOver}
           <button
             type="button"
-            onclick={() => socket?.emit('game:abort', { gameId })}
+            onclick={() => void broadcastAndFinish('*', 'aborted')}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
             <X class="w-4 h-4" />
@@ -482,7 +786,7 @@
           <button
             type="button"
             disabled={Boolean(gameOver)}
-            onclick={() => socket?.emit('game:resign', { gameId })}
+            onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#262421] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
             <Flag class="w-4 h-4" />

@@ -5,7 +5,7 @@
   import ChessBoard from '#lib/components/ChessBoard.svelte';
   import MoveList from '#lib/components/MoveList.svelte';
   import EvalBar from '#lib/components/EvalBar.svelte';
-  import { API_URL } from '#lib/config';
+  import { supabase } from '#lib/supabase';
   import { StockfishEngine, type EngineEval } from '#lib/engine/stockfish';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
@@ -96,16 +96,9 @@
 
     if (pgnParam) {
       loadFromPgn(pgnParam);
-    } else if (gameId) {
-      try {
-        const res = await fetch(`${API_URL}/api/games/${gameId}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.game?.pgn) loadFromPgn(data.game.pgn);
-        }
-      } catch {
-        // ignore
-      }
+    } else if (gameId && supabase) {
+      const { data } = await supabase.from('games').select('pgn').eq('id', gameId).maybeSingle();
+      if (data?.pgn) loadFromPgn(data.pgn);
     }
   });
 

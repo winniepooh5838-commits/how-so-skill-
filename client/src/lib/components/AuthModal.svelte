@@ -67,15 +67,15 @@
         {#if mode === 'login'}
           <div>
             <label for="login-id" class="block text-xs font-medium text-stone-300 mb-1">
-              Username or Email
+              Email
             </label>
             <input
               id="login-id"
-              type="text"
+              type="email"
               bind:value={identifier}
               required
               class="w-full rounded-lg bg-[#1a1916] border border-white/10 px-3 py-2 text-sm text-white focus:border-[#81b64c] focus:outline-none"
-              placeholder="magnus"
+              placeholder="you@example.com"
             />
           </div>
         {:else}

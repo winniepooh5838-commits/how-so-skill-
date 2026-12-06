@@ -2,16 +2,16 @@
   import { onMount } from 'svelte';
   import { Chess } from 'chess.js';
   import ChessBoard from '#lib/components/ChessBoard.svelte';
-  import { API_URL } from '#lib/config';
+  import { supabase } from '#lib/supabase';
   import { Swords, Bot, Puzzle, Microscope, ArrowRight, Trophy } from 'lucide-svelte';
 
   interface RecentGame {
     id: string;
-    whiteName: string;
-    blackName: string;
-    whiteRating: number;
-    blackRating: number;
-    timeControl: string;
+    white_name: string;
+    black_name: string;
+    white_rating: number;
+    black_rating: number;
+    time_control: string;
     result: string;
     termination: string;
   }
@@ -34,15 +34,13 @@
   }
 
   onMount(async () => {
-    try {
-      const res = await fetch(`${API_URL}/api/games?limit=6`);
-      if (res.ok) {
-        const data = await res.json();
-        recentGames = data.games || [];
-      }
-    } catch {
-      // server offline
-    }
+    if (!supabase) return;
+    const { data } = await supabase
+      .from('games')
+      .select('id, white_name, black_name, white_rating, black_rating, time_control, result, termination')
+      .order('created_at', { ascending: false })
+      .limit(6);
+    if (data) recentGames = data;
   });
 </script>
 
@@ -164,15 +162,15 @@
             class="rounded-xl bg-[#262421] hover:bg-[#312e2b] border border-white/5 p-3.5 transition block"
           >
             <div class="flex items-center justify-between text-xs text-stone-400 mb-2">
-              <span class="font-mono bg-white/5 px-2 py-0.5 rounded">{g.timeControl}</span>
+              <span class="font-mono bg-white/5 px-2 py-0.5 rounded">{g.time_control}</span>
               <span class="capitalize">{g.termination}</span>
             </div>
             <div class="text-sm font-semibold text-white flex justify-between">
-              <span>⬜ {g.whiteName} ({g.whiteRating})</span>
+              <span>⬜ {g.white_name} ({g.white_rating})</span>
               <span class="font-mono text-[#81b64c]">{g.result}</span>
             </div>
             <div class="text-sm font-semibold text-stone-300 mt-1">
-              ⬛ {g.blackName} ({g.blackRating})
+              ⬛ {g.black_name} ({g.black_rating})
             </div>
           </a>
         {/each}
