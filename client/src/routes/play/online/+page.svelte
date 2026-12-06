@@ -15,6 +15,7 @@
   import Icons8 from '#lib/components/Icons8.svelte';
 
   type LobbyState = 'idle' | 'searching' | 'waiting_challenge' | 'playing';
+  type RightTab = 'new' | 'games' | 'players';
 
   interface PlayerSummary {
     clientId: string;
@@ -23,16 +24,36 @@
     rating: number;
   }
 
+  interface RecentGameRow {
+    id: string;
+    white_name: string;
+    black_name: string;
+    result: string;
+    time_control: string;
+    pgn: string;
+  }
+
+  interface TopPlayerRow {
+    username: string;
+    blitz_rating: number;
+    avatar_color: string;
+  }
+
   const myClientId =
     typeof crypto !== 'undefined' && crypto.randomUUID
       ? crypto.randomUUID().slice(0, 12)
       : Math.random().toString(36).slice(2, 12);
 
   let lobbyState = $state<LobbyState>('idle');
-  let selectedTimeControl = $state('5+0');
+  let rightTab = $state<RightTab>('new');
+  let showTcPicker = $state(false);
+  let selectedTimeControl = $state('10+0');
   let challengeCode = $state('');
   let challengeError = $state('');
   let copied = $state(false);
+
+  let recentGames = $state<RecentGameRow[]>([]);
+  let topPlayers = $state<TopPlayerRow[]>([]);
 
   let queueChannel: RealtimeChannel | null = null;
   let challengeChannel: RealtimeChannel | null = null;
@@ -52,8 +73,8 @@
 
   let whitePlayer = $state<PlayerSummary>({ clientId: '', username: 'White', rating: 1200 });
   let blackPlayer = $state<PlayerSummary>({ clientId: '', username: 'Black', rating: 1200 });
-  let whiteTimeMs = $state(300000);
-  let blackTimeMs = $state(300000);
+  let whiteTimeMs = $state(600000);
+  let blackTimeMs = $state(600000);
   let incrementMs = $state(0);
   let incomingDrawOffer = $state(false);
   let myRematchVote = $state(false);
@@ -72,6 +93,10 @@
     viewIndex >= 0 && viewIndex < moveHistory.length ? fenHistory[viewIndex + 1] : fen
   );
   const isViewingLatest = $derived(viewIndex === -1 || viewIndex === moveHistory.length - 1);
+  const selectedTcInfo = $derived(
+    TIME_CONTROLS.find((t) => t.value === selectedTimeControl) ?? TIME_CONTROLS[5]
+  );
+  const previewMs = $derived(parseTimeControl(selectedTimeControl).baseMs);
 
   function getMyRating(tc: string): number {
     if (!auth.user) return 1200;
@@ -176,7 +201,6 @@
     }
 
     let savedGameId: string | undefined;
-    // White persists the game record to avoid duplicate rows
     if (yourColor === 'w' && supabase) {
       const { data } = await supabase
         .from('games')
@@ -307,13 +331,7 @@
       .on('broadcast', { event: 'rematch' }, () => {
         oppRematchVote = true;
         if (myRematchVote) {
-          // Swap colors for rematch
-          enterGame(
-            `${newGameId}_r`,
-            blackPlayer,
-            whitePlayer,
-            selectedTimeControl
-          );
+          enterGame(`${newGameId}_r`, blackPlayer, whitePlayer, selectedTimeControl);
         }
       })
       .subscribe();
@@ -442,7 +460,7 @@
       });
   }
 
-  onMount(() => {
+  onMount(async () => {
     const tcParam = page.url.searchParams.get('tc');
     if (tcParam && TIME_CONTROLS.some((t) => t.value === tcParam)) {
       selectedTimeControl = tcParam;
@@ -450,6 +468,23 @@
     const code = page.url.searchParams.get('challenge');
     if (code && supabase) {
       joinChallenge(code);
+    }
+
+    if (supabase) {
+      const [gRes, pRes] = await Promise.all([
+        supabase
+          .from('games')
+          .select('id, white_name, black_name, result, time_control, pgn')
+          .order('created_at', { ascending: false })
+          .limit(10),
+        supabase
+          .from('profiles')
+          .select('username, blitz_rating, avatar_color')
+          .order('blitz_rating', { ascending: false })
+          .limit(10)
+      ]);
+      if (gRes.data) recentGames = gRes.data;
+      if (pRes.data) topPlayers = pRes.data;
     }
   });
 
@@ -537,267 +572,392 @@
   const bottomActive = $derived(!gameOver && moveHistory.length > 0 && turn === orientation);
 </script>
 
-{#if lobbyState !== 'playing'}
-  <div class="mx-auto max-w-2xl rounded-2xl bg-[#111111] border border-white/10 p-6 md:p-8 space-y-6 shadow-xl">
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
-          <Icons8 name="sword" color="ebbbff" size={24} />
-          Play Online
-        </h1>
-        <p class="text-xs text-stone-400 mt-1">
-          {isSupabaseConfigured
-            ? `Ready as ${auth.displayName} (Supabase Realtime)`
-            : 'Supabase env vars not configured yet'}
-        </p>
-      </div>
-      <span class="h-2.5 w-2.5 rounded-full {isSupabaseConfigured ? 'bg-[#ebbbff]' : 'bg-rose-500'}"></span>
-    </div>
-
-    {#if challengeError}
-      <div class="rounded-lg bg-rose-500/15 border border-rose-500/30 px-3 py-2 text-xs text-rose-300">
-        {challengeError}
-      </div>
-    {/if}
-
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-2.5">
-        Time Control
-      </div>
-      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
-        {#each TIME_CONTROLS as tc}
-          <button
-            type="button"
-            disabled={lobbyState !== 'idle'}
-            onclick={() => (selectedTimeControl = tc.value)}
-            class="rounded-xl p-3 text-center border transition cursor-pointer disabled:opacity-50 {selectedTimeControl === tc.value
-              ? 'bg-[#ebbbff]/15 border-[#ebbbff] text-white'
-              : 'bg-[#181818] border-white/5 text-stone-300 hover:bg-[#222222]'}"
-          >
-            <div class="text-sm font-bold">{tc.label}</div>
-            <div class="text-[10px] text-stone-400">{tc.category}</div>
-          </button>
-        {/each}
-      </div>
-    </div>
-
-    {#if lobbyState === 'idle'}
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-        <button
-          type="button"
-          disabled={!isSupabaseConfigured}
-          onclick={joinQueue}
-          class="btn-primary rounded-xl disabled:opacity-40 py-3.5 font-extrabold cursor-pointer"
-        >
-          Find Match ({selectedTimeControl})
-        </button>
-        <button
-          type="button"
-          disabled={!isSupabaseConfigured}
-          onclick={createChallenge}
-          class="flex items-center justify-center gap-2 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 border border-white/10 py-3.5 font-bold text-white transition cursor-pointer"
-        >
-          <Icons8 name="link" color="ebbbff" size={16} />
-          Play a Friend
-        </button>
-      </div>
-    {:else if lobbyState === 'searching'}
-      <div class="rounded-xl bg-[#181818] border border-[#ebbbff]/30 p-5 text-center space-y-3">
-        <div class="text-sm font-bold text-white animate-pulse">
-          Searching for a {selectedTimeControl} opponent...
+<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+  <!-- Left Column: Chessboard (Preview in Lobby, Live in Game) -->
+  <div class="w-full max-w-[600px] mx-auto space-y-2.5">
+    <!-- Top Player Bar -->
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
+      <div class="flex items-center gap-2.5">
+        <div class="h-7 w-7 rounded-md bg-[#181818] flex items-center justify-center shrink-0">
+          <Icons8 name="user--v1" color="a3a3a3" size={16} />
         </div>
-        <button
-          type="button"
-          onclick={leaveQueue}
-          class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 px-4 py-2 text-xs font-semibold text-rose-300 cursor-pointer"
-        >
-          <Icons8 name="delete-sign" color="fda4af" size={14} />
-          Cancel Search
-        </button>
-      </div>
-    {:else if lobbyState === 'waiting_challenge'}
-      <div class="rounded-xl bg-[#181818] border border-[#ebbbff]/30 p-5 space-y-3">
-        <div class="text-sm font-bold text-white">Share this invite link with a friend:</div>
-        <div class="flex items-center gap-2">
-          <input
-            type="text"
-            readonly
-            value={`${typeof window !== 'undefined' ? window.location.origin : ''}/play/online?challenge=${challengeCode}`}
-            class="flex-1 rounded-lg bg-[#0a0a0a] border border-white/10 px-3 py-2 text-xs text-stone-300 font-mono"
-          />
-          <button
-            type="button"
-            onclick={copyInviteLink}
-            class="flex items-center gap-1.5 rounded-lg bg-[#ebbbff] px-3 py-2 text-xs font-bold text-[#0a0a0a] cursor-pointer"
-          >
-            {#if copied}
-              <Icons8 name="checkmark" color="111111" size={14} />
-              Copied
-            {:else}
-              <Icons8 name="copy" color="111111" size={14} />
-              Copy
-            {/if}
-          </button>
-        </div>
-        <button
-          type="button"
-          onclick={leaveQueue}
-          class="text-xs text-stone-400 hover:text-white underline cursor-pointer"
-        >
-          Cancel challenge
-        </button>
-      </div>
-    {/if}
-  </div>
-{:else}
-  <div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
-    <!-- Board Column -->
-    <div class="w-full max-w-[600px] mx-auto space-y-2.5">
-      <div class="flex items-center justify-between rounded-lg bg-[#111111] border border-white/10 px-3.5 py-2">
         <div>
-          <div class="text-sm font-bold text-white flex items-center gap-2">
-            <span>{topPlayer.username}</span>
-            <span class="text-xs font-normal text-stone-400">({topPlayer.rating})</span>
-          </div>
-          <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
+          {#if lobbyState === 'playing'}
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span>{topPlayer.username}</span>
+              <span class="text-xs font-normal text-neutral-400">({topPlayer.rating})</span>
+            </div>
+            <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
+          {:else}
+            <div class="text-sm font-semibold text-neutral-300">Opponent</div>
+          {/if}
         </div>
-        <Clock timeMs={topTimeMs} active={topActive} />
       </div>
-
-      <ChessBoard
-        fen={displayFen}
-        {orientation}
-        playerColor={yourColor}
-        interactive={!gameOver && isViewingLatest}
-        allowPremove={!gameOver && isViewingLatest}
-        {lastMove}
-        onMove={handleMove}
-      />
-
-      <div class="flex items-center justify-between rounded-lg bg-[#111111] border border-white/10 px-3.5 py-2">
-        <div>
-          <div class="text-sm font-bold text-white flex items-center gap-2">
-            <span>{bottomPlayer.username}</span>
-            <span class="text-xs font-normal text-stone-400">({bottomPlayer.rating})</span>
-          </div>
-          <CapturedPieces {fen} color={orientation} />
-        </div>
-        <Clock timeMs={bottomTimeMs} active={bottomActive} />
-      </div>
+      <Clock timeMs={lobbyState === 'playing' ? topTimeMs : previewMs} active={topActive} />
     </div>
 
-    <!-- Right Sidebar -->
-    <div class="flex flex-col gap-3 rounded-xl bg-[#111111] border border-white/10 p-4 h-[640px]">
-      {#if incomingDrawOffer && !gameOver}
-        <div class="rounded-lg bg-amber-500/15 border border-amber-500/30 p-3 text-center space-y-2">
-          <div class="text-xs font-bold text-amber-200">Opponent offered a draw</div>
-          <div class="flex gap-2 justify-center">
-            <button
-              type="button"
-              onclick={() => void broadcastAndFinish('1/2-1/2', 'draw')}
-              class="rounded bg-[#ebbbff] px-3 py-1 text-xs font-bold text-[#0a0a0a] cursor-pointer"
-            >
-              Accept
-            </button>
-            <button
-              type="button"
-              onclick={() => {
-                incomingDrawOffer = false;
-                void gameChannel?.send({ type: 'broadcast', event: 'draw_decline', payload: {} });
-              }}
-              class="rounded bg-[#181818] px-3 py-1 text-xs font-semibold text-white cursor-pointer"
-            >
-              Decline
-            </button>
-          </div>
-        </div>
-      {/if}
+    <!-- Board -->
+    <ChessBoard
+      fen={lobbyState === 'playing' ? displayFen : new Chess().fen()}
+      orientation={lobbyState === 'playing' ? orientation : 'w'}
+      playerColor={lobbyState === 'playing' ? yourColor : 'w'}
+      interactive={lobbyState === 'playing' && !gameOver && isViewingLatest}
+      allowPremove={lobbyState === 'playing' && !gameOver && isViewingLatest}
+      lastMove={lobbyState === 'playing' ? lastMove : null}
+      onMove={handleMove}
+    />
 
-      {#if gameOver}
-        <div class="rounded-lg bg-[#ebbbff]/15 border border-[#ebbbff]/40 p-3.5 text-center space-y-2.5">
-          <div class="text-base font-extrabold text-white">{gameOver.result}</div>
-          <div class="text-xs text-stone-300 capitalize">Ended by {gameOver.termination}</div>
-          {#if gameOver.ratingDelta !== 0}
-            <div class="text-xs text-stone-400">
-              Rating change: {gameOver.ratingDelta >= 0 ? `+${gameOver.ratingDelta}` : gameOver.ratingDelta}
+    <!-- Bottom Player Bar -->
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
+          style="background-color: {auth.user?.avatarColor ?? '#ebbbff'}"
+        >
+          {auth.displayName[0].toUpperCase()}
+        </div>
+        <div>
+          {#if lobbyState === 'playing'}
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span>{bottomPlayer.username}</span>
+              <span class="text-xs font-normal text-neutral-400">({bottomPlayer.rating})</span>
+            </div>
+            <CapturedPieces {fen} color={orientation} />
+          {:else}
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              <span>{auth.displayName}</span>
+              <span class="text-xs font-normal text-neutral-400">({getMyRating(selectedTimeControl)})</span>
             </div>
           {/if}
-          <div class="flex flex-wrap gap-2 justify-center pt-1">
-            <button
-              type="button"
-              onclick={voteRematch}
-              class="rounded-lg bg-[#ebbbff] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
-            >
-              {oppRematchVote ? 'Accept Rematch' : myRematchVote ? 'Waiting...' : 'Rematch'}
-            </button>
-            <a
-              href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
-              class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
-            >
-              <Icons8 name="microscope" color="e5e5e5" size={14} />
-              Analyze
-            </a>
-            <button
-              type="button"
-              onclick={() => {
-                cleanupChannels();
-                lobbyState = 'idle';
-              }}
-              class="rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-stone-300 hover:bg-[#222222] cursor-pointer"
-            >
-              Lobby
-            </button>
-          </div>
         </div>
-      {/if}
-
-      <MoveList
-        moves={moveHistory}
-        currentIndex={viewIndex}
-        onSelect={(idx) => (viewIndex = idx)}
-      />
-
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <button
-          type="button"
-          onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-          class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
-        >
-          <Icons8 name="synchronize" color="d4d4d4" size={16} />
-          <span>Flip</span>
-        </button>
-
-        <button
-          type="button"
-          disabled={Boolean(gameOver) || moveHistory.length < 2}
-          onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
-          class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
-        >
-          <Icons8 name="handshake" color="d4d4d4" size={16} />
-          <span>Draw</span>
-        </button>
-
-        {#if moveHistory.length < 2 && !gameOver}
-          <button
-            type="button"
-            onclick={() => void broadcastAndFinish('*', 'aborted')}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
-          >
-            <Icons8 name="delete-sign" color="d4d4d4" size={16} />
-            <span>Abort</span>
-          </button>
-        {:else}
-          <button
-            type="button"
-            disabled={Boolean(gameOver)}
-            onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
-          >
-            <Icons8 name="flag" color="d4d4d4" size={16} />
-            <span>Resign</span>
-          </button>
-        {/if}
       </div>
+      <Clock timeMs={lobbyState === 'playing' ? bottomTimeMs : previewMs} active={bottomActive} />
     </div>
   </div>
-{/if}
+
+  <!-- Right Column: Chess.com-style Tabbed Panel -->
+  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
+    {#if lobbyState !== 'playing'}
+      <!-- 3-Tab Header -->
+      <div class="grid grid-cols-3 bg-[#161616]">
+        <button
+          type="button"
+          onclick={() => (rightTab = 'new')}
+          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'new'
+            ? 'bg-[#111111] text-white'
+            : 'text-neutral-400 hover:text-white'}"
+        >
+          <Icons8 name="plus-math" color={rightTab === 'new' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <span>New Game</span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (rightTab = 'games')}
+          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'games'
+            ? 'bg-[#111111] text-white'
+            : 'text-neutral-400 hover:text-white'}"
+        >
+          <Icons8 name="sword" color={rightTab === 'games' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <span>Games</span>
+        </button>
+        <button
+          type="button"
+          onclick={() => (rightTab = 'players')}
+          class="flex flex-col items-center justify-center gap-1 py-3 text-xs font-semibold transition cursor-pointer {rightTab === 'players'
+            ? 'bg-[#111111] text-white'
+            : 'text-neutral-400 hover:text-white'}"
+        >
+          <Icons8 name="conference-call" color={rightTab === 'players' ? 'ffffff' : 'a3a3a3'} size={16} />
+          <span>Players</span>
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="flex-1 flex flex-col justify-between p-5 overflow-y-auto">
+        {#if rightTab === 'new'}
+          <div class="space-y-3">
+            {#if challengeError}
+              <div class="rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
+                {challengeError}
+              </div>
+            {/if}
+
+            <!-- Time Control Selector Button -->
+            <button
+              type="button"
+              disabled={lobbyState !== 'idle'}
+              onclick={() => (showTcPicker = !showTcPicker)}
+              class="w-full flex items-center justify-between rounded-xl bg-[#181818] hover:bg-[#202020] disabled:opacity-50 px-4 py-3 text-sm font-semibold text-white transition cursor-pointer"
+            >
+              <span class="flex items-center gap-2.5">
+                <Icons8 name="lightning-bolt" color="ebbbff" size={16} />
+                <span>{selectedTcInfo.label} ({selectedTcInfo.category})</span>
+              </span>
+              <span class="text-xs text-neutral-400">{showTcPicker ? '▲' : '▼'}</span>
+            </button>
+
+            {#if showTcPicker && lobbyState === 'idle'}
+              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-[#161616] p-2">
+                {#each TIME_CONTROLS as tc}
+                  <button
+                    type="button"
+                    onclick={() => {
+                      selectedTimeControl = tc.value;
+                      showTcPicker = false;
+                    }}
+                    class="rounded-lg py-2 px-1.5 text-center transition cursor-pointer {selectedTimeControl === tc.value
+                      ? 'bg-[#282828] text-white'
+                      : 'bg-[#181818] text-neutral-300 hover:bg-[#222222]'}"
+                  >
+                    <div class="text-xs font-bold">{tc.label}</div>
+                    <div class="text-[10px] text-neutral-400">{tc.category}</div>
+                  </button>
+                {/each}
+              </div>
+            {/if}
+
+            {#if lobbyState === 'idle'}
+              <button
+                type="button"
+                disabled={!isSupabaseConfigured}
+                onclick={joinQueue}
+                class="btn-primary w-full rounded-xl disabled:opacity-40 py-3.5 text-base font-extrabold cursor-pointer"
+              >
+                Start Game
+              </button>
+
+              <div class="space-y-2 pt-2">
+                <button
+                  type="button"
+                  disabled={!isSupabaseConfigured}
+                  onclick={createChallenge}
+                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
+                >
+                  <Icons8 name="handshake" filled={true} color="ffffff" size={17} />
+                  <span>Play a Friend</span>
+                </button>
+
+                <a
+                  href="/play/bot"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                >
+                  <Icons8 name="bot" filled={true} color="ffffff" size={17} />
+                  <span>Play vs. Bots</span>
+                </a>
+
+                <a
+                  href="/leaderboard"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                >
+                  <Icons8 name="trophy" filled={true} color="ffffff" size={17} />
+                  <span>Leaderboard</span>
+                </a>
+              </div>
+            {:else if lobbyState === 'searching'}
+              <div class="rounded-xl bg-[#181818] p-5 text-center space-y-3">
+                <div class="text-sm font-bold text-white animate-pulse">
+                  Searching for a {selectedTimeControl} opponent...
+                </div>
+                <button
+                  type="button"
+                  onclick={leaveQueue}
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 px-4 py-2 text-xs font-semibold text-rose-300 cursor-pointer"
+                >
+                  <Icons8 name="delete-sign" color="fda4af" size={14} />
+                  Cancel Search
+                </button>
+              </div>
+            {:else if lobbyState === 'waiting_challenge'}
+              <div class="rounded-xl bg-[#181818] p-4 space-y-3">
+                <div class="text-xs font-bold text-white">Share this invite link:</div>
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readonly
+                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/play/online?challenge=${challengeCode}`}
+                    class="flex-1 rounded-lg bg-[#0a0a0a] px-3 py-2 text-xs text-stone-300 font-mono"
+                  />
+                  <button
+                    type="button"
+                    onclick={copyInviteLink}
+                    class="btn-primary flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer"
+                  >
+                    {#if copied}
+                      <Icons8 name="checkmark" color="111111" size={14} />
+                      Copied
+                    {:else}
+                      <Icons8 name="copy" color="111111" size={14} />
+                      Copy
+                    {/if}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onclick={leaveQueue}
+                  class="text-xs text-neutral-400 hover:text-white underline cursor-pointer"
+                >
+                  Cancel challenge
+                </button>
+              </div>
+            {/if}
+          </div>
+
+          <!-- Footer status -->
+          <div class="flex items-center justify-between text-xs text-neutral-400 pt-4 border-t border-white/[0.06]">
+            <span class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full {isSupabaseConfigured ? 'bg-[#ebbbff]' : 'bg-rose-500'}"></span>
+              <span>{isSupabaseConfigured ? 'Matchmaking Ready' : 'Offline'}</span>
+            </span>
+            <span class="font-mono">{recentGames.length} recent games</span>
+          </div>
+        {:else if rightTab === 'games'}
+          <div class="space-y-2">
+            {#if recentGames.length === 0}
+              <p class="text-xs text-neutral-500 py-6 text-center">No recent games yet.</p>
+            {:else}
+              {#each recentGames as g}
+                <a
+                  href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
+                  class="flex items-center justify-between rounded-lg bg-[#181818] hover:bg-[#222222] px-3 py-2.5 text-xs transition"
+                >
+                  <span class="text-neutral-200 truncate">{g.white_name} vs {g.black_name}</span>
+                  <span class="font-mono text-[#ebbbff] shrink-0 ml-2">{g.result}</span>
+                </a>
+              {/each}
+            {/if}
+          </div>
+        {:else}
+          <div class="space-y-2">
+            {#if topPlayers.length === 0}
+              <p class="text-xs text-neutral-500 py-6 text-center">No registered players yet.</p>
+            {:else}
+              {#each topPlayers as p}
+                <a
+                  href={`/profile/${p.username}`}
+                  class="flex items-center justify-between rounded-lg bg-[#181818] hover:bg-[#222222] px-3 py-2.5 text-xs transition"
+                >
+                  <span class="font-semibold text-white">{p.username}</span>
+                  <span class="font-mono text-[#ebbbff]">{p.blitz_rating}</span>
+                </a>
+              {/each}
+            {/if}
+          </div>
+        {/if}
+      </div>
+    {:else}
+      <!-- Active Game Sidebar -->
+      <div class="flex flex-col gap-3 p-4 h-full">
+        {#if incomingDrawOffer && !gameOver}
+          <div class="rounded-lg bg-amber-500/15 p-3 text-center space-y-2">
+            <div class="text-xs font-bold text-amber-200">Opponent offered a draw</div>
+            <div class="flex gap-2 justify-center">
+              <button
+                type="button"
+                onclick={() => void broadcastAndFinish('1/2-1/2', 'draw')}
+                class="btn-primary rounded px-3 py-1 text-xs font-bold cursor-pointer"
+              >
+                Accept
+              </button>
+              <button
+                type="button"
+                onclick={() => {
+                  incomingDrawOffer = false;
+                  void gameChannel?.send({ type: 'broadcast', event: 'draw_decline', payload: {} });
+                }}
+                class="rounded bg-[#181818] px-3 py-1 text-xs font-semibold text-white cursor-pointer"
+              >
+                Decline
+              </button>
+            </div>
+          </div>
+        {/if}
+
+        {#if gameOver}
+          <div class="rounded-lg bg-[#ebbbff]/15 p-3.5 text-center space-y-2.5">
+            <div class="text-base font-extrabold text-white">{gameOver.result}</div>
+            <div class="text-xs text-stone-300 capitalize">Ended by {gameOver.termination}</div>
+            {#if gameOver.ratingDelta !== 0}
+              <div class="text-xs text-stone-400">
+                Rating change: {gameOver.ratingDelta >= 0 ? `+${gameOver.ratingDelta}` : gameOver.ratingDelta}
+              </div>
+            {/if}
+            <div class="flex flex-wrap gap-2 justify-center pt-1">
+              <button
+                type="button"
+                onclick={voteRematch}
+                class="btn-primary rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+              >
+                {oppRematchVote ? 'Accept Rematch' : myRematchVote ? 'Waiting...' : 'Rematch'}
+              </button>
+              <a
+                href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
+                class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
+              >
+                <Icons8 name="microscope" color="e5e5e5" size={14} />
+                Analyze
+              </a>
+              <button
+                type="button"
+                onclick={() => {
+                  cleanupChannels();
+                  lobbyState = 'idle';
+                }}
+                class="rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-stone-300 hover:bg-[#222222] cursor-pointer"
+              >
+                Lobby
+              </button>
+            </div>
+          </div>
+        {/if}
+
+        <MoveList
+          moves={moveHistory}
+          currentIndex={viewIndex}
+          onSelect={(idx) => (viewIndex = idx)}
+        />
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button
+            type="button"
+            onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
+          >
+            <Icons8 name="synchronize" color="d4d4d4" size={16} />
+            <span>Flip</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={Boolean(gameOver) || moveHistory.length < 2}
+            onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+          >
+            <Icons8 name="handshake" color="d4d4d4" size={16} />
+            <span>Draw</span>
+          </button>
+
+          {#if moveHistory.length < 2 && !gameOver}
+            <button
+              type="button"
+              onclick={() => void broadcastAndFinish('*', 'aborted')}
+              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
+            >
+              <Icons8 name="delete-sign" color="d4d4d4" size={16} />
+              <span>Abort</span>
+            </button>
+          {:else}
+            <button
+              type="button"
+              disabled={Boolean(gameOver)}
+              onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
+              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+            >
+              <Icons8 name="flag" color="d4d4d4" size={16} />
+              <span>Resign</span>
+            </button>
+          {/if}
+        </div>
+      </div>
+    {/if}
+  </div>
+</div>
