@@ -29,7 +29,6 @@
 		"chess.js": "^1.4.0",
 		"lucide-svelte": "^1.0.1",
 		"socket.io-client": "^4.8.4",
-		"stockfish": "^19.0.1",
 		"tailwindcss": "^4.3.5"
 	}
 }
