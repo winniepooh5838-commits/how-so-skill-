@@ -5,7 +5,7 @@
   import { supabase } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
   import { BOT_PROFILES } from '#lib/config';
-  import { Swords, Bot, Puzzle, Microscope, Trophy, Users, Flame, Zap } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   interface RecentGame {
     id: string;
@@ -82,13 +82,13 @@
       </div>
       <span class="text-sm font-bold text-white">{auth.displayName}</span>
       <span class="inline-flex items-center gap-1 rounded bg-[#181818] border border-[#ffffff14] px-2 py-0.5 text-xs font-mono text-neutral-300">
-        <Zap class="w-3 h-3 text-[#81b64c]" />
+        <Icons8 name="lightning-bolt" color="81b64c" size={12} />
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
 
     <div class="flex items-center gap-1.5 text-sm font-bold text-white">
-      <Flame class="w-4 h-4 text-amber-400" />
+      <Icons8 name="fire-element" color="f59e0b" size={16} />
       <span>Puzzle {auth.user?.puzzleRating ?? 1200}</span>
     </div>
   </div>
@@ -131,28 +131,28 @@
           href="/play/online"
           class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
         >
-          <Swords class="w-3.5 h-3.5 text-[#81b64c]" />
+          <Icons8 name="sword" color="81b64c" size={14} />
           <span>Play Online</span>
         </a>
         <a
           href="/leaderboard"
           class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
         >
-          <Trophy class="w-3.5 h-3.5 text-amber-400" />
+          <Icons8 name="trophy" color="f59e0b" size={14} />
           <span>Leaderboard</span>
         </a>
         <a
           href="/analysis"
           class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
         >
-          <Microscope class="w-3.5 h-3.5 text-sky-400" />
+          <Icons8 name="microscope" color="38bdf8" size={14} />
           <span>Analysis Board</span>
         </a>
         <a
           href="/play/online"
           class="flex items-center justify-center gap-2 rounded-lg bg-[#1e1e1e] hover:bg-[#262626] py-2.5 text-xs font-semibold text-neutral-200 transition"
         >
-          <Users class="w-3.5 h-3.5 text-emerald-400" />
+          <Icons8 name="conference-call" color="34d399" size={14} />
           <span>Play a Friend</span>
         </a>
       </div>
@@ -165,7 +165,7 @@
       </div>
       <div class="space-y-2">
         <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
-          <Puzzle class="w-4 h-4 text-amber-400 shrink-0" />
+          <Icons8 name="puzzle" color="f59e0b" size={16} />
           <span>Rating {auth.user?.puzzleRating ?? 1200}</span>
         </div>
         <div class="h-1.5 w-full rounded-full bg-[#242424] overflow-hidden">
@@ -187,7 +187,7 @@
       </div>
       <div class="space-y-2">
         <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
-          <Microscope class="w-4 h-4 text-sky-400 shrink-0" />
+          <Icons8 name="microscope" color="38bdf8" size={16} />
           <span>Stockfish 19 Engine</span>
         </div>
         <div class="text-[11px] text-neutral-400">Live evaluation bar &amp; lines</div>
@@ -207,7 +207,7 @@
       </div>
       <div class="space-y-2">
         <div class="flex items-center gap-2 text-xs font-semibold text-neutral-200">
-          <Bot class="w-4 h-4 text-[#81b64c] shrink-0" />
+          <Icons8 name="bot" color="81b64c" size={16} />
           <span>{featuredBot.name} ({featuredBot.rating})</span>
         </div>
         <div class="text-[11px] text-neutral-400 truncate">{featuredBot.tagline}</div>

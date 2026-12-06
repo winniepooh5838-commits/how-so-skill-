@@ -8,7 +8,7 @@
   import { StockfishEngine } from '#lib/engine/stockfish';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import { RotateCw, Undo2, Flag, PlusCircle, Microscope } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   let selectedBot = $state<BotProfile>(BOT_PROFILES[2]); // Sven 1200
   let playerColor = $state<'w' | 'b'>('w');
@@ -264,7 +264,7 @@
             href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
             class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
           >
-            <Microscope class="w-3.5 h-3.5" />
+            <Icons8 name="microscope" color="e5e5e5" size={14} />
             Analyze
           </a>
         </div>
@@ -283,7 +283,7 @@
         onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
         class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
       >
-        <RotateCw class="w-4 h-4" />
+        <Icons8 name="synchronize" color="d4d4d4" size={16} />
         <span>Flip</span>
       </button>
       <button
@@ -292,7 +292,7 @@
         disabled={botThinking || moveHistory.length === 0 || Boolean(gameOverText)}
         class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
       >
-        <Undo2 class="w-4 h-4" />
+        <Icons8 name="undo" color="d4d4d4" size={16} />
         <span>Takeback</span>
       </button>
       <button
@@ -301,7 +301,7 @@
         disabled={Boolean(gameOverText)}
         class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
       >
-        <Flag class="w-4 h-4" />
+        <Icons8 name="flag" color="d4d4d4" size={16} />
         <span>Resign</span>
       </button>
       <button
@@ -309,7 +309,7 @@
         onclick={() => startNewGame(playerColor)}
         class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#81b64c]/20 hover:bg-[#81b64c]/30 py-2 text-[11px] text-[#81b64c] font-semibold cursor-pointer"
       >
-        <PlusCircle class="w-4 h-4" />
+        <Icons8 name="plus-math" color="81b64c" size={16} />
         <span>New</span>
       </button>
     </div>

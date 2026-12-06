@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { supabase } from '#lib/supabase';
-  import { Microscope, Copy } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   interface ProfileData {
     id: string;
@@ -147,14 +147,14 @@
                   onclick={() => navigator.clipboard.writeText(g.pgn)}
                   class="inline-flex items-center gap-1 rounded bg-white/5 hover:bg-white/10 px-2.5 py-1 text-xs text-stone-300 cursor-pointer"
                 >
-                  <Copy class="w-3 h-3" />
+                  <Icons8 name="copy" color="d4d4d4" size={12} />
                   PGN
                 </button>
                 <a
                   href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
                   class="inline-flex items-center gap-1 rounded bg-[#81b64c]/20 hover:bg-[#81b64c]/30 px-2.5 py-1 text-xs font-semibold text-[#81b64c]"
                 >
-                  <Microscope class="w-3 h-3" />
+                  <Icons8 name="microscope" color="81b64c" size={12} />
                   Analyze
                 </a>
               </div>

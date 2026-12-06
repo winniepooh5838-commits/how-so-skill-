@@ -12,7 +12,7 @@
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import { Swords, Link2, Copy, Check, Flag, Handshake, RotateCw, Microscope, X } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   type LobbyState = 'idle' | 'searching' | 'waiting_challenge' | 'playing';
 
@@ -542,7 +542,7 @@
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
-          <Swords class="w-6 h-6 text-[#81b64c]" />
+          <Icons8 name="sword" color="81b64c" size={24} />
           Play Online
         </h1>
         <p class="text-xs text-stone-400 mt-1">
@@ -597,7 +597,7 @@
           onclick={createChallenge}
           class="flex items-center justify-center gap-2 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 border border-white/10 py-3.5 font-bold text-white transition cursor-pointer"
         >
-          <Link2 class="w-4 h-4 text-[#81b64c]" />
+          <Icons8 name="link" color="81b64c" size={16} />
           Play a Friend
         </button>
       </div>
@@ -611,7 +611,7 @@
           onclick={leaveQueue}
           class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 px-4 py-2 text-xs font-semibold text-rose-300 cursor-pointer"
         >
-          <X class="w-3.5 h-3.5" />
+          <Icons8 name="delete-sign" color="fda4af" size={14} />
           Cancel Search
         </button>
       </div>
@@ -631,10 +631,10 @@
             class="flex items-center gap-1.5 rounded-lg bg-[#81b64c] px-3 py-2 text-xs font-bold text-[#0a0a0a] cursor-pointer"
           >
             {#if copied}
-              <Check class="w-3.5 h-3.5" />
+              <Icons8 name="checkmark" color="111111" size={14} />
               Copied
             {:else}
-              <Copy class="w-3.5 h-3.5" />
+              <Icons8 name="copy" color="111111" size={14} />
               Copy
             {/if}
           </button>
@@ -734,7 +734,7 @@
               href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
               class="inline-flex items-center gap-1 rounded-lg bg-[#181818] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
             >
-              <Microscope class="w-3.5 h-3.5" />
+              <Icons8 name="microscope" color="e5e5e5" size={14} />
               Analyze
             </a>
             <button
@@ -763,7 +763,7 @@
           onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
           class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
         >
-          <RotateCw class="w-4 h-4" />
+          <Icons8 name="synchronize" color="d4d4d4" size={16} />
           <span>Flip</span>
         </button>
 
@@ -773,7 +773,7 @@
           onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
           class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
         >
-          <Handshake class="w-4 h-4" />
+          <Icons8 name="handshake" color="d4d4d4" size={16} />
           <span>Draw</span>
         </button>
 
@@ -783,7 +783,7 @@
             onclick={() => void broadcastAndFinish('*', 'aborted')}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
-            <X class="w-4 h-4" />
+            <Icons8 name="delete-sign" color="d4d4d4" size={16} />
             <span>Abort</span>
           </button>
         {:else}
@@ -793,7 +793,7 @@
             onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
             class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818] hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
-            <Flag class="w-4 h-4" />
+            <Icons8 name="flag" color="d4d4d4" size={16} />
             <span>Resign</span>
           </button>
         {/if}

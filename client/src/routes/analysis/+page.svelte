@@ -9,15 +9,7 @@
   import { StockfishEngine, type EngineEval } from '#lib/engine/stockfish';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import {
-    RotateCw,
-    ChevronFirst,
-    ChevronLeft,
-    ChevronRight,
-    ChevronLast,
-    Cpu,
-    Upload
-  } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   let chess = new Chess();
   let fens = $state<string[]>([chess.fen()]);
@@ -171,7 +163,7 @@
     <div class="rounded-lg bg-[#181818] border border-white/5 p-3 space-y-1.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-xs font-bold text-white">
-          <Cpu class="w-4 h-4 text-[#81b64c]" />
+          <Icons8 name="processor" color="81b64c" size={16} />
           <span>Stockfish 19</span>
           {#if engineEnabled && evalData.depth > 0}
             <span class="text-[10px] font-normal text-stone-400">depth {evalData.depth}</span>
@@ -206,7 +198,7 @@
         class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Start"
       >
-        <ChevronFirst class="w-4 h-4" />
+        <Icons8 name="double-left" color="d4d4d4" size={16} />
       </button>
       <button
         type="button"
@@ -214,7 +206,7 @@
         class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Previous"
       >
-        <ChevronLeft class="w-4 h-4" />
+        <Icons8 name="back" color="d4d4d4" size={16} />
       </button>
       <button
         type="button"
@@ -222,7 +214,7 @@
         class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Next"
       >
-        <ChevronRight class="w-4 h-4" />
+        <Icons8 name="forward" color="d4d4d4" size={16} />
       </button>
       <button
         type="button"
@@ -230,7 +222,7 @@
         class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="End"
       >
-        <ChevronLast class="w-4 h-4" />
+        <Icons8 name="double-right" color="d4d4d4" size={16} />
       </button>
       <button
         type="button"
@@ -238,7 +230,7 @@
         class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2 text-stone-300 cursor-pointer"
         title="Flip board"
       >
-        <RotateCw class="w-4 h-4" />
+        <Icons8 name="synchronize" color="d4d4d4" size={16} />
       </button>
     </div>
 
@@ -256,7 +248,7 @@
           onclick={() => loadFromPgn(pgnInput)}
           class="flex items-center gap-1 rounded-lg bg-[#81b64c] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
-          <Upload class="w-3.5 h-3.5" />
+          <Icons8 name="upload" color="111111" size={14} />
           Load
         </button>
       </div>

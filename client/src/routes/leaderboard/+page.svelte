@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { supabase } from '#lib/supabase';
-  import { Trophy } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   interface PlayerRow {
     id: string;
@@ -58,7 +58,7 @@
 <div class="mx-auto max-w-3xl rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-5">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
-      <Trophy class="w-6 h-6 text-[#81b64c]" />
+      <Icons8 name="trophy" color="81b64c" size={24} />
       Leaderboard
     </h1>
 

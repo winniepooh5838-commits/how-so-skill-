@@ -2,20 +2,7 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import {
-    Home,
-    Swords,
-    Bot,
-    Puzzle,
-    Microscope,
-    Trophy,
-    User,
-    Volume2,
-    VolumeX,
-    PanelLeft,
-    LogOut,
-    LogIn
-  } from 'lucide-svelte';
+  import Icons8 from './Icons8.svelte';
 
   interface Props {
     onOpenAuth: () => void;
@@ -25,12 +12,12 @@
   let collapsed = $state(false);
 
   const navItems = [
-    { href: '/', label: 'Home', icon: Home, exact: true },
-    { href: '/play/online', label: 'Play Online', icon: Swords },
-    { href: '/play/bot', label: 'Play Bots', icon: Bot },
-    { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
-    { href: '/analysis', label: 'Analysis', icon: Microscope },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy }
+    { href: '/', label: 'Home', icon: 'home--v1', filledIcon: 'home', exact: true },
+    { href: '/play/online', label: 'Play Online', icon: 'sword', filledIcon: 'sword' },
+    { href: '/play/bot', label: 'Play Bots', icon: 'bot', filledIcon: 'bot' },
+    { href: '/puzzles', label: 'Puzzles', icon: 'puzzle', filledIcon: 'puzzle' },
+    { href: '/analysis', label: 'Analysis', icon: 'microscope', filledIcon: 'microscope' },
+    { href: '/leaderboard', label: 'Leaderboard', icon: 'trophy', filledIcon: 'trophy' }
   ];
 
   function isActive(href: string, exact = false): boolean {
@@ -63,87 +50,89 @@
         class="hidden md:flex items-center justify-center rounded-md p-1 text-neutral-500 hover:text-neutral-200 hover:bg-white/5 transition cursor-pointer"
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        <PanelLeft class="w-4 h-4" />
+        <Icons8 name="sidebar-menu" color="a3a3a3" size={16} />
       </button>
     </div>
 
     <div class="flex-1 overflow-auto py-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
       <!-- Main Nav -->
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
-      {#each navItems as item}
-        {@const active = isActive(item.href, item.exact)}
-        {@const Icon = item.icon}
-        <a
-          href={item.href}
-          class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
-            ? 'bg-[#181818] text-white'
-            : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
-          title={collapsed ? item.label : undefined}
-        >
-          <Icon
-            class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
-            fill={active ? 'currentColor' : 'none'}
-          />
-          {#if !collapsed}
-            <span>{item.label}</span>
-          {/if}
-        </a>
-      {/each}
+        {#each navItems as item}
+          {@const active = isActive(item.href, item.exact)}
+          <a
+            href={item.href}
+            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
+              ? 'bg-[#181818] text-white'
+              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+            title={collapsed ? item.label : undefined}
+          >
+            <Icons8
+              name={active ? item.filledIcon : item.icon}
+              filled={active}
+              color={active ? 'ffffff' : 'e5e5e5'}
+              size={17}
+            />
+            {#if !collapsed}
+              <span>{item.label}</span>
+            {/if}
+          </a>
+        {/each}
 
-      <!-- Profile Link -->
-      {#if auth.user}
-        {@const profileActive = page.url.pathname.startsWith('/profile')}
-        <a
-          href={`/profile/${auth.user.username}`}
-          class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
-            ? 'bg-[#181818] text-white'
-            : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
-        >
-          <User
-            class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
-            fill={profileActive ? 'currentColor' : 'none'}
-          />
-          {#if !collapsed}
-            <span>Profile</span>
-          {/if}
-        </a>
-      {/if}
-
-      <!-- Sound Toggle -->
-      <button
-        type="button"
-        onclick={() => prefs.toggleSound()}
-        class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
-        title="Toggle sound"
-      >
-        <span class="flex items-center gap-3">
-          {#if prefs.soundEnabled}
-            <Volume2 class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
-          {:else}
-            <VolumeX class="w-[17px] h-[17px] shrink-0 text-neutral-500" />
-          {/if}
-          {#if !collapsed}
-            <span>Sound</span>
-          {/if}
-        </span>
-        {#if !collapsed}
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
-            {prefs.soundEnabled ? 'ON' : 'OFF'}
-          </span>
+        <!-- Profile Link -->
+        {#if auth.user}
+          {@const profileActive = page.url.pathname.startsWith('/profile')}
+          <a
+            href={`/profile/${auth.user.username}`}
+            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
+              ? 'bg-[#181818] text-white'
+              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+          >
+            <Icons8
+              name={profileActive ? 'user' : 'user--v1'}
+              filled={profileActive}
+              color={profileActive ? 'ffffff' : 'e5e5e5'}
+              size={17}
+            />
+            {#if !collapsed}
+              <span>Profile</span>
+            {/if}
+          </a>
         {/if}
-      </button>
+
+        <!-- Sound Toggle -->
+        <button
+          type="button"
+          onclick={() => prefs.toggleSound()}
+          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
+          title="Toggle sound"
+        >
+          <span class="flex items-center gap-3">
+            {#if prefs.soundEnabled}
+              <Icons8 name="room-sound" color="e5e5e5" size={17} />
+            {:else}
+              <Icons8 name="no-audio" color="737373" size={17} />
+            {/if}
+            {#if !collapsed}
+              <span>Sound</span>
+            {/if}
+          </span>
+          {#if !collapsed}
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
+              {prefs.soundEnabled ? 'ON' : 'OFF'}
+            </span>
+          {/if}
+        </button>
       </nav>
     </div>
   </div>
 
   <!-- Bottom Section (profile row) -->
   <div class="hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
-
     {#if auth.user}
-      <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#151517] transition">
+      <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#181818] transition">
         <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
           <div
-            class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0b] shrink-0"
+            class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
             style="background-color: {auth.user.avatarColor}"
           >
             {auth.user.username[0].toUpperCase()}
@@ -162,7 +151,7 @@
             class="text-neutral-500 hover:text-rose-400 p-1 cursor-pointer"
             title="Sign out"
           >
-            <LogOut class="w-3.5 h-3.5" />
+            <Icons8 name="exit" color="a3a3a3" size={15} />
           </button>
         {/if}
       </div>
@@ -170,10 +159,10 @@
       <button
         type="button"
         onclick={onOpenAuth}
-        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#151517] transition text-left cursor-pointer"
+        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
       >
-        <div class="h-8 w-8 rounded-full bg-[#1c1c1f] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
-          <LogIn class="w-4 h-4" />
+        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center shrink-0">
+          <Icons8 name="login-rounded-right" color="e5e5e5" size={16} />
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">

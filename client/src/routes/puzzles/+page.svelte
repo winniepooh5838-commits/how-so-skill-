@@ -6,7 +6,7 @@
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import { Puzzle, Lightbulb, ArrowRight, CheckCircle2, XCircle, Flame } from 'lucide-svelte';
+  import Icons8 from '#lib/components/Icons8.svelte';
 
   interface PuzzleData {
     id: string;
@@ -156,11 +156,11 @@
   <div class="rounded-xl bg-[#111111] border border-white/10 p-5 space-y-5">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2 text-lg font-extrabold text-white">
-        <Puzzle class="w-5 h-5 text-amber-400" />
+        <Icons8 name="puzzle" color="f59e0b" size={20} />
         <span>Tactics Puzzle</span>
       </div>
       <div class="flex items-center gap-1 text-xs font-bold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">
-        <Flame class="w-3.5 h-3.5" />
+        <Icons8 name="fire-element" color="f59e0b" size={14} />
         <span>{streak} streak</span>
       </div>
     </div>
@@ -181,7 +181,7 @@
 
       {#if status === 'solved'}
         <div class="rounded-lg bg-[#81b64c]/15 border border-[#81b64c]/40 p-3.5 flex items-center gap-2.5 text-sm font-bold text-[#93c85c]">
-          <CheckCircle2 class="w-5 h-5 shrink-0" />
+          <Icons8 name="ok" color="81b64c" size={20} />
           <div>
             <div>Puzzle Solved!</div>
             {#if ratingDelta !== null}
@@ -193,7 +193,7 @@
         </div>
       {:else if status === 'wrong'}
         <div class="rounded-lg bg-rose-500/15 border border-rose-500/30 p-3 flex items-center gap-2 text-xs font-semibold text-rose-300">
-          <XCircle class="w-4 h-4 shrink-0" />
+          <Icons8 name="cancel" color="f43f5e" size={16} />
           <span>Not quite! Try another move.</span>
         </div>
       {/if}
@@ -205,7 +205,7 @@
           disabled={status === 'solved'}
           class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-stone-200 cursor-pointer"
         >
-          <Lightbulb class="w-4 h-4 text-amber-400" />
+          <Icons8 name="idea" color="f59e0b" size={16} />
           Hint
         </button>
         <button
@@ -214,7 +214,7 @@
           class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#81b64c] hover:bg-[#93c85c] py-2.5 text-xs font-bold text-[#0a0a0a] cursor-pointer"
         >
           <span>Next Puzzle</span>
-          <ArrowRight class="w-4 h-4" />
+          <Icons8 name="forward" color="111111" size={14} />
         </button>
       </div>
     {:else}
