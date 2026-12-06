@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  bulletRating Int      @default(1200)
+  blitzRating  Int      @default(1200)
+  rapidRating  Int      @default(1200)
+  puzzleRating Int      @default(1200)
+  avatarColor  String   @default("#81b64c")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  gamesAsWhite Game[]   @relation("WhiteGames")
+  gamesAsBlack Game[]   @relation("BlackGames")
+}
+
+model Game {
+  id           String   @id @default(cuid())
+  whiteId      String?
+  blackId      String?
+  white        User?    @relation("WhiteGames", fields: [whiteId], references: [id])
+  black        User?    @relation("BlackGames", fields: [blackId], references: [id])
+  whiteName    String
+  blackName    String
+  whiteRating  Int      @default(1200)
+  blackRating  Int      @default(1200)
+  timeControl  String
+  category     String
+  result       String
+  termination  String
+  pgn          String
+  finalFen     String
+  movesCount   Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Puzzle {
+  id     String @id @default(cuid())
+  fen    String
+  moves  String
+  rating Int
+  themes String
+  title  String
+}
