@@ -72,13 +72,13 @@
       ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
     };
 
-    // 1. Bayer-dithered sky gradient
+    // 1. Bayer-dithered sky gradient (starts dithered from y=0)
     const horizon = 108;
     for (let y = 0; y < horizon; y++) {
-      const t = (y / horizon) * 2.4;
+      const t = 0.25 + (y / horizon) * 2.15;
       for (let x = 0; x < W; x++) {
         const b = BAYER[y & 3][x & 3] / 16;
-        const level = Math.min(3, Math.max(0, Math.floor(t + b - 0.25))) as 0 | 1 | 2 | 3;
+        const level = Math.min(3, Math.max(0, Math.floor(t + b - 0.15))) as 0 | 1 | 2 | 3;
         px(x, y, level);
       }
     }
@@ -365,7 +365,7 @@
       bind:this={artCanvas}
       width="160"
       height="180"
-      class="h-full w-full object-cover"
+      class="block h-full w-full object-cover object-top"
       style="image-rendering: pixelated;"
     ></canvas>
   </div>
