@@ -7,6 +7,7 @@
   import MoveList from '#lib/components/MoveList.svelte';
   import CapturedPieces from '#lib/components/CapturedPieces.svelte';
   import Clock from '#lib/components/Clock.svelte';
+  import TimeControlDropdown from '#lib/components/TimeControlDropdown.svelte';
   import { TIME_CONTROLS } from '#lib/config';
   import { supabase, isSupabaseConfigured, calculateElo, getTimeCategory } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
@@ -699,39 +700,11 @@
               </div>
             {/if}
 
-            <!-- Time Control Selector Button -->
-            <button
-              type="button"
+            <!-- Time Control Selector Dropdown -->
+            <TimeControlDropdown
+              bind:value={selectedTimeControl}
               disabled={lobbyState !== 'idle'}
-              onclick={() => (showTcPicker = !showTcPicker)}
-              class="w-full flex items-center justify-between rounded-xl bg-[#181818] hover:bg-[#202020] disabled:opacity-50 px-4 py-3 text-sm font-semibold text-white transition cursor-pointer"
-            >
-              <span class="flex items-center gap-2.5">
-                <Zap class="w-4 h-4 text-[#ebbbff]" />
-                <span>{selectedTcInfo.label} ({selectedTcInfo.category})</span>
-              </span>
-              <span class="text-xs text-neutral-400">{showTcPicker ? '▲' : '▼'}</span>
-            </button>
-
-            {#if showTcPicker && lobbyState === 'idle'}
-              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-[#161616] p-2">
-                {#each TIME_CONTROLS as tc}
-                  <button
-                    type="button"
-                    onclick={() => {
-                      selectedTimeControl = tc.value;
-                      showTcPicker = false;
-                    }}
-                    class="rounded-lg py-2 px-1.5 text-center transition cursor-pointer {selectedTimeControl === tc.value
-                      ? 'bg-[#282828] text-white'
-                      : 'bg-[#181818] text-neutral-300 hover:bg-[#222222]'}"
-                  >
-                    <div class="text-xs font-bold">{tc.label}</div>
-                    <div class="text-[10px] text-neutral-400">{tc.category}</div>
-                  </button>
-                {/each}
-              </div>
-            {/if}
+            />
 
             {#if lobbyState === 'idle'}
               <button

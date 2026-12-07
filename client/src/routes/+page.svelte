@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ChessBoard from '#lib/components/ChessBoard.svelte';
+  import TimeControlDropdown from '#lib/components/TimeControlDropdown.svelte';
   import { supabase } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
   import { Swords, Users, Bot, Puzzle, Microscope } from 'lucide-svelte';
@@ -85,25 +86,7 @@
       </div>
 
       <div class="space-y-3">
-        <div class="grid grid-cols-4 gap-2">
-          {#each [
-            { label: '1 min', sub: 'Bullet', tc: '1+0' },
-            { label: '3 min', sub: 'Blitz', tc: '3+0' },
-            { label: '5 min', sub: 'Blitz', tc: '5+0' },
-            { label: '10 min', sub: 'Rapid', tc: '10+0' }
-          ] as opt}
-            <button
-              type="button"
-              onclick={() => (selectedTc = opt.tc)}
-              class="rounded-lg py-2.5 px-2 text-center transition cursor-pointer {selectedTc === opt.tc
-                ? 'bg-[#2a2a2a] text-white'
-                : 'bg-[#181818] text-neutral-300 hover:bg-[#222222]'}"
-            >
-              <div class="text-sm font-bold">{opt.label}</div>
-              <div class="text-[10px] text-neutral-400">{opt.sub}</div>
-            </button>
-          {/each}
-        </div>
+        <TimeControlDropdown bind:value={selectedTc} />
 
         <a
           href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}

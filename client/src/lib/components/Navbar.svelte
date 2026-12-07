@@ -50,9 +50,9 @@
     <div class="flex items-center justify-between px-4 py-3.5 md:mb-1 shrink-0">
       <a href="/" class="flex items-center gap-2 text-white select-none">
         {#if collapsed}
-          <img src="/alyxia-icon.png" alt="Alyxia" class="h-7 w-7 object-contain" />
+          <img src="/alyxia-icon.png" alt="Alyxia" class="h-8 w-8 object-contain" />
         {:else}
-          <img src="/alyxia-logo.png" alt="Alyxia" class="h-7 w-auto object-contain" />
+          <img src="/alyxia-logo.png" alt="Alyxia" class="h-9 w-auto object-contain" />
         {/if}
       </a>
       <button
