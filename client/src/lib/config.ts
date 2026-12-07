@@ -102,7 +102,7 @@ export const BOT_PROFILES: BotProfile[] = [
     skillLevel: 20,
     moveTimeMs: 900,
     tagline: 'Uncompromising engine strength.',
-    avatar: '🤖'
+    avatar: '/bots/stockfish.webp'
   }
 ];
 
