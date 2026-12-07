@@ -144,16 +144,16 @@
             {#if isOwnProfile}
               <a
                 href="/settings"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-[#1a1a1d] hover:bg-[#242429] px-3 py-1.5 text-xs font-medium text-neutral-200 transition focus:outline-none"
+                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#1a1a1d] hover:bg-[#29292d] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none"
               >
-                <Palette class="w-3.5 h-3.5 text-neutral-300" />
+                <Palette class="w-4 h-4 text-neutral-200" />
                 <span>Customize profile</span>
               </a>
             {/if}
             <button
               type="button"
               onclick={copyProfileLink}
-              class="inline-flex items-center justify-center rounded-lg bg-[#1a1a1d] hover:bg-[#242429] p-1.5 text-neutral-300 hover:text-white transition focus:outline-none cursor-pointer"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a1a1d] hover:bg-[#29292d] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
               title="Copy profile link"
             >
               {#if copiedLink}
