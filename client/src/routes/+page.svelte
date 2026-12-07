@@ -50,7 +50,7 @@
   });
 </script>
 
-<div class="mx-auto max-w-[1060px] space-y-4">
+<div class="w-full space-y-3.5">
   <!-- Top Player Bar -->
   <div class="px-titlebar rounded flex items-center justify-between px-3.5 py-2 border-2 border-[#141318]">
     <div class="flex items-center gap-2.5">
@@ -162,17 +162,15 @@
   </div>
 
   <!-- 3 Clean Feature Cards -->
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
     <a
       href="/play/bot"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <div class="px-btn h-10 w-10 flex items-center justify-center shrink-0">
-        <Bot class="w-6 h-6 text-white" />
-      </div>
+      <Bot class="w-8 h-8 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
-        <div class="text-xs text-neutral-200">Challenge Stockfish (400–2800)</div>
+        <div class="text-xs text-[#d2cedc]">Challenge Stockfish (400–2800)</div>
       </div>
     </a>
 
@@ -180,12 +178,10 @@
       href="/puzzles"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <div class="px-btn h-10 w-10 flex items-center justify-center shrink-0">
-        <Puzzle class="w-6 h-6 text-white" />
-      </div>
+      <Puzzle class="w-8 h-8 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
-        <div class="text-xs text-neutral-200">Train tactics with puzzles</div>
+        <div class="text-xs text-[#d2cedc]">Train tactics with puzzles</div>
       </div>
     </a>
 
@@ -193,12 +189,10 @@
       href="/analysis"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <div class="px-btn h-10 w-10 flex items-center justify-center shrink-0">
-        <Microscope class="w-6 h-6 text-white" />
-      </div>
+      <Microscope class="w-8 h-8 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
-        <div class="text-xs text-neutral-200">Study any position</div>
+        <div class="text-xs text-[#d2cedc]">Study any position</div>
       </div>
     </a>
   </div>
