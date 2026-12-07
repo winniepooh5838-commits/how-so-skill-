@@ -84,7 +84,7 @@ export const BOT_PROFILES: BotProfile[] = [
     skillLevel: 12,
     moveTimeMs: 400,
     tagline: 'Sharp positional strategist.',
-    avatar: '⚔️'
+    avatar: '/bots/antonio.png'
   },
   {
     id: 'sophia',
@@ -93,7 +93,7 @@ export const BOT_PROFILES: BotProfile[] = [
     skillLevel: 16,
     moveTimeMs: 600,
     tagline: 'Candidate Master precision.',
-    avatar: '👑'
+    avatar: '/bots/sophia.png'
   },
   {
     id: 'stockfish',
