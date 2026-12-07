@@ -16,7 +16,7 @@
 {#if isAuthPage}
   {@render children()}
 {:else}
-  <div class="flex flex-col md:flex-row min-h-screen bg-[#171720] text-white">
+  <div class="flex flex-col md:flex-row min-h-screen bg-[#0a0a0a] text-white">
     <Navbar onOpenAuth={() => (authOpen = true)} />
     <main class="flex-1 p-4 md:p-6 overflow-y-auto">
       {@render children()}

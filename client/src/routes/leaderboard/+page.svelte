@@ -57,7 +57,7 @@
 
 <div class="mx-auto max-w-4xl space-y-5">
   <!-- Header Card -->
-  <div class="rounded-xl neu-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="rounded-xl bg-[#111111] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <Trophy class="w-6 h-6 text-[#ebbbff]" />
       <div>
@@ -82,7 +82,7 @@
   </div>
 
   <!-- Rankings List -->
-  <div class="rounded-xl neu-surface p-4">
+  <div class="rounded-xl bg-[#111111] p-4">
     {#if loading}
       <div class="py-10 text-center text-sm text-neutral-400">Loading rankings...</div>
     {:else if players.length === 0}

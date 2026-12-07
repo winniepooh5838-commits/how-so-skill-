@@ -79,16 +79,16 @@
 
 <div class="mx-auto max-w-4xl space-y-6">
   {#if error}
-    <div class="rounded-xl neu-surface border border-white/10 p-8 text-center text-stone-400">
+    <div class="rounded-xl bg-[#111111] border border-white/10 p-8 text-center text-stone-400">
       {error}
     </div>
   {:else if loading || !user}
-    <div class="rounded-xl neu-surface border border-white/10 p-8 text-center text-stone-400">
+    <div class="rounded-xl bg-[#111111] border border-white/10 p-8 text-center text-stone-400">
       Loading profile...
     </div>
   {:else}
     <!-- Header -->
-    <div class="rounded-2xl neu-surface border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="rounded-2xl bg-[#111111] border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
         <div
           class="h-14 w-14 rounded-full flex items-center justify-center text-2xl font-extrabold text-[#0a0a0a]"
@@ -125,7 +125,7 @@
     </div>
 
     <!-- Game History -->
-    <div class="rounded-2xl neu-surface border border-white/10 p-6 space-y-3">
+    <div class="rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-3">
       <h2 class="text-lg font-bold text-white">Recent Games</h2>
       {#if games.length === 0}
         <p class="text-sm text-stone-500">No games played yet.</p>

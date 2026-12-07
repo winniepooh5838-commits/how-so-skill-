@@ -161,7 +161,7 @@
   <!-- Left Column: Board -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Info Bar -->
-    <div class="flex items-center justify-between rounded-lg neu-surface px-3.5 py-2.5">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
       <div class="flex items-center gap-2.5">
         <span
           class="h-4 w-4 rounded-sm shrink-0 {orientation === 'w'
@@ -190,7 +190,7 @@
     />
 
     <!-- Bottom Player Bar -->
-    <div class="flex items-center justify-between rounded-lg neu-surface px-3.5 py-2.5">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
       <div class="flex items-center gap-2.5">
         <div
           class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
@@ -207,7 +207,7 @@
   </div>
 
   <!-- Right Column: Puzzle Panel -->
-  <div class="flex flex-col rounded-xl neu-surface overflow-hidden h-[660px]">
+  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
     <!-- Header -->
     <div class="flex items-center justify-between bg-[#161616] px-4 py-3 shrink-0">
       <div class="flex items-center gap-2 text-sm font-bold text-white">

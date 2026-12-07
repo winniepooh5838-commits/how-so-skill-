@@ -61,12 +61,12 @@
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
-      <span class="neu-inset inline-flex items-center rounded-lg px-2.5 py-1 text-xs font-mono text-neutral-200">
+      <span class="inline-flex items-center rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
 
-    <div class="neu-inset rounded-lg px-2.5 py-1 text-xs font-semibold text-neutral-200">
+    <div class="text-xs font-semibold text-neutral-300">
       <span>Puzzle {auth.user?.puzzleRating ?? 1200}</span>
     </div>
   </div>
@@ -74,7 +74,7 @@
   <!-- Clean 2-Column Hero -->
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-stretch">
     <!-- Left: Play Card -->
-    <div class="neu-surface flex flex-col justify-between rounded-2xl p-6 space-y-6">
+    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-6 space-y-6">
       <div class="space-y-2">
         <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
           Play Chess Online
@@ -95,9 +95,9 @@
             <button
               type="button"
               onclick={() => (selectedTc = opt.tc)}
-              class="rounded-xl py-2.5 px-2 text-center cursor-pointer {selectedTc === opt.tc
-                ? 'neu-btn-active text-white'
-                : 'neu-btn text-neutral-300'}"
+              class="rounded-lg py-2.5 px-2 text-center transition cursor-pointer {selectedTc === opt.tc
+                ? 'bg-[#2a2a2a] text-white'
+                : 'bg-[#181818] text-neutral-300 hover:bg-[#222222]'}"
             >
               <div class="text-sm font-bold">{opt.label}</div>
               <div class="text-[10px] text-neutral-400">{opt.sub}</div>
@@ -113,17 +113,17 @@
           <span>Find Match ({selectedTc})</span>
         </a>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2">
           <a
             href="/play/online"
-            class="neu-btn flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold text-neutral-200"
+            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
             <Users class="w-4 h-4 text-white" />
             <span>Play a Friend</span>
           </a>
           <a
             href="/play/bot"
-            class="neu-btn flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold text-neutral-200"
+            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
             <Bot class="w-4 h-4 text-white" />
             <span>Play vs. Bots</span>
@@ -133,13 +133,13 @@
     </div>
 
     <!-- Right: Single Daily Puzzle Card -->
-    <div class="neu-surface flex flex-col justify-between rounded-2xl p-4 space-y-3">
+    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-4 space-y-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Daily Puzzle</span>
         <span class="text-xs font-mono text-neutral-400">Rating {dailyPuzzle?.rating ?? 1350}</span>
       </div>
 
-      <div class="neu-inset overflow-hidden rounded-xl p-1">
+      <div class="overflow-hidden rounded-md">
         <ChessBoard fen={dailyPuzzle?.fen ?? fallbackPuzzleFen} interactive={false} />
       </div>
 
@@ -152,7 +152,7 @@
         </div>
         <a
           href="/puzzles"
-          class="neu-btn shrink-0 rounded-xl px-4 py-2 text-xs font-bold text-white"
+          class="shrink-0 rounded-lg bg-[#181818] hover:bg-[#222222] px-3.5 py-2 text-xs font-bold text-white transition"
         >
           Solve
         </a>
@@ -164,11 +164,9 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <a
       href="/play/bot"
-      class="neu-surface flex items-center gap-4 rounded-2xl p-4 hover:-translate-y-0.5 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <div class="neu-inset h-11 w-11 rounded-xl flex items-center justify-center shrink-0">
-        <Bot class="w-6 h-6 text-[#ebbbff]" />
-      </div>
+      <Bot class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
         <div class="text-xs text-neutral-400">6 Stockfish personalities (400–2800)</div>
@@ -177,11 +175,9 @@
 
     <a
       href="/puzzles"
-      class="neu-surface flex items-center gap-4 rounded-2xl p-4 hover:-translate-y-0.5 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <div class="neu-inset h-11 w-11 rounded-xl flex items-center justify-center shrink-0">
-        <Puzzle class="w-6 h-6 text-[#ebbbff]" />
-      </div>
+      <Puzzle class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
         <div class="text-xs text-neutral-400">Train calculation &amp; pattern speed</div>
@@ -190,11 +186,9 @@
 
     <a
       href="/analysis"
-      class="neu-surface flex items-center gap-4 rounded-2xl p-4 hover:-translate-y-0.5 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
     >
-      <div class="neu-inset h-11 w-11 rounded-xl flex items-center justify-center shrink-0">
-        <Microscope class="w-6 h-6 text-[#ebbbff]" />
-      </div>
+      <Microscope class="w-7 h-7 text-white shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
         <div class="text-xs text-neutral-400">Stockfish 19 eval bar &amp; PGN import</div>
@@ -203,7 +197,7 @@
   </div>
 
   <!-- Recent Games Table -->
-  <div class="neu-surface rounded-2xl p-5 space-y-3">
+  <div class="rounded-xl bg-[#111111] p-5 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold text-white">Recent Games</h2>
       <a href="/leaderboard" class="text-xs text-[#ebbbff] hover:underline">Leaderboard →</a>
