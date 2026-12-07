@@ -64,6 +64,36 @@ create policy "Anyone can record finished games"
 create policy "Puzzles are viewable by everyone"
   on public.puzzles for select using (true);
 
+-- Role grants (required for Supabase API access)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.profiles to anon, authenticated;
+grant select, insert on public.games to anon, authenticated;
+grant select on public.puzzles to anon, authenticated;
+
+-- Auto-create profile on auth.users signup (works even when email confirmation is enabled)
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  raw_name text;
+  raw_color text;
+begin
+  raw_name := coalesce(nullif(trim(new.raw_user_meta_data->>'username'), ''), 'Player_' || substr(new.id::text, 1, 6));
+  raw_color := coalesce(nullif(trim(new.raw_user_meta_data->>'avatar_color'), ''), '#ebbbff');
+  insert into public.profiles (id, username, avatar_color)
+  values (new.id, raw_name, raw_color)
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute procedure public.handle_new_user();
+
 -- Seed 12 verified tactical puzzles
 insert into public.puzzles (title, fen, moves, rating, themes) values
   ('Back Rank Checkmate', '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', 'a1a8', 800, 'mateIn1,backRankMate'),

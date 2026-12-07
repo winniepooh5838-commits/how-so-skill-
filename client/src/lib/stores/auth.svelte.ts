@@ -117,26 +117,40 @@ class AuthStore {
       return { ok: false, error: 'Username is already taken' };
     }
 
+    const avatarColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
-      password
+      password,
+      options: {
+        data: {
+          username: cleanUser,
+          avatar_color: avatarColor
+        }
+      }
     });
     if (error || !data.user) {
       return { ok: false, error: error?.message || 'Registration failed' };
     }
 
-    const avatarColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
-    const { error: profileErr } = await supabase.from('profiles').insert({
-      id: data.user.id,
-      username: cleanUser,
-      avatar_color: avatarColor
-    });
+    // If a session is active immediately, ensure profile row exists (fallback if trigger isn't installed)
+    if (data.session) {
+      const { error: profileErr } = await supabase.from('profiles').insert({
+        id: data.user.id,
+        username: cleanUser,
+        avatar_color: avatarColor
+      });
 
-    if (profileErr) {
-      return { ok: false, error: profileErr.message };
+      if (profileErr && profileErr.code !== '23505') {
+        return { ok: false, error: profileErr.message };
+      }
+      await this.refreshMe();
+    } else {
+      return {
+        ok: false,
+        error: 'Account created! Please check your email to confirm your account, then sign in.'
+      };
     }
 
-    await this.refreshMe();
     return { ok: true };
   }
 
