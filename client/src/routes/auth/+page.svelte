@@ -15,12 +15,19 @@
   let submitting = $state(false);
 
   const passwordStrength = $derived.by(() => {
-    let score = 0;
-    if (password.length >= 6) score++;
-    if (password.length >= 10) score++;
-    if (/[A-Z]/.test(password) && /[0-9]/.test(password)) score++;
-    if (/[^a-zA-Z0-9]/.test(password)) score++;
-    return score;
+    if (password.length === 0) return { score: 0, label: '', barClass: 'bg-[#1c1c1c]', textClass: '' };
+    let pts = 0;
+    if (password.length >= 8) pts++;
+    if (/[a-z]/.test(password) && /[A-Z]/.test(password)) pts++;
+    if (/[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password)) pts++;
+
+    if (pts <= 1) {
+      return { score: 1, label: 'Weak', barClass: 'bg-rose-500', textClass: 'text-rose-500' };
+    }
+    if (pts === 2) {
+      return { score: 2, label: 'Fair', barClass: 'bg-amber-400', textClass: 'text-amber-400' };
+    }
+    return { score: 3, label: 'Strong', barClass: 'bg-emerald-400', textClass: 'text-emerald-400' };
   });
 
   async function handleSubmit(e: Event) {
@@ -112,7 +119,7 @@
               type={showPassword ? 'text' : 'password'}
               bind:value={password}
               required
-              minlength="6"
+              minlength={mode === 'register' ? 8 : 6}
               placeholder="Enter your password"
               class="w-full rounded-lg bg-[#141414] border border-white/[0.08] px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-neutral-500 focus:border-[#ebbbff] focus:outline-none transition"
             />
@@ -131,16 +138,25 @@
           </div>
 
           {#if mode === 'register'}
-            <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-              {#each [1, 2, 3, 4] as bar}
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              {#each [1, 2, 3] as bar}
                 <div
-                  class="h-1 rounded-full transition-colors {passwordStrength >= bar
-                    ? 'bg-[#ebbbff]'
+                  class="h-1 rounded-full transition-colors {passwordStrength.score >= bar
+                    ? passwordStrength.barClass
                     : 'bg-[#1c1c1c]'}"
                 ></div>
               {/each}
             </div>
-            <p class="text-[11px] text-neutral-500">Must be at least 6 characters long</p>
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-neutral-500">
+                Use at least 8 characters and avoid common or repeated patterns
+              </span>
+              {#if passwordStrength.label}
+                <span class="font-semibold shrink-0 {passwordStrength.textClass}">
+                  {passwordStrength.label}
+                </span>
+              {/if}
+            </div>
           {/if}
         </div>
 
