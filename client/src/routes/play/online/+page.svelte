@@ -591,7 +591,7 @@
   <!-- Left Column: Chessboard (Preview in Lobby, Live in Game) -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg neu-surface px-3.5 py-2">
       <div class="flex items-center gap-2.5">
         <div class="h-7 w-7 rounded-md bg-[#181818] flex items-center justify-center shrink-0">
           <User class="w-4 h-4 text-neutral-400" />
@@ -623,7 +623,7 @@
     />
 
     <!-- Bottom Player Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg neu-surface px-3.5 py-2">
       <div class="flex items-center gap-2.5">
         <div
           class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
@@ -651,7 +651,7 @@
   </div>
 
   <!-- Right Column: Chess.com-style Tabbed Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
+  <div class="flex flex-col rounded-xl neu-surface overflow-hidden h-[660px]">
     {#if lobbyState !== 'playing'}
       <!-- 3-Tab Header -->
       <div class="p-1.5 bg-[#0e0e0e]">

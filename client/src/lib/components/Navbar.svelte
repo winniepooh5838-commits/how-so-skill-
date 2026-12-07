@@ -41,7 +41,7 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="group flex md:flex-col justify-between bg-[#111111] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="group neu-surface flex md:flex-col justify-between md:rounded-2xl md:m-3 md:mr-0 md:sticky md:top-3 md:h-[calc(100vh-1.5rem)] shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[232px]'}"
 >
@@ -75,9 +75,9 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
-              ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+            class="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13.5px] font-medium transition whitespace-nowrap {active
+              ? 'neu-btn-active text-white'
+              : 'text-[#e5e5e5] hover:bg-white/[0.04] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
@@ -95,9 +95,9 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
-              ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+            class="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[13.5px] font-medium transition whitespace-nowrap {profileActive
+              ? 'neu-btn-active text-white'
+              : 'text-[#e5e5e5] hover:bg-white/[0.04] hover:text-white'}"
           >
             <User
               class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
@@ -127,7 +127,7 @@
             {/if}
           </span>
           {#if !collapsed}
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
+            <span class="neu-inset text-[10px] font-semibold px-2 py-0.5 rounded-md text-[#ebbbff]">
               {prefs.soundEnabled ? 'ON' : 'OFF'}
             </span>
           {/if}
@@ -168,9 +168,9 @@
     {:else}
       <a
         href="/auth"
-        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left"
+        class="neu-btn flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left"
       >
-        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
+        <div class="neu-inset h-8 w-8 rounded-full flex items-center justify-center text-[#ebbbff] shrink-0">
           <LogIn class="w-4 h-4" />
         </div>
         {#if !collapsed}
