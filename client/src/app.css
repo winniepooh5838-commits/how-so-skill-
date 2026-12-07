@@ -19,10 +19,26 @@ body {
   font-family: 'Cinzel', Georgia, serif;
 }
 
+@keyframes px-checker-vertical {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 48px;
+  }
+}
+
 /* Outer midnight-indigo & antique-gold filigree frame */
 .px-frame {
-  background-color: #0f0e1c;
-  background-image: radial-gradient(circle at 50% 0%, rgba(158, 42, 99, 0.14), transparent 65%);
+  background-color: #0e0d1c;
+  background-image: conic-gradient(
+    #191730 90deg,
+    #0e0d1c 90deg 180deg,
+    #191730 180deg 270deg,
+    #0e0d1c 270deg
+  );
+  background-size: 48px 48px;
+  animation: px-checker-vertical 3.2s linear infinite;
   border: 10px solid transparent;
   border-image-source: url('/ui/ornate-outer.png');
   border-image-slice: 14;
@@ -31,30 +47,29 @@ body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
 }
 
-@keyframes px-checker-vertical {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 32px;
-  }
-}
-
 .px-sidebar-body {
-  background-color: #111020;
-  background-image: url('/ui/damask-tile.png');
-  background-repeat: repeat;
-  background-size: 32px 32px;
-  animation: px-checker-vertical 3.5s linear infinite;
+  background-color: #111022;
+  background-image: conic-gradient(
+    #1d1b38 90deg,
+    #111022 90deg 180deg,
+    #1d1b38 180deg 270deg,
+    #111022 270deg
+  );
+  background-size: 48px 48px;
+  animation: px-checker-vertical 3.2s linear infinite;
 }
 
 /* Inner midnight panel with gold pixel filigree border & animated chessboard squares */
 .px-panel {
-  background-color: #131223;
-  background-image: url('/ui/damask-tile.png');
-  background-repeat: repeat;
-  background-size: 32px 32px;
-  animation: px-checker-vertical 3.5s linear infinite;
+  background-color: #131224;
+  background-image: conic-gradient(
+    #211e3d 90deg,
+    #131224 90deg 180deg,
+    #211e3d 180deg 270deg,
+    #131224 270deg
+  );
+  background-size: 48px 48px;
+  animation: px-checker-vertical 3.2s linear infinite;
   border: 10px solid transparent;
   border-image-source: url('/ui/ornate-panel.png');
   border-image-slice: 14;
@@ -64,6 +79,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .px-frame,
   .px-sidebar-body,
   .px-panel {
     animation: none;
