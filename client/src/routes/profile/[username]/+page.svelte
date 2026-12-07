@@ -121,7 +121,7 @@
   {:else}
     <!-- Banner + Overlapping Avatar Header -->
     <div>
-      <div class="h-32 md:h-40 w-full rounded-2xl bg-gradient-to-b from-[#17171a] via-[#131316] to-[#0f0f12]"></div>
+      <div class="h-32 md:h-40 w-full rounded-2xl bg-gradient-to-b from-[#161616] via-[#121212] to-[#0e0e0e]"></div>
 
       <div class="px-4 md:px-6 -mt-12 space-y-3">
         <div class="flex items-end justify-between gap-4">
@@ -144,7 +144,7 @@
             {#if isOwnProfile}
               <a
                 href="/settings"
-                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#1a1a1d] hover:bg-[#29292d] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none"
+                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#181818] hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none"
               >
                 <Palette class="w-4 h-4 text-neutral-200" />
                 <span>Customize profile</span>
@@ -153,7 +153,7 @@
             <button
               type="button"
               onclick={copyProfileLink}
-              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#1a1a1d] hover:bg-[#29292d] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#181818] hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
               title="Copy profile link"
             >
               {#if copiedLink}
