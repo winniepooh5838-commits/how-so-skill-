@@ -47,6 +47,13 @@ class AuthStore {
         localStorage.setItem('alyxia_guest', this.guestName);
       }
       void this.refreshMe();
+      supabase?.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          void this.refreshMe();
+        } else {
+          this.user = null;
+        }
+      });
     } else {
       this.loading = false;
     }
@@ -63,17 +70,55 @@ class AuthStore {
     }
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      const userId = sessionData.session?.user?.id;
-      if (!userId) {
+      const sessionUser = sessionData.session?.user;
+      if (!sessionUser) {
         this.user = null;
         return;
       }
+
       const { data } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', userId)
-        .single();
-      if (data) this.user = mapProfile(data);
+        .eq('id', sessionUser.id)
+        .maybeSingle();
+
+      if (data) {
+        this.user = mapProfile(data);
+        return;
+      }
+
+      // If auth user exists without a profile row (e.g. earlier failed insert), create/hydrate it
+      const metaName = typeof sessionUser.user_metadata?.username === 'string'
+        ? sessionUser.user_metadata.username.trim()
+        : '';
+      const emailPrefix = (sessionUser.email?.split('@')[0] || 'Player')
+        .replace(/[^a-zA-Z0-9_]/g, '_')
+        .slice(0, 20);
+      const fallbackName = metaName.length >= 3 ? metaName : (emailPrefix.length >= 3 ? emailPrefix : `Player_${sessionUser.id.slice(0, 6)}`);
+      const fallbackColor = typeof sessionUser.user_metadata?.avatar_color === 'string'
+        ? sessionUser.user_metadata.avatar_color
+        : '#ebbbff';
+
+      const { data: inserted } = await supabase
+        .from('profiles')
+        .upsert(
+          { id: sessionUser.id, username: fallbackName, avatar_color: fallbackColor },
+          { onConflict: 'id' }
+        )
+        .select('*')
+        .maybeSingle();
+
+      this.user = inserted
+        ? mapProfile(inserted)
+        : {
+            id: sessionUser.id,
+            username: fallbackName,
+            bulletRating: 1200,
+            blitzRating: 1200,
+            rapidRating: 1200,
+            puzzleRating: 1200,
+            avatarColor: fallbackColor
+          };
     } finally {
       this.loading = false;
     }
@@ -132,17 +177,30 @@ class AuthStore {
       return { ok: false, error: error?.message || 'Registration failed' };
     }
 
-    // If a session is active immediately, ensure profile row exists (fallback if trigger isn't installed)
+    // If a session is active immediately, ensure profile row exists and update reactive user state
     if (data.session) {
-      const { error: profileErr } = await supabase.from('profiles').insert({
-        id: data.user.id,
-        username: cleanUser,
-        avatar_color: avatarColor
-      });
+      const { error: profileErr } = await supabase.from('profiles').upsert(
+        {
+          id: data.user.id,
+          username: cleanUser,
+          avatar_color: avatarColor
+        },
+        { onConflict: 'id' }
+      );
 
       if (profileErr && profileErr.code !== '23505') {
         return { ok: false, error: profileErr.message };
       }
+
+      this.user = {
+        id: data.user.id,
+        username: cleanUser,
+        bulletRating: 1200,
+        blitzRating: 1200,
+        rapidRating: 1200,
+        puzzleRating: 1200,
+        avatarColor
+      };
       await this.refreshMe();
     } else {
       return {
