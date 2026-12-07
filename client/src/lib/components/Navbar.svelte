@@ -41,7 +41,7 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="px-frame group flex md:flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-1rem)] shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="px-frame px-sidebar-body group flex md:flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-1rem)] shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[224px]'}"
 >
@@ -67,7 +67,7 @@
       </button>
     </div>
 
-    <div class="flex-1 overflow-auto py-2.5 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-1.5 motion-reduce:transition-none">
+    <div class="px-sidebar-body flex-1 overflow-auto py-2.5 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-1.5 motion-reduce:transition-none">
       <!-- Main Nav -->
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
         {#each navItems as item}
@@ -75,13 +75,13 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-medium transition whitespace-nowrap {active
-              ? 'px-btn-active'
-              : 'rounded text-neutral-100 hover:bg-white/10'}"
+            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {active
+              ? 'px-btn-active text-[#141318]'
+              : 'rounded text-white hover:bg-white/10'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
-              class="w-[17px] h-[17px] shrink-0"
+              class="w-[17px] h-[17px] shrink-0 {active ? 'text-[#141318]' : 'text-white'}"
               fill={active ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
@@ -95,12 +95,12 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-medium transition whitespace-nowrap {profileActive
-              ? 'px-btn-active'
-              : 'rounded text-neutral-100 hover:bg-white/10'}"
+            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {profileActive
+              ? 'px-btn-active text-[#141318]'
+              : 'rounded text-white hover:bg-white/10'}"
           >
             <User
-              class="w-[17px] h-[17px] shrink-0"
+              class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-[#141318]' : 'text-white'}"
               fill={profileActive ? 'currentColor' : 'none'}
             />
             {#if !collapsed}

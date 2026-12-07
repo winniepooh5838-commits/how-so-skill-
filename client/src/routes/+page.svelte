@@ -50,9 +50,9 @@
   });
 </script>
 
-<div class="w-full space-y-3.5">
-  <!-- Top Player Bar -->
-  <div class="px-titlebar rounded flex items-center justify-between px-3.5 py-2 border-2 border-[#141318]">
+<div class="w-full">
+  <!-- Top Player Titlebar (flush to frame) -->
+  <div class="px-titlebar flex items-center justify-between px-4 py-2">
     <div class="flex items-center gap-2.5">
       <div
         class="h-7 w-7 rounded-full border-[1.5px] border-[#141318] flex items-center justify-center text-xs font-bold text-[#141318]"
@@ -61,75 +61,76 @@
         {auth.displayName[0].toUpperCase()}
       </div>
       <span class="text-sm font-bold text-white">{auth.displayName}</span>
-      <span class="text-xs font-mono text-neutral-300">| {auth.user?.blitzRating ?? 1200}</span>
+      <span class="text-xs font-mono text-neutral-200">| {auth.user?.blitzRating ?? 1200}</span>
     </div>
 
-    <div class="text-xs font-bold text-neutral-200">
+    <div class="text-xs font-bold text-white">
       Puzzle {auth.user?.puzzleRating ?? 1200}
     </div>
   </div>
 
-  <!-- Clean 2-Column Hero -->
-  <div class="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-stretch">
-    <!-- Left: Play Chess Online Window -->
-    <div class="px-panel flex flex-col justify-between overflow-hidden">
-      <div class="px-titlebar px-4 py-2 flex items-center justify-between">
-        <span class="text-sm font-extrabold text-white">Play Chess Online</span>
-      </div>
+  <div class="p-3.5 space-y-3.5">
+    <!-- Clean 2-Column Hero -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3.5 items-stretch">
+      <!-- Left: Play Chess Online Window -->
+      <div class="px-panel flex flex-col justify-between overflow-hidden">
+        <div class="px-titlebar px-4 py-2 flex items-center justify-between">
+          <span class="text-base font-extrabold text-white">Play Chess Online</span>
+        </div>
 
-      <div class="p-5 flex-1 flex flex-col justify-between gap-5">
-        <p class="text-sm text-neutral-200 max-w-md">
-          Pick a time control to jump into a live match, invite a friend, or practice against Stockfish.
-        </p>
+        <div class="p-5 flex-1 flex flex-col justify-between gap-6">
+          <p class="text-sm text-neutral-100 max-w-lg">
+            Pick a time control to jump into a live match, invite a friend, or practice against Stockfish.
+          </p>
 
-        <div class="space-y-3">
-          <div class="grid grid-cols-4 gap-2">
-            {#each [
-              { label: '1 min', sub: 'Bullet', tc: '1+0' },
-              { label: '3 min', sub: 'Blitz', tc: '3+0' },
-              { label: '5 min', sub: 'Blitz', tc: '5+0' },
-              { label: '10 min', sub: 'Rapid', tc: '10+0' }
-            ] as opt}
-              <button
-                type="button"
-                onclick={() => (selectedTc = opt.tc)}
-                class="py-2 px-2 text-center cursor-pointer {selectedTc === opt.tc
-                  ? 'px-btn-active'
-                  : 'px-btn'}"
+          <div class="mx-auto w-full max-w-[540px] space-y-2.5">
+            <div class="grid grid-cols-4 gap-2">
+              {#each [
+                { label: '1 min', sub: 'Bullet', tc: '1+0' },
+                { label: '3 min', sub: 'Blitz', tc: '3+0' },
+                { label: '5 min', sub: 'Blitz', tc: '5+0' },
+                { label: '10 min', sub: 'Rapid', tc: '10+0' }
+              ] as opt}
+                <button
+                  type="button"
+                  onclick={() => (selectedTc = opt.tc)}
+                  class="py-2 px-2 text-center cursor-pointer {selectedTc === opt.tc
+                    ? 'px-btn-active'
+                    : 'px-btn'}"
+                >
+                  <div class="text-sm font-bold">{opt.label}</div>
+                  <div class="text-[10px] opacity-85">{opt.sub}</div>
+                </button>
+              {/each}
+            </div>
+
+            <a
+              href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
+              class="btn-primary flex items-center justify-center gap-2 w-full py-2.5 text-sm font-extrabold"
+            >
+              <Swords class="w-4 h-4" />
+              <span>Find Match ({selectedTc})</span>
+            </a>
+
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                href="/play/online"
+                class="px-btn flex items-center justify-center gap-2 py-2 text-xs font-bold"
               >
-                <div class="text-sm font-bold">{opt.label}</div>
-                <div class="text-[10px] text-neutral-200">{opt.sub}</div>
-              </button>
-            {/each}
-          </div>
-
-          <a
-            href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
-            class="btn-primary flex items-center justify-center gap-2 w-full py-3 text-sm font-extrabold"
-          >
-            <Swords class="w-4 h-4" />
-            <span>Find Match ({selectedTc})</span>
-          </a>
-
-          <div class="grid grid-cols-2 gap-2">
-            <a
-              href="/play/online"
-              class="px-btn flex items-center justify-center gap-2 py-2.5 text-xs font-bold"
-            >
-              <Users class="w-4 h-4" />
-              <span>Play a Friend</span>
-            </a>
-            <a
-              href="/play/bot"
-              class="px-btn flex items-center justify-center gap-2 py-2.5 text-xs font-bold"
-            >
-              <Bot class="w-4 h-4" />
-              <span>Play vs. Bots</span>
-            </a>
+                <Users class="w-4 h-4" />
+                <span>Play a Friend</span>
+              </a>
+              <a
+                href="/play/bot"
+                class="px-btn flex items-center justify-center gap-2 py-2 text-xs font-bold"
+              >
+                <Bot class="w-4 h-4" />
+                <span>Play vs. Bots</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
     <!-- Right: Daily Puzzle Window -->
     <div class="px-panel flex flex-col justify-between overflow-hidden">
@@ -245,5 +246,6 @@
         </div>
       {/if}
     </div>
+  </div>
   </div>
 </div>
