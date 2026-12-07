@@ -6,7 +6,15 @@
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import { Puzzle, Lightbulb, ArrowRight, CheckCircle2, XCircle, Flame } from 'lucide-svelte';
+  import {
+    Puzzle,
+    Lightbulb,
+    ArrowRight,
+    CheckCircle2,
+    XCircle,
+    Flame,
+    RotateCcw
+  } from 'lucide-svelte';
 
   interface PuzzleData {
     id: string;
@@ -31,13 +39,22 @@
   let streak = $state(0);
   let ratingDelta = $state<number | null>(null);
 
-  function pickNextPuzzle() {
-    if (allPuzzles.length === 0) return;
+  function loadPuzzleState(chosen: PuzzleData) {
+    puzzle = chosen;
+    chess = new Chess(chosen.fen);
+    fen = chess.fen();
+    orientation = chess.turn();
+    solutionMoves = chosen.moves.split(' ');
+    stepIndex = 0;
     status = 'playing';
     hadMistake = false;
     hintArrow = null;
     lastMove = null;
     ratingDelta = null;
+  }
+
+  function pickNextPuzzle() {
+    if (allPuzzles.length === 0) return;
 
     const targetRating = auth.user?.puzzleRating ?? 1200;
     const candidates = allPuzzles.filter((p) => p.id !== puzzle?.id);
@@ -47,12 +64,12 @@
       .slice(0, 5);
 
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    puzzle = chosen;
-    chess = new Chess(chosen.fen);
-    fen = chess.fen();
-    orientation = chess.turn();
-    solutionMoves = chosen.moves.split(' ');
-    stepIndex = 0;
+    loadPuzzleState(chosen);
+  }
+
+  function retryPuzzle() {
+    if (!puzzle) return;
+    loadPuzzleState(puzzle);
   }
 
   onMount(async () => {
@@ -140,8 +157,28 @@
   }
 </script>
 
-<div class="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
-  <div class="w-full max-w-[580px] mx-auto">
+<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+  <!-- Left Column: Board -->
+  <div class="w-full max-w-[600px] mx-auto space-y-2.5">
+    <!-- Top Info Bar -->
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <span
+          class="h-4 w-4 rounded-sm shrink-0 {orientation === 'w'
+            ? 'bg-white'
+            : 'bg-[#262626]'}"
+        ></span>
+        <span class="text-sm font-bold text-white">
+          {orientation === 'w' ? 'White to Move' : 'Black to Move'}
+        </span>
+      </div>
+      {#if puzzle}
+        <span class="rounded bg-[#181818] px-2.5 py-1 text-xs font-mono text-neutral-300">
+          Rating {puzzle.rating}
+        </span>
+      {/if}
+    </div>
+
     <ChessBoard
       {fen}
       {orientation}
@@ -151,76 +188,114 @@
       bestMoveArrow={hintArrow}
       onMove={handleMove}
     />
+
+    <!-- Bottom Player Bar -->
+    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
+      <div class="flex items-center gap-2.5">
+        <div
+          class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
+          style="background-color: {auth.user?.avatarColor ?? '#ebbbff'}"
+        >
+          {auth.displayName[0].toUpperCase()}
+        </div>
+        <span class="text-sm font-bold text-white">{auth.displayName}</span>
+      </div>
+      <span class="text-xs font-mono text-neutral-400">
+        Puzzle {auth.user?.puzzleRating ?? 1200}
+      </span>
+    </div>
   </div>
 
-  <div class="rounded-xl bg-[#111111] border border-white/10 p-5 space-y-5">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2 text-lg font-extrabold text-white">
-        <Puzzle class="w-5 h-5 text-amber-400" />
-        <span>Tactics Puzzle</span>
+  <!-- Right Column: Puzzle Panel -->
+  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
+    <!-- Header -->
+    <div class="flex items-center justify-between bg-[#161616] px-4 py-3 shrink-0">
+      <div class="flex items-center gap-2 text-sm font-bold text-white">
+        <Puzzle class="w-4 h-4 text-[#ebbbff]" />
+        <span>Tactics Puzzles</span>
       </div>
       <div class="flex items-center gap-1 text-xs font-bold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">
         <Flame class="w-3.5 h-3.5" />
-        <span>{streak} streak</span>
+        <span>{streak}</span>
       </div>
     </div>
 
-    {#if puzzle}
-      <div class="rounded-lg bg-[#181818] p-3.5 border border-white/5 space-y-2">
-        <div class="text-sm font-bold text-white">{puzzle.title}</div>
-        <div class="flex items-center justify-between text-xs text-stone-400">
-          <span>{orientation === 'w' ? 'White to move' : 'Black to move'}</span>
-          <span class="font-mono text-stone-300">Rating {puzzle.rating}</span>
-        </div>
-        <div class="flex flex-wrap gap-1 pt-1">
-          {#each puzzle.themes.split(',') as theme}
-            <span class="rounded bg-white/5 px-2 py-0.5 text-[10px] text-stone-300">{theme}</span>
-          {/each}
-        </div>
-      </div>
-
-      {#if status === 'solved'}
-        <div class="rounded-lg bg-[#ebbbff]/15 border border-[#ebbbff]/40 p-3.5 flex items-center gap-2.5 text-sm font-bold text-[#f2d1ff]">
-          <CheckCircle2 class="w-5 h-5 shrink-0" />
-          <div>
-            <div>Puzzle Solved!</div>
-            {#if ratingDelta !== null}
-              <div class="text-xs font-normal text-stone-300">
-                Puzzle rating {ratingDelta >= 0 ? `+${ratingDelta}` : ratingDelta}
-              </div>
-            {/if}
+    <div class="flex-1 flex flex-col justify-between p-5">
+      {#if puzzle}
+        <div class="space-y-4">
+          <!-- Puzzle Details -->
+          <div class="rounded-xl bg-[#181818] p-4 space-y-2.5">
+            <div class="text-base font-extrabold text-white">{puzzle.title}</div>
+            <div class="flex flex-wrap gap-1.5">
+              {#each puzzle.themes.split(',') as theme}
+                <span class="rounded-md bg-[#222222] px-2 py-0.5 text-[11px] text-neutral-300">
+                  {theme}
+                </span>
+              {/each}
+            </div>
           </div>
+
+          <!-- Status Feedback -->
+          {#if status === 'solved'}
+            <div class="rounded-xl bg-[#ebbbff]/15 p-4 flex items-center gap-3 text-sm font-bold text-[#ebbbff]">
+              <CheckCircle2 class="w-5 h-5 shrink-0" />
+              <div>
+                <div>Puzzle Solved!</div>
+                {#if ratingDelta !== null}
+                  <div class="text-xs font-normal text-neutral-300 mt-0.5">
+                    Puzzle rating {ratingDelta >= 0 ? `+${ratingDelta}` : ratingDelta}
+                  </div>
+                {/if}
+              </div>
+            </div>
+          {:else if status === 'wrong'}
+            <div class="rounded-xl bg-rose-500/15 p-4 flex items-center gap-2.5 text-xs font-semibold text-rose-300">
+              <XCircle class="w-4 h-4 shrink-0" />
+              <span>Not quite! Try another move or use a hint.</span>
+            </div>
+          {:else}
+            <div class="rounded-xl bg-[#161616] p-4 text-xs text-neutral-400">
+              Find the best tactical sequence for {orientation === 'w' ? 'White' : 'Black'}.
+            </div>
+          {/if}
         </div>
-      {:else if status === 'wrong'}
-        <div class="rounded-lg bg-rose-500/15 border border-rose-500/30 p-3 flex items-center gap-2 text-xs font-semibold text-rose-300">
-          <XCircle class="w-4 h-4 shrink-0" />
-          <span>Not quite! Try another move.</span>
+
+        <!-- Bottom Controls -->
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick={showHint}
+              disabled={status === 'solved'}
+              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+            >
+              <Lightbulb class="w-4 h-4 text-amber-400" />
+              <span>Hint</span>
+            </button>
+            <button
+              type="button"
+              onclick={retryPuzzle}
+              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+            >
+              <RotateCcw class="w-4 h-4 text-neutral-300" />
+              <span>Retry</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick={pickNextPuzzle}
+            class="btn-primary w-full flex items-center justify-center gap-1.5 rounded-xl py-3 text-sm font-extrabold cursor-pointer"
+          >
+            <span>Next Puzzle</span>
+            <ArrowRight class="w-4 h-4" />
+          </button>
+        </div>
+      {:else}
+        <div class="text-sm text-neutral-400 py-10 text-center">
+          {supabase ? 'Loading puzzles...' : 'Connect Supabase env vars to load puzzles.'}
         </div>
       {/if}
-
-      <div class="flex gap-2">
-        <button
-          type="button"
-          onclick={showHint}
-          disabled={status === 'solved'}
-          class="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-stone-200 cursor-pointer"
-        >
-          <Lightbulb class="w-4 h-4 text-amber-400" />
-          Hint
-        </button>
-        <button
-          type="button"
-          onclick={pickNextPuzzle}
-          class="btn-primary flex-1 flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold cursor-pointer"
-        >
-          <span>Next Puzzle</span>
-          <ArrowRight class="w-4 h-4" />
-        </button>
-      </div>
-    {:else}
-      <div class="text-sm text-stone-400 py-6 text-center">
-        {supabase ? 'Loading puzzles...' : 'Connect Supabase env vars to load puzzles.'}
-      </div>
-    {/if}
+    </div>
   </div>
 </div>
