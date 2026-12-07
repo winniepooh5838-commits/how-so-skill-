@@ -75,7 +75,7 @@ export const BOT_PROFILES: BotProfile[] = [
     skillLevel: 7,
     moveTimeMs: 250,
     tagline: 'Solid tactical club player.',
-    avatar: '🛡️'
+    avatar: '/bots/sven.png'
   },
   {
     id: 'antonio',
