@@ -66,7 +66,7 @@ export const BOT_PROFILES: BotProfile[] = [
     skillLevel: 3,
     moveTimeMs: 180,
     tagline: 'Loves aggressive pawn pushes.',
-    avatar: '🦊'
+    avatar: '/bots/elena.png'
   },
   {
     id: 'sven',
