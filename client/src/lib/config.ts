@@ -10,6 +10,13 @@ export interface BoardTheme {
 
 export const BOARD_THEMES: BoardTheme[] = [
   {
+    id: 'twilight',
+    name: 'Gothic Twilight',
+    light: '#a2accb',
+    dark: '#545d7e',
+    highlight: 'rgba(217, 70, 143, 0.42)'
+  },
+  {
     id: 'green',
     name: 'Classic Green',
     light: '#eeeed2',

@@ -1,7 +1,7 @@
 import { BOARD_THEMES, type BoardTheme } from '../config';
 
 class PreferencesStore {
-  themeId = $state<string>('green');
+  themeId = $state<string>('twilight');
   soundEnabled = $state<boolean>(true);
   showCoordinates = $state<boolean>(true);
 

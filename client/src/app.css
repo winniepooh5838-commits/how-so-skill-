@@ -25,7 +25,7 @@ body {
   background-image: radial-gradient(circle at 50% 0%, rgba(158, 42, 99, 0.14), transparent 65%);
   border: 10px solid transparent;
   border-image-source: url('/ui/ornate-outer.png');
-  border-image-slice: 14 fill;
+  border-image-slice: 14;
   border-image-repeat: stretch;
   image-rendering: pixelated;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
@@ -33,15 +33,18 @@ body {
 
 .px-sidebar-body {
   background-color: #111020;
+  background-image: url('/ui/damask-tile.png');
+  background-repeat: repeat;
 }
 
-/* Inner midnight panel with gold pixel filigree border */
+/* Inner midnight panel with gold pixel filigree border & damask texture */
 .px-panel {
   background-color: #131223;
-  background-image: radial-gradient(circle at 50% 0%, rgba(214, 178, 111, 0.06), transparent 60%);
+  background-image: url('/ui/damask-tile.png');
+  background-repeat: repeat;
   border: 10px solid transparent;
   border-image-source: url('/ui/ornate-panel.png');
-  border-image-slice: 14 fill;
+  border-image-slice: 14;
   border-image-repeat: stretch;
   image-rendering: pixelated;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
