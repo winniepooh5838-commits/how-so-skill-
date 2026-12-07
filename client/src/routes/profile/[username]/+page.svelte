@@ -198,7 +198,7 @@
         </div>
 
         <!-- Profile Tabs -->
-        <div class="flex items-center gap-6 border-b border-white/[0.08] pt-2">
+        <div class="flex items-center gap-1 border-b border-white/[0.08] pb-2.5 pt-2">
           {#each [
             { id: 'about', label: 'About' },
             { id: 'games', label: 'Games' },
@@ -207,9 +207,9 @@
             <button
               type="button"
               onclick={() => (activeTab = tab.id as ProfileTab)}
-              class="pb-2.5 text-xs font-semibold transition border-b-2 -mb-px cursor-pointer {activeTab === tab.id
-                ? 'border-white text-white'
-                : 'border-transparent text-neutral-400 hover:text-neutral-200'}"
+              class="h-9 px-4 rounded-xl text-xs font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none cursor-pointer {activeTab === tab.id
+                ? 'bg-white/[0.08] text-white font-semibold'
+                : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'}"
             >
               {tab.label}
             </button>
