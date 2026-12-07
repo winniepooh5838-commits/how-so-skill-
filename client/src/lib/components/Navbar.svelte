@@ -41,18 +41,18 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="group flex md:flex-col justify-between bg-[#111111] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="group flex md:flex-col justify-between bg-[#0a0a0a] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[232px]'}"
 >
   <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1">
     <!-- Brand Header -->
-    <div class="flex items-center justify-between px-4 py-3.5 md:mb-1 shrink-0">
+    <div class="flex items-center justify-between px-4 pt-2.5 pb-1 shrink-0">
       <a href="/" class="flex items-center gap-2 text-white select-none">
         {#if collapsed}
-          <img src="/alyxia-icon.png" alt="Alyxia" class="h-8 w-8 object-contain" />
+          <img src="/alyxia-icon.png" alt="Alyxia" class="h-9 w-9 object-contain" />
         {:else}
-          <img src="/alyxia-logo.png" alt="Alyxia" class="h-9 w-auto object-contain" />
+          <img src="/alyxia-logo.png" alt="Alyxia" class="h-11 w-auto object-contain" />
         {/if}
       </a>
       <button
@@ -65,7 +65,7 @@
       </button>
     </div>
 
-    <div class="flex-1 overflow-auto py-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
+    <div class="flex-1 overflow-auto pt-1 pb-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
       <!-- Main Nav -->
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
         {#each navItems as item}
@@ -75,7 +75,7 @@
             href={item.href}
             class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
               ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+              : 'text-[#e5e5e5] hover:bg-[#141414] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
@@ -95,7 +95,7 @@
             href={`/profile/${auth.user.username}`}
             class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
               ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+              : 'text-[#e5e5e5] hover:bg-[#141414] hover:text-white'}"
           >
             <User
               class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
@@ -111,7 +111,7 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
+          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#141414] hover:text-white transition cursor-pointer"
           title="Toggle sound"
         >
           <span class="flex items-center gap-3">
