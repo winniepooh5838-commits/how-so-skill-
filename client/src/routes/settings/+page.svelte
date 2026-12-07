@@ -7,15 +7,6 @@
 
   type SettingsTab = 'account' | 'security' | 'appearance';
   let activeTab = $state<SettingsTab>('account');
-  let tabEls = $state<Record<string, HTMLButtonElement | null>>({});
-  let pillStyle = $state('left: 0px; width: 0px; opacity: 0;');
-
-  $effect(() => {
-    const el = tabEls[activeTab];
-    if (el) {
-      pillStyle = `left: ${el.offsetLeft}px; width: ${el.offsetWidth}px; opacity: 1;`;
-    }
-  });
 
   let editingField = $state<'username' | 'password' | null>(null);
   let usernameDraft = $state('');
@@ -90,13 +81,8 @@
 </script>
 
 <div class="mx-auto max-w-[920px] space-y-6 pb-10">
-  <!-- Top Horizontal Tabs with smooth sliding pill highlight -->
-  <div class="relative flex items-center gap-1 border-b border-white/[0.08] pb-2.5 overflow-x-auto scrollbar-hidden">
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute top-0 h-9 rounded-xl bg-white/[0.08] border border-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-250 ease-[cubic-bezier(.22,1,.36,1)]"
-      style={pillStyle}
-    ></div>
+  <!-- Top Horizontal Tabs (borderless fade highlight) -->
+  <div class="flex items-center gap-1 border-b border-white/[0.08] pb-2.5 overflow-x-auto scrollbar-hidden">
     {#each [
       { id: 'account', label: 'Account' },
       { id: 'security', label: 'Security' },
@@ -104,15 +90,14 @@
     ] as tab}
       <button
         type="button"
-        bind:this={tabEls[tab.id]}
         onclick={() => {
           activeTab = tab.id as SettingsTab;
           editingField = null;
           feedback = null;
         }}
-        class="relative z-10 h-9 px-4 rounded-xl text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer {activeTab === tab.id
-          ? 'text-white font-semibold'
-          : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'}"
+        class="h-9 px-4 rounded-xl text-sm font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none cursor-pointer {activeTab === tab.id
+          ? 'bg-white/[0.08] text-white font-semibold'
+          : 'text-neutral-400 hover:text-white hover:bg-white/[0.05]'}"
       >
         {tab.label}
       </button>
