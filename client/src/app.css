@@ -31,23 +31,43 @@ body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
 }
 
+@keyframes px-checker-vertical {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 32px;
+  }
+}
+
 .px-sidebar-body {
   background-color: #111020;
   background-image: url('/ui/damask-tile.png');
   background-repeat: repeat;
+  background-size: 32px 32px;
+  animation: px-checker-vertical 3.5s linear infinite;
 }
 
-/* Inner midnight panel with gold pixel filigree border & damask texture */
+/* Inner midnight panel with gold pixel filigree border & animated chessboard squares */
 .px-panel {
   background-color: #131223;
   background-image: url('/ui/damask-tile.png');
   background-repeat: repeat;
+  background-size: 32px 32px;
+  animation: px-checker-vertical 3.5s linear infinite;
   border: 10px solid transparent;
   border-image-source: url('/ui/ornate-panel.png');
   border-image-slice: 14;
   border-image-repeat: stretch;
   image-rendering: pixelated;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px-sidebar-body,
+  .px-panel {
+    animation: none;
+  }
 }
 
 /* Dark midnight titlebar with antique gold divider */
