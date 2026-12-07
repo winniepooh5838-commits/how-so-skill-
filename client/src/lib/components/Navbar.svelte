@@ -2,22 +2,35 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import PixelIcon, { type PixelIconName } from '#lib/components/PixelIcon.svelte';
+  import {
+    Home,
+    Swords,
+    Bot,
+    Puzzle,
+    Microscope,
+    Trophy,
+    User,
+    Volume2,
+    VolumeX,
+    PanelLeft,
+    LogOut,
+    LogIn
+  } from 'lucide-svelte';
 
   interface Props {
     onOpenAuth: () => void;
   }
 
-  let { onOpenAuth: _onOpenAuth }: Props = $props();
+  let { onOpenAuth }: Props = $props();
   let collapsed = $state(false);
 
-  const navItems: { href: string; label: string; icon: PixelIconName; exact?: boolean }[] = [
-    { href: '/', label: 'Home', icon: 'home', exact: true },
-    { href: '/play/online', label: 'Play Online', icon: 'swords' },
-    { href: '/play/bot', label: 'Play Bots', icon: 'bot' },
-    { href: '/puzzles', label: 'Puzzles', icon: 'puzzle' },
-    { href: '/analysis', label: 'Analysis', icon: 'microscope' },
-    { href: '/leaderboard', label: 'Leaderboard', icon: 'trophy' }
+  const navItems = [
+    { href: '/', label: 'Home', icon: Home, exact: true },
+    { href: '/play/online', label: 'Play Online', icon: Swords },
+    { href: '/play/bot', label: 'Play Bots', icon: Bot },
+    { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
+    { href: '/analysis', label: 'Analysis', icon: Microscope },
+    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy }
   ];
 
   function isActive(href: string, exact = false): boolean {
@@ -28,50 +41,48 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="px-frame group flex md:flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-1rem)] shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="group flex md:flex-col justify-between bg-[#111111] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
-    : 'md:w-[224px]'}"
+    : 'md:w-[232px]'}"
 >
-  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#111020]">
+  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1">
     <!-- Brand Header -->
-    <div class="px-titlebar flex items-center justify-between px-3.5 py-2.5 shrink-0">
-      <a href="/" class="flex items-center gap-1.5 text-[#f5ead4] select-none">
+    <div class="flex items-center justify-between px-4 py-3.5 md:mb-1 shrink-0">
+      <a href="/" class="flex items-center gap-2 text-white select-none">
         {#if collapsed}
-          <span class="font-fantasy text-lg font-extrabold tracking-wider text-[#f5ead4]">A</span>
+          <span class="text-xl font-black tracking-wider">A</span>
         {:else}
-          <span class="text-[#d6b26f] text-xs">✦</span>
-          <span class="font-fantasy text-[19px] font-extrabold tracking-[0.12em] uppercase leading-none text-[#f5ead4]">
+          <span class="text-[21px] font-black tracking-[0.08em] uppercase leading-none">
             ALYXIA
           </span>
-          <span class="text-[#d9468f] text-xs">✦</span>
         {/if}
       </a>
       <button
         type="button"
         onclick={() => (collapsed = !collapsed)}
-        class="px-btn hidden md:flex items-center justify-center p-1 cursor-pointer"
+        class="hidden md:flex items-center justify-center rounded-md p-1 text-neutral-500 hover:text-neutral-200 hover:bg-white/5 transition cursor-pointer"
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        <PixelIcon name="collapse" class="w-3.5 h-3.5" />
+        <PanelLeft class="w-4 h-4" />
       </button>
     </div>
 
-    <div class="px-sidebar-body flex-1 overflow-auto py-2.5 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-1.5 motion-reduce:transition-none">
+    <div class="flex-1 overflow-auto py-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
       <!-- Main Nav -->
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
         {#each navItems as item}
           {@const active = isActive(item.href, item.exact)}
+          {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {active
-              ? 'px-btn-active text-[#fff5e6]'
-              : 'rounded text-[#e8dec8] hover:bg-white/5 hover:text-[#f5ead4]'}"
+            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
+              ? 'bg-[#181818] text-white'
+              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
-            <PixelIcon
-              name={item.icon}
-              dark={false}
-              class="w-[18px] h-[18px] shrink-0"
+            <Icon
+              class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
+              fill={active ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -84,14 +95,13 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {profileActive
-              ? 'px-btn-active text-[#fff5e6]'
-              : 'rounded text-[#e8dec8] hover:bg-white/5 hover:text-[#f5ead4]'}"
+            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
+              ? 'bg-[#181818] text-white'
+              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
           >
-            <PixelIcon
-              name="user"
-              dark={false}
-              class="w-[18px] h-[18px] shrink-0"
+            <User
+              class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
+              fill={profileActive ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>Profile</span>
@@ -103,57 +113,44 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded px-2.5 py-1.5 text-[13.5px] font-medium text-neutral-100 hover:bg-white/10 transition cursor-pointer"
+          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
           title="Toggle sound"
         >
           <span class="flex items-center gap-3">
-            <PixelIcon
-              name={prefs.soundEnabled ? 'sound-on' : 'sound-off'}
-              class="w-[18px] h-[18px] shrink-0"
-            />
+            {#if prefs.soundEnabled}
+              <Volume2 class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
+            {:else}
+              <VolumeX class="w-[17px] h-[17px] shrink-0 text-neutral-500" />
+            {/if}
             {#if !collapsed}
               <span>Sound</span>
             {/if}
           </span>
           {#if !collapsed}
-            <span class="px-btn px-1.5 py-0.5 text-[10px] font-bold">
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
               {prefs.soundEnabled ? 'ON' : 'OFF'}
             </span>
           {/if}
         </button>
       </nav>
     </div>
-
-    <!-- Gothic Pixel-Art Sidebar Portrait -->
-    {#if !collapsed}
-      <div class="hidden md:block relative w-full h-44 shrink-0 overflow-hidden pointer-events-none select-none mt-auto">
-        <img
-          src="/ui/alyxia-portrait.png"
-          alt="Alyxia"
-          class="w-full h-full object-cover object-top opacity-90"
-          style="image-rendering: pixelated;"
-        />
-        <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#111020] to-transparent"></div>
-        <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0c0b16] to-transparent"></div>
-      </div>
-    {/if}
   </div>
 
-  <!-- Bottom Section (profile row with antique gold divider) -->
-  <div class="hidden md:flex flex-col border-t-2 border-[#7c5c2d] shadow-[inset_0_1px_0_rgba(232,200,130,0.2)] bg-[#0c0b16] px-2.5 py-2.5">
+  <!-- Bottom Section (profile row) -->
+  <div class="hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
     {#if auth.user}
-      <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/10 transition">
+      <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#181818] transition">
         <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
           <div
-            class="h-8 w-8 rounded-full border-[1.5px] border-[#141318] flex items-center justify-center text-xs font-bold text-[#141318] shrink-0"
+            class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
             style="background-color: {auth.user.avatarColor}"
           >
             {auth.user.username[0].toUpperCase()}
           </div>
           {#if !collapsed}
             <div class="min-w-0 leading-tight">
-              <div class="text-[13px] font-bold text-white truncate">{auth.user.username}</div>
-              <div class="text-[11px] text-neutral-300 truncate">@{auth.user.username.toLowerCase()}</div>
+              <div class="text-[13px] font-semibold text-white truncate">{auth.user.username}</div>
+              <div class="text-[11px] text-neutral-500 truncate">@{auth.user.username.toLowerCase()}</div>
             </div>
           {/if}
         </a>
@@ -161,25 +158,25 @@
           <button
             type="button"
             onclick={() => void auth.logout()}
-            class="text-neutral-300 hover:text-rose-300 p-1 cursor-pointer"
+            class="text-neutral-500 hover:text-rose-400 p-1 cursor-pointer"
             title="Sign out"
           >
-            <PixelIcon name="logout" class="w-4 h-4" />
+            <LogOut class="w-3.5 h-3.5" />
           </button>
         {/if}
       </div>
     {:else}
       <a
         href="/auth"
-        class="flex items-center gap-2.5 px-1.5 py-1 rounded hover:bg-white/10 transition text-left"
+        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left"
       >
-        <div class="px-btn h-8 w-8 flex items-center justify-center shrink-0">
-          <PixelIcon name="login" class="w-4 h-4" />
+        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
+          <LogIn class="w-4 h-4" />
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
-            <div class="text-[13px] font-bold text-white">Sign In</div>
-            <div class="text-[11px] text-neutral-300 truncate">to save progress</div>
+            <div class="text-[13px] font-semibold text-white">Sign In</div>
+            <div class="text-[11px] text-neutral-500 truncate">@{auth.guestName.toLowerCase()}</div>
           </div>
         {/if}
       </a>

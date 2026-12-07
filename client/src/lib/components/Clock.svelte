@@ -22,11 +22,11 @@
 </script>
 
 <div
-  class="px-3 py-1.5 rounded-[3px] border-2 border-[#141318] font-mono text-lg font-bold tracking-tight transition-colors min-w-[84px] text-center {active
+  class="px-3 py-1.5 rounded-md font-mono text-lg font-bold tracking-tight transition-colors min-w-[84px] text-center {active
     ? isLow
       ? 'bg-rose-600 text-white animate-pulse'
-      : 'bg-[#f4f2ee] text-[#141318] shadow-[inset_2px_2px_0_#ffffff]'
-    : 'bg-[#46414f] text-neutral-200 shadow-[inset_2px_2px_0_rgba(0,0,0,0.35)]'}"
+      : 'bg-[#f0efed] text-[#0a0a0a]'
+    : 'bg-[#181818] text-stone-400'}"
 >
   {formatted}
 </div>

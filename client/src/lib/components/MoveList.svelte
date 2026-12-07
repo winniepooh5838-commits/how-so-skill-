@@ -22,19 +22,19 @@
   });
 </script>
 
-<div class="flex-1 overflow-y-auto bg-[#45404e] border-2 border-[#141318] shadow-[inset_2px_2px_0_rgba(0,0,0,0.35)] rounded-[3px] p-2.5 text-sm font-mono">
+<div class="flex-1 overflow-y-auto bg-[#161616] rounded-xl p-2.5 text-sm font-mono">
   {#if pairs.length === 0}
-    <div class="py-8 text-center text-xs text-neutral-300">No moves yet</div>
+    <div class="py-8 text-center text-xs text-stone-500">No moves yet</div>
   {:else}
     <div class="grid grid-cols-[2.2rem_1fr_1fr] gap-y-0.5">
       {#each pairs as row}
-        <div class="px-1.5 py-1 text-neutral-300 select-none text-right">{row.moveNumber}.</div>
+        <div class="px-1.5 py-1 text-stone-500 select-none text-right">{row.moveNumber}.</div>
         <button
           type="button"
           onclick={() => onSelect?.(row.wIdx)}
-          class="px-2 py-1 text-left rounded-[3px] transition cursor-pointer {currentIndex === row.wIdx
-            ? 'bg-[#ebbbff] text-[#141318] font-bold'
-            : 'text-white hover:bg-white/10'}"
+          class="px-2 py-1 text-left rounded transition cursor-pointer {currentIndex === row.wIdx
+            ? 'bg-[#ebbbff]/30 text-white font-semibold'
+            : 'text-stone-200 hover:bg-white/5'}"
         >
           {row.white}
         </button>
@@ -42,9 +42,9 @@
           <button
             type="button"
             onclick={() => onSelect?.(row.bIdx)}
-            class="px-2 py-1 text-left rounded-[3px] transition cursor-pointer {currentIndex === row.bIdx
-              ? 'bg-[#ebbbff] text-[#141318] font-bold'
-              : 'text-white hover:bg-white/10'}"
+            class="px-2 py-1 text-left rounded transition cursor-pointer {currentIndex === row.bIdx
+              ? 'bg-[#ebbbff]/30 text-white font-semibold'
+              : 'text-stone-200 hover:bg-white/5'}"
           >
             {row.black}
           </button>
