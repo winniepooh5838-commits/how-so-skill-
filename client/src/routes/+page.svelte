@@ -3,7 +3,7 @@
   import ChessBoard from '#lib/components/ChessBoard.svelte';
   import { supabase } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
-  import { Swords, Users, Bot, Puzzle, Microscope } from 'lucide-svelte';
+  import PixelIcon from '#lib/components/PixelIcon.svelte';
 
   interface RecentGame {
     id: string;
@@ -78,12 +78,12 @@
           <span class="text-base font-extrabold text-white">Play Chess Online</span>
         </div>
 
-        <div class="p-5 flex-1 flex flex-col justify-between gap-6">
+        <div class="p-4 flex-1 flex flex-col justify-center gap-4">
           <p class="text-sm text-neutral-100 max-w-lg">
             Pick a time control to jump into a live match, invite a friend, or practice against Stockfish.
           </p>
 
-          <div class="mx-auto w-full max-w-[540px] space-y-2.5">
+          <div class="mx-auto w-full max-w-[500px] space-y-2.5">
             <div class="grid grid-cols-4 gap-2">
               {#each [
                 { label: '1 min', sub: 'Bullet', tc: '1+0' },
@@ -108,7 +108,7 @@
               href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
               class="btn-primary flex items-center justify-center gap-2 w-full py-2.5 text-sm font-extrabold"
             >
-              <Swords class="w-4 h-4" />
+              <PixelIcon name="swords" dark={true} class="w-4 h-4" />
               <span>Find Match ({selectedTc})</span>
             </a>
 
@@ -117,14 +117,14 @@
                 href="/play/online"
                 class="px-btn flex items-center justify-center gap-2 py-2 text-xs font-bold"
               >
-                <Users class="w-4 h-4" />
+                <PixelIcon name="users" class="w-4 h-4" />
                 <span>Play a Friend</span>
               </a>
               <a
                 href="/play/bot"
                 class="px-btn flex items-center justify-center gap-2 py-2 text-xs font-bold"
               >
-                <Bot class="w-4 h-4" />
+                <PixelIcon name="bot" class="w-4 h-4" />
                 <span>Play vs. Bots</span>
               </a>
             </div>
@@ -168,7 +168,7 @@
       href="/play/bot"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <Bot class="w-8 h-8 text-white shrink-0" />
+      <PixelIcon name="bot" class="w-9 h-9 shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Play Bots</div>
         <div class="text-xs text-[#d2cedc]">Challenge Stockfish (400–2800)</div>
@@ -179,7 +179,7 @@
       href="/puzzles"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <Puzzle class="w-8 h-8 text-white shrink-0" />
+      <PixelIcon name="puzzle" class="w-9 h-9 shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Tactics Puzzles</div>
         <div class="text-xs text-[#d2cedc]">Train tactics with puzzles</div>
@@ -190,7 +190,7 @@
       href="/analysis"
       class="px-panel flex items-center gap-3.5 p-3.5 hover:brightness-105 transition"
     >
-      <Microscope class="w-8 h-8 text-white shrink-0" />
+      <PixelIcon name="microscope" class="w-9 h-9 shrink-0" />
       <div>
         <div class="text-sm font-bold text-white">Analysis Board</div>
         <div class="text-xs text-[#d2cedc]">Study any position</div>

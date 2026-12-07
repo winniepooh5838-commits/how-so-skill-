@@ -2,35 +2,22 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import {
-    Home,
-    Swords,
-    Bot,
-    Puzzle,
-    Microscope,
-    Trophy,
-    User,
-    Volume2,
-    VolumeX,
-    PanelLeft,
-    LogOut,
-    LogIn
-  } from 'lucide-svelte';
+  import PixelIcon, { type PixelIconName } from '#lib/components/PixelIcon.svelte';
 
   interface Props {
     onOpenAuth: () => void;
   }
 
-  let { onOpenAuth }: Props = $props();
+  let { onOpenAuth: _onOpenAuth }: Props = $props();
   let collapsed = $state(false);
 
-  const navItems = [
-    { href: '/', label: 'Home', icon: Home, exact: true },
-    { href: '/play/online', label: 'Play Online', icon: Swords },
-    { href: '/play/bot', label: 'Play Bots', icon: Bot },
-    { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
-    { href: '/analysis', label: 'Analysis', icon: Microscope },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy }
+  const navItems: { href: string; label: string; icon: PixelIconName; exact?: boolean }[] = [
+    { href: '/', label: 'Home', icon: 'home', exact: true },
+    { href: '/play/online', label: 'Play Online', icon: 'swords' },
+    { href: '/play/bot', label: 'Play Bots', icon: 'bot' },
+    { href: '/puzzles', label: 'Puzzles', icon: 'puzzle' },
+    { href: '/analysis', label: 'Analysis', icon: 'microscope' },
+    { href: '/leaderboard', label: 'Leaderboard', icon: 'trophy' }
   ];
 
   function isActive(href: string, exact = false): boolean {
@@ -41,13 +28,13 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="px-frame px-sidebar-body group flex md:flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-1rem)] shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="px-frame group flex md:flex-col justify-between md:sticky md:top-2 md:h-[calc(100vh-1rem)] shrink-0 overflow-hidden transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[68px]'
     : 'md:w-[224px]'}"
 >
-  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1">
+  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#574f60]">
     <!-- Brand Header -->
-    <div class="px-titlebar flex items-center justify-between px-3.5 py-2.5 shrink-0">
+    <div class="px-titlebar flex items-center justify-between px-3.5 py-2 shrink-0">
       <a href="/" class="flex items-center gap-2 text-white select-none">
         {#if collapsed}
           <span class="text-lg font-black tracking-wider">A</span>
@@ -63,7 +50,7 @@
         class="px-btn hidden md:flex items-center justify-center p-1 cursor-pointer"
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        <PanelLeft class="w-3.5 h-3.5" />
+        <PixelIcon name="collapse" class="w-3.5 h-3.5" />
       </button>
     </div>
 
@@ -72,7 +59,6 @@
       <nav class="flex md:flex-col gap-1 overflow-x-auto">
         {#each navItems as item}
           {@const active = isActive(item.href, item.exact)}
-          {@const Icon = item.icon}
           <a
             href={item.href}
             class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {active
@@ -80,9 +66,10 @@
               : 'rounded text-white hover:bg-white/10'}"
             title={collapsed ? item.label : undefined}
           >
-            <Icon
-              class="w-[17px] h-[17px] shrink-0 {active ? 'text-[#141318]' : 'text-white'}"
-              fill={active ? 'currentColor' : 'none'}
+            <PixelIcon
+              name={item.icon}
+              dark={active}
+              class="w-[18px] h-[18px] shrink-0"
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -99,9 +86,10 @@
               ? 'px-btn-active text-[#141318]'
               : 'rounded text-white hover:bg-white/10'}"
           >
-            <User
-              class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-[#141318]' : 'text-white'}"
-              fill={profileActive ? 'currentColor' : 'none'}
+            <PixelIcon
+              name="user"
+              dark={profileActive}
+              class="w-[18px] h-[18px] shrink-0"
             />
             {#if !collapsed}
               <span>Profile</span>
@@ -117,11 +105,10 @@
           title="Toggle sound"
         >
           <span class="flex items-center gap-3">
-            {#if prefs.soundEnabled}
-              <Volume2 class="w-[17px] h-[17px] shrink-0" />
-            {:else}
-              <VolumeX class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
-            {/if}
+            <PixelIcon
+              name={prefs.soundEnabled ? 'sound-on' : 'sound-off'}
+              class="w-[18px] h-[18px] shrink-0"
+            />
             {#if !collapsed}
               <span>Sound</span>
             {/if}
@@ -136,8 +123,8 @@
     </div>
   </div>
 
-  <!-- Bottom Section (profile row) -->
-  <div class="hidden md:flex flex-col border-t-2 border-[#141318] bg-[#464452] px-2.5 py-2.5">
+  <!-- Bottom Section (profile row with crisp steel divider) -->
+  <div class="hidden md:flex flex-col border-t-2 border-[#141318] shadow-[inset_0_2px_0_#748092] bg-[#4a4353] px-2.5 py-2.5">
     {#if auth.user}
       <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/10 transition">
         <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
@@ -161,7 +148,7 @@
             class="text-neutral-300 hover:text-rose-300 p-1 cursor-pointer"
             title="Sign out"
           >
-            <LogOut class="w-3.5 h-3.5" />
+            <PixelIcon name="logout" class="w-4 h-4" />
           </button>
         {/if}
       </div>
@@ -170,8 +157,8 @@
         href="/auth"
         class="flex items-center gap-2.5 px-1.5 py-1 rounded hover:bg-white/10 transition text-left"
       >
-        <div class="px-btn h-8 w-8 rounded-full flex items-center justify-center shrink-0">
-          <LogIn class="w-4 h-4" />
+        <div class="px-btn h-8 w-8 flex items-center justify-center shrink-0">
+          <PixelIcon name="login" class="w-4 h-4" />
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
