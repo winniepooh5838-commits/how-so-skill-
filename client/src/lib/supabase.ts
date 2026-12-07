@@ -16,9 +16,14 @@ if (!rawUrl || !rawKey) {
   initError = 'VITE_SUPABASE_URL must start with https://';
 } else {
   try {
-    client = createClient(rawUrl, rawKey, {
-      realtime: { params: { eventsPerSecond: 20 } }
-    });
+    const parsed = new URL(rawUrl);
+    if (parsed.hostname === 'supabase.com') {
+      initError = 'VITE_SUPABASE_URL must be your project API URL (https://<ref>.supabase.co), not the dashboard URL';
+    } else {
+      client = createClient(parsed.origin, rawKey, {
+        realtime: { params: { eventsPerSecond: 20 } }
+      });
+    }
   } catch (err) {
     initError = err instanceof Error ? err.message : 'Supabase init failed';
   }
