@@ -22,12 +22,12 @@
     if (/[0-9]/.test(password) && /[^a-zA-Z0-9]/.test(password)) pts++;
 
     if (pts <= 1) {
-      return { score: 1, label: 'Weak', barClass: 'bg-rose-500', textClass: 'text-rose-500' };
+      return { score: 1, label: 'Weak', barClass: 'bg-[#7e5a9b]', textClass: 'text-[#a882c7]' };
     }
     if (pts === 2) {
-      return { score: 2, label: 'Fair', barClass: 'bg-amber-400', textClass: 'text-amber-400' };
+      return { score: 2, label: 'Fair', barClass: 'bg-[#b983e0]', textClass: 'text-[#c896ec]' };
     }
-    return { score: 3, label: 'Strong', barClass: 'bg-emerald-400', textClass: 'text-emerald-400' };
+    return { score: 3, label: 'Strong', barClass: 'bg-[#ebbbff]', textClass: 'text-[#ebbbff]' };
   });
 
   async function handleSubmit(e: Event) {
