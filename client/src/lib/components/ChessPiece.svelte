@@ -16,14 +16,13 @@
 <svg viewBox="0 0 45 45" class={`${className} select-none pointer-events-none drop-shadow-sm`}>
   {#if type === 'p'}
     <path
-      d="M 22.5,9 C 19.5,9 17.5,11.5 17.5,14 C 17.5,15.8 18.5,17.3 20,18.2 C 17.2,19.8 15.5,22.8 15.5,26.5 C 15.5,28.5 16.4,30.2 17.5,31.5 L 13,36.5 L 32,36.5 L 27.5,31.5 C 28.6,30.2 29.5,28.5 29.5,26.5 C 29.5,22.8 27.8,19.8 25,18.2 C 26.5,17.3 27.5,15.8 27.5,14 C 27.5,11.5 25.5,9 22.5,9 z"
+      d="M 22.5,9 C 20.29,9 18.5,10.79 18.5,13 C 18.5,13.89 18.79,14.71 19.28,15.38 C 17.33,16.5 16,18.59 16,21 C 16,23.03 16.94,24.84 18.41,26.03 C 15.41,27.09 11,31.58 11,39.5 L 34,39.5 C 34,31.58 29.59,27.09 26.59,26.03 C 28.06,24.84 29,23.03 29,21 C 29,18.59 27.67,16.5 25.72,15.38 C 26.21,14.71 26.5,13.89 26.5,13 C 26.5,10.79 24.71,9 22.5,9 z"
       {fill}
       {stroke}
-      stroke-width="1.6"
+      stroke-width="1.5"
       stroke-linecap="round"
-      stroke-linejoin="round"
+      stroke-linejoin="miter"
     />
-    <rect x="11.5" y="36.5" width="22" height="3.5" rx="1" {fill} {stroke} stroke-width="1.6" />
   {:else if type === 'r'}
     <g {fill} {stroke} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M 9,39 L 36,39 L 36,36 L 9,36 L 9,39 z" />
