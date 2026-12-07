@@ -2,7 +2,6 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"verbatimModuleSyntax": false,
 		"paths": {
 			"#lib/*": ["./src/lib/*"],
 			"$lib/*": ["./src/lib/*"]

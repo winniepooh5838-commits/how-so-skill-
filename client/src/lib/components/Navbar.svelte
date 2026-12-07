@@ -14,8 +14,7 @@
     VolumeX,
     PanelLeft,
     LogOut,
-    LogIn,
-    Gamepad2
+    LogIn
   } from 'lucide-svelte';
 
   interface Props {
@@ -31,8 +30,7 @@
     { href: '/play/bot', label: 'Play Bots', icon: Bot },
     { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
     { href: '/analysis', label: 'Analysis', icon: Microscope },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-    { href: '/retro', label: 'Retro Studio', icon: Gamepad2 }
+    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy }
   ];
 
   function isActive(href: string, exact = false): boolean {
