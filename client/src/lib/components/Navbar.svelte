@@ -32,7 +32,7 @@
     ? 'md:w-[68px]'
     : 'md:w-[224px]'}"
 >
-  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#574f60]">
+  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#23222b]">
     <!-- Brand Header -->
     <div class="px-titlebar flex items-center justify-between px-3.5 py-2 shrink-0">
       <a href="/" class="flex items-center gap-2 text-white select-none">
@@ -123,8 +123,8 @@
     </div>
   </div>
 
-  <!-- Bottom Section (profile row with crisp steel divider) -->
-  <div class="hidden md:flex flex-col border-t-2 border-[#141318] shadow-[inset_0_2px_0_#748092] bg-[#4a4353] px-2.5 py-2.5">
+  <!-- Bottom Section (profile row with crisp slate divider) -->
+  <div class="hidden md:flex flex-col border-t-2 border-[#0d0c11] shadow-[inset_0_2px_0_#4b4659] bg-[#19181f] px-2.5 py-2.5">
     {#if auth.user}
       <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/10 transition">
         <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
