@@ -52,13 +52,17 @@
     await goto('/');
   }
 
-  onMount(() => {
+  function renderPixelArt() {
     if (!artCanvas) return;
+    const rect = artCanvas.getBoundingClientRect();
+    const W = Math.max(120, Math.round(rect.width / 5));
+    const H = Math.max(120, Math.round(rect.height / 5));
+    artCanvas.width = W;
+    artCanvas.height = H;
+
     const ctx = artCanvas.getContext('2d');
     if (!ctx) return;
 
-    const W = 160;
-    const H = 180;
     const PAL = ['#0a0a0a', '#2b1838', '#9d68c4', '#ebbbff'] as const;
     const BAYER = [
       [0, 8, 2, 10],
@@ -72,23 +76,26 @@
       ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
     };
 
-    // 1. Bayer-dithered sky gradient (starts dithered from y=0)
-    const horizon = 108;
+    const horizon = Math.round(H * 0.62);
+
+    // 1. Bayer-dithered sky gradient (dithered from y=0)
     for (let y = 0; y < horizon; y++) {
-      const t = 0.25 + (y / horizon) * 2.15;
+      const t = 0.45 + (y / horizon) * 2.0;
       for (let x = 0; x < W; x++) {
         const b = BAYER[y & 3][x & 3] / 16;
-        const level = Math.min(3, Math.max(0, Math.floor(t + b - 0.15))) as 0 | 1 | 2 | 3;
+        const level = Math.min(3, Math.max(0, Math.floor(t + b))) as 0 | 1 | 2 | 3;
         px(x, y, level);
       }
     }
 
     // 2. Pixel stars & sparkles
     const stars = [
-      [18, 12], [42, 8], [68, 18], [110, 10], [138, 16],
-      [25, 32], [88, 28], [144, 38], [54, 42], [122, 34]
+      [0.11, 0.08], [0.26, 0.05], [0.42, 0.11], [0.68, 0.06], [0.86, 0.1],
+      [0.16, 0.19], [0.55, 0.16], [0.9, 0.22], [0.34, 0.24], [0.76, 0.2]
     ];
-    for (const [sx, sy] of stars) {
+    for (const [fx, fy] of stars) {
+      const sx = Math.round(fx * W);
+      const sy = Math.round(fy * H);
       px(sx, sy, 3);
       if (sx % 2 === 0) {
         px(sx - 1, sy, 2);
@@ -107,40 +114,26 @@
         const tile = (Math.floor(cx / 14) + Math.floor(cy / 2)) & 1;
         const b = BAYER[y & 3][x & 3] / 16;
         if (tile === 0) {
-          px(x, y, y > 138 && b > 0.65 ? 3 : 2);
+          px(x, y, y > horizon + (H - horizon) * 0.45 && b > 0.65 ? 3 : 2);
         } else {
-          px(x, y, y < 120 && b > 0.5 ? 1 : 0);
+          px(x, y, y < horizon + 12 && b > 0.5 ? 1 : 0);
         }
       }
     }
-    // Horizon crisp ink line
     ctx.fillStyle = PAL[0];
     ctx.fillRect(0, horizon, W, 2);
 
-    // Helper to stamp a scaled 1-bit sprite with thick ink outline & dithered fill
-    function drawSprite(
-      rows: string[],
-      ox: number,
-      oy: number,
-      scale: number
-    ) {
+    function drawSprite(rows: string[], ox: number, oy: number, scale: number) {
       const h = rows.length;
       const w = rows[0].length;
-      // Pass 1: 1-cell black outline
       for (let r = 0; r < h; r++) {
         for (let c = 0; c < w; c++) {
           if (rows[r][c] === '#') {
             ctx!.fillStyle = PAL[0];
-            ctx!.fillRect(
-              ox + (c - 1) * scale,
-              oy + (r - 1) * scale,
-              scale * 3,
-              scale * 3
-            );
+            ctx!.fillRect(ox + (c - 1) * scale, oy + (r - 1) * scale, scale * 3, scale * 3);
           }
         }
       }
-      // Pass 2: inner shading (rim light + dithered lavender)
       for (let r = 0; r < h; r++) {
         for (let c = 0; c < w; c++) {
           if (rows[r][c] === '#') {
@@ -157,6 +150,8 @@
         }
       }
     }
+
+    const scale = Math.max(3, Math.round(W / 40));
 
     // 4. Pixel Knight (left)
     const KNIGHT = [
@@ -178,7 +173,7 @@
       '.##############.',
       '.##############.'
     ];
-    drawSprite(KNIGHT, 22, 44, 4);
+    drawSprite(KNIGHT, Math.round(W * 0.12), horizon - KNIGHT.length * scale, scale);
 
     // 5. Pixel King (right)
     const KING = [
@@ -200,7 +195,13 @@
       '.##############.',
       '################'
     ];
-    drawSprite(KING, 88, 36, 4);
+    drawSprite(KING, Math.round(W * 0.54), horizon - KING.length * scale - scale, scale);
+  }
+
+  onMount(() => {
+    renderPixelArt();
+    window.addEventListener('resize', renderPixelArt);
+    return () => window.removeEventListener('resize', renderPixelArt);
   });
 </script>
 
@@ -363,9 +364,7 @@
   <div class="hidden lg:block relative h-full overflow-hidden bg-[#0a0a0a]">
     <canvas
       bind:this={artCanvas}
-      width="160"
-      height="180"
-      class="block h-full w-full object-cover object-top"
+      class="block h-full w-full"
       style="image-rendering: pixelated;"
     ></canvas>
   </div>
