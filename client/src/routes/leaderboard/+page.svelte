@@ -55,21 +55,25 @@
   }
 </script>
 
-<div class="mx-auto max-w-3xl rounded-2xl bg-[#111111] border border-white/10 p-6 space-y-5">
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-    <h1 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+<div class="mx-auto max-w-4xl space-y-5">
+  <!-- Header Card -->
+  <div class="rounded-xl bg-[#111111] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
       <Trophy class="w-6 h-6 text-[#ebbbff]" />
-      Leaderboard
-    </h1>
+      <div>
+        <h1 class="text-xl font-extrabold text-white">Leaderboard</h1>
+        <p class="text-xs text-neutral-400">Top players ranked by {category} rating</p>
+      </div>
+    </div>
 
-    <div class="flex gap-1.5 rounded-lg bg-[#181818] p-1">
+    <div class="flex gap-1 rounded-xl bg-[#181818] p-1">
       {#each ['bullet', 'blitz', 'rapid', 'puzzle'] as const as cat}
         <button
           type="button"
           onclick={() => loadLeaderboard(cat)}
-          class="rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition cursor-pointer {category === cat
-            ? 'bg-[#ebbbff] text-[#0a0a0a]'
-            : 'text-stone-300 hover:text-white'}"
+          class="rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-all duration-150 cursor-pointer {category === cat
+            ? 'btn-primary font-bold'
+            : 'text-neutral-300 hover:text-white hover:bg-[#222222]'}"
         >
           {cat}
         </button>
@@ -77,32 +81,55 @@
     </div>
   </div>
 
-  {#if loading}
-    <div class="py-8 text-center text-sm text-stone-400">Loading rankings...</div>
-  {:else if players.length === 0}
-    <div class="py-8 text-center text-sm text-stone-400">
-      No registered players yet. Create an account to appear on the leaderboard!
-    </div>
-  {:else}
-    <div class="divide-y divide-white/5 rounded-xl bg-[#181818] border border-white/5 overflow-hidden">
-      {#each players as player, idx}
-        <a
-          href={`/profile/${player.username}`}
-          class="flex items-center justify-between px-4 py-3 hover:bg-white/5 transition"
-        >
-          <div class="flex items-center gap-3">
-            <span class="w-6 text-sm font-mono font-bold text-stone-400">#{idx + 1}</span>
-            <div
-              class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a]"
-              style="background-color: {player.avatar_color}"
-            >
-              {player.username[0].toUpperCase()}
+  <!-- Rankings List -->
+  <div class="rounded-xl bg-[#111111] p-4">
+    {#if loading}
+      <div class="py-10 text-center text-sm text-neutral-400">Loading rankings...</div>
+    {:else if players.length === 0}
+      <div class="py-10 text-center text-sm text-neutral-400">
+        No registered players yet. Create an account to appear on the leaderboard!
+      </div>
+    {:else}
+      <div class="space-y-1.5">
+        {#each players as player, idx}
+          <a
+            href={`/profile/${player.username}`}
+            class="flex items-center justify-between rounded-xl bg-[#161616] hover:bg-[#1e1e1e] px-4 py-3 transition"
+          >
+            <div class="flex items-center gap-3.5 min-w-0">
+              <span
+                class="w-7 text-sm font-mono font-bold shrink-0 {idx === 0
+                  ? 'text-amber-400'
+                  : idx === 1
+                    ? 'text-neutral-300'
+                    : idx === 2
+                      ? 'text-amber-600'
+                      : 'text-neutral-500'}"
+              >
+                #{idx + 1}
+              </span>
+              <div
+                class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
+                style="background-color: {player.avatar_color}"
+              >
+                {player.username[0].toUpperCase()}
+              </div>
+              <span class="font-semibold text-white truncate">{player.username}</span>
             </div>
-            <span class="font-semibold text-white">{player.username}</span>
-          </div>
-          <span class="font-mono text-base font-bold text-[#ebbbff]">{getRating(player)}</span>
-        </a>
-      {/each}
-    </div>
-  {/if}
+
+            <div class="flex items-center gap-5 shrink-0">
+              <div class="hidden sm:flex items-center gap-3 text-[11px] font-mono text-neutral-500">
+                <span>B {player.bullet_rating}</span>
+                <span>Z {player.blitz_rating}</span>
+                <span>R {player.rapid_rating}</span>
+              </div>
+              <span class="font-mono text-base font-extrabold text-[#ebbbff] min-w-[48px] text-right">
+                {getRating(player)}
+              </span>
+            </div>
+          </a>
+        {/each}
+      </div>
+    {/if}
+  </div>
 </div>
