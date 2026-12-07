@@ -73,8 +73,9 @@
     };
 
     // 1. Bayer-dithered sky gradient
-    for (let y = 0; y < 126; y++) {
-      const t = (y / 126) * 2.4;
+    const horizon = 108;
+    for (let y = 0; y < horizon; y++) {
+      const t = (y / horizon) * 2.4;
       for (let x = 0; x < W; x++) {
         const b = BAYER[y & 3][x & 3] / 16;
         const level = Math.min(3, Math.max(0, Math.floor(t + b - 0.25))) as 0 | 1 | 2 | 3;
@@ -84,8 +85,8 @@
 
     // 2. Pixel stars & sparkles
     const stars = [
-      [18, 18], [42, 12], [68, 26], [110, 15], [138, 24],
-      [25, 44], [88, 38], [144, 52], [54, 58], [122, 46]
+      [18, 12], [42, 8], [68, 18], [110, 10], [138, 16],
+      [25, 32], [88, 28], [144, 38], [54, 42], [122, 34]
     ];
     for (const [sx, sy] of stars) {
       px(sx, sy, 3);
@@ -98,7 +99,6 @@
     }
 
     // 3. Perspective pixel checkerboard horizon
-    const horizon = 126;
     for (let y = horizon; y < H; y++) {
       const depth = (y - horizon + 8) / (H - horizon);
       for (let x = 0; x < W; x++) {
@@ -107,9 +107,9 @@
         const tile = (Math.floor(cx / 14) + Math.floor(cy / 2)) & 1;
         const b = BAYER[y & 3][x & 3] / 16;
         if (tile === 0) {
-          px(x, y, y > 152 && b > 0.65 ? 3 : 2);
+          px(x, y, y > 138 && b > 0.65 ? 3 : 2);
         } else {
-          px(x, y, y < 136 && b > 0.5 ? 1 : 0);
+          px(x, y, y < 120 && b > 0.5 ? 1 : 0);
         }
       }
     }
@@ -178,7 +178,7 @@
       '.##############.',
       '.##############.'
     ];
-    drawSprite(KNIGHT, 22, 62, 4);
+    drawSprite(KNIGHT, 22, 44, 4);
 
     // 5. Pixel King (right)
     const KING = [
@@ -200,13 +200,13 @@
       '.##############.',
       '################'
     ];
-    drawSprite(KING, 88, 54, 4);
+    drawSprite(KING, 88, 36, 4);
   });
 </script>
 
-<div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#0a0a0a]">
+<div class="h-screen w-full overflow-hidden grid grid-cols-1 lg:grid-cols-2 bg-[#0a0a0a]">
   <!-- Left Column: Form -->
-  <div class="flex flex-col justify-between p-6 sm:p-10">
+  <div class="flex flex-col justify-between p-6 sm:p-10 h-full overflow-y-auto">
     <div>
       <a
         href="/"
@@ -356,11 +356,11 @@
       </div>
     </div>
 
-    <div class="text-[11px] text-neutral-600">ALYXIA CHESS</div>
+    <div></div>
   </div>
 
   <!-- Right Column: 4-Color Dithered Pixel-Art Chess Scene -->
-  <div class="hidden lg:block relative overflow-hidden bg-[#0a0a0a]">
+  <div class="hidden lg:block relative h-full overflow-hidden bg-[#0a0a0a]">
     <canvas
       bind:this={artCanvas}
       width="160"
