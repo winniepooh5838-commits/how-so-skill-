@@ -57,7 +57,7 @@
 
 <div class="mx-auto max-w-4xl space-y-5">
   <!-- Header Card -->
-  <div class="rounded-xl bg-[#111111] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="rounded-xl px-panel p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <Trophy class="w-6 h-6 text-[#ebbbff]" />
       <div>
@@ -66,7 +66,7 @@
       </div>
     </div>
 
-    <div class="flex gap-1 rounded-xl bg-[#181818] p-1">
+    <div class="flex gap-1 rounded-xl px-btn p-1">
       {#each ['bullet', 'blitz', 'rapid', 'puzzle'] as const as cat}
         <button
           type="button"
@@ -82,7 +82,7 @@
   </div>
 
   <!-- Rankings List -->
-  <div class="rounded-xl bg-[#111111] p-4">
+  <div class="rounded-xl px-panel p-4">
     {#if loading}
       <div class="py-10 text-center text-sm text-neutral-400">Loading rankings...</div>
     {:else if players.length === 0}
@@ -94,7 +94,7 @@
         {#each players as player, idx}
           <a
             href={`/profile/${player.username}`}
-            class="flex items-center justify-between rounded-xl bg-[#161616] hover:bg-[#1e1e1e] px-4 py-3 transition"
+            class="flex items-center justify-between rounded-xl px-titlebar hover:bg-[#1e1e1e] px-4 py-3 transition"
           >
             <div class="flex items-center gap-3.5 min-w-0">
               <span

@@ -13,47 +13,49 @@ body {
   min-height: 100vh;
 }
 
-/* Crisp Modern-Pixel Aseprite-inspired UI primitives */
+/* Crisp Pixel-Art Aseprite-inspired UI primitives */
 .px-frame {
-  background: linear-gradient(to bottom, #8c99ab, #748092 25%, #657082);
+  background: linear-gradient(to bottom, #8f9cad, #758193 20%, #646f81);
   border: 2px solid #141318;
   box-shadow:
-    inset 3px 3px 0 #bcc9da,
-    inset -3px -3px 0 #424957,
+    inset 2px 2px 0 #c9d5e4,
+    inset -2px -2px 0 #3d4350,
+    inset 4px 4px 0 #9aa6b8,
+    inset -4px -4px 0 #4d5463,
     0 3px 0 #141318;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 
 .px-sidebar-body {
-  background-color: #5b5364;
+  background-color: #5a5263;
 }
 
 .px-panel {
-  background-color: #595162;
+  background-color: #574f60;
   border: 2px solid #141318;
   box-shadow:
-    inset 2px 2px 0 #9aa6b8,
-    inset -2px -2px 0 #312d38,
+    inset 2px 2px 0 #a3afc0,
+    inset -2px -2px 0 #2e2a35,
     0 3px 0 #141318;
-  border-radius: 6px;
+  border-radius: 3px;
 }
 
 .px-titlebar {
-  background: linear-gradient(to bottom, #7a8698, #5c6678);
+  background: linear-gradient(to bottom, #7e8a9c, #5d6779);
   border-bottom: 2px solid #141318;
-  box-shadow: inset 0 2px 0 #b2bfd0;
+  box-shadow: inset 0 2px 0 #b8c5d6, inset 0 -1px 0 #444c5c;
 }
 
 .px-btn {
-  background: linear-gradient(to bottom, #6d697b, #514d5e);
+  background: linear-gradient(to bottom, #726e80, #524e5f);
   border: 2px solid #141318;
   box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.32),
-    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.45),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.34),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
     0 2px 0 #141318;
-  border-radius: 5px;
+  border-radius: 3px;
   color: #ffffff;
-  transition: filter 120ms ease, transform 80ms ease;
+  transition: filter 100ms ease, transform 60ms ease;
 }
 
 .px-btn:hover:not(:disabled) {
@@ -61,33 +63,33 @@ body {
 }
 
 .px-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
   box-shadow:
-    inset 1.5px 1.5px 0 rgba(0, 0, 0, 0.45),
-    inset -1.5px -1.5px 0 rgba(255, 255, 255, 0.2);
+    inset 2px 2px 0 rgba(0, 0, 0, 0.45),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.2);
 }
 
 .px-btn-active {
-  background: linear-gradient(to bottom, #a4b9cc, #7e94a8);
+  background: linear-gradient(to bottom, #aac0d4, #8097ad);
   border: 2px solid #141318;
   box-shadow:
-    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.48),
-    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.35),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
     0 2px 0 #141318;
-  border-radius: 5px;
+  border-radius: 3px;
   color: #141318;
 }
 
 .btn-primary {
-  background: linear-gradient(to bottom, #f9e6ff, #ebbbff 52%, #cb8be8);
+  background: linear-gradient(to bottom, #fbeaff, #ebbbff 50%, #c986e6);
   border: 2px solid #141318;
   color: #141318;
   box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.85),
-    inset -2px -2px 0 rgba(120, 62, 150, 0.48),
+    inset 2px 2px 0 rgba(255, 255, 255, 0.9),
+    inset -2px -2px 0 rgba(120, 62, 150, 0.5),
     0 2px 0 #141318;
-  border-radius: 6px;
-  transition: filter 120ms ease, transform 80ms ease;
+  border-radius: 3px;
+  transition: filter 100ms ease, transform 60ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -95,7 +97,10 @@ body {
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgba(120, 62, 150, 0.4),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.5);
 }
 
 .scrollbar-hidden {
@@ -116,7 +121,7 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: #748092;
-  border-radius: 3px;
+  border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #8c99ab;

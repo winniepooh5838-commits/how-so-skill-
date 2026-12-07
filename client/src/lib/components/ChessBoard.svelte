@@ -265,7 +265,7 @@
   oncontextmenu={(e) => e.preventDefault()}
   role="grid"
   tabindex="0"
-  class="relative aspect-square w-full select-none overflow-hidden rounded-md shadow-2xl touch-none"
+  class="relative aspect-square w-full select-none overflow-hidden rounded-[3px] border-2 border-[#141318] shadow-[0_3px_0_#141318] touch-none"
 >
   <div class="grid h-full w-full grid-cols-8 grid-rows-8">
     {#each displayRanks as rank, rIdx}

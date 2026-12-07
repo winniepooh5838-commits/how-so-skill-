@@ -161,7 +161,7 @@
   <!-- Left Column: Board -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Info Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
+    <div class="flex items-center justify-between rounded-lg px-panel px-3.5 py-2.5">
       <div class="flex items-center gap-2.5">
         <span
           class="h-4 w-4 rounded-sm shrink-0 {orientation === 'w'
@@ -173,7 +173,7 @@
         </span>
       </div>
       {#if puzzle}
-        <span class="rounded bg-[#181818] px-2.5 py-1 text-xs font-mono text-neutral-300">
+        <span class="rounded px-btn px-2.5 py-1 text-xs font-mono text-neutral-300">
           Rating {puzzle.rating}
         </span>
       {/if}
@@ -190,7 +190,7 @@
     />
 
     <!-- Bottom Player Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
+    <div class="flex items-center justify-between rounded-lg px-panel px-3.5 py-2.5">
       <div class="flex items-center gap-2.5">
         <div
           class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
@@ -207,9 +207,9 @@
   </div>
 
   <!-- Right Column: Puzzle Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
+  <div class="flex flex-col rounded-xl px-panel overflow-hidden h-[660px]">
     <!-- Header -->
-    <div class="flex items-center justify-between bg-[#161616] px-4 py-3 shrink-0">
+    <div class="flex items-center justify-between px-titlebar px-4 py-3 shrink-0">
       <div class="flex items-center gap-2 text-sm font-bold text-white">
         <Puzzle class="w-4 h-4 text-[#ebbbff]" />
         <span>Tactics Puzzles</span>
@@ -224,7 +224,7 @@
       {#if puzzle}
         <div class="space-y-4">
           <!-- Puzzle Details -->
-          <div class="rounded-xl bg-[#181818] p-4 space-y-2.5">
+          <div class="rounded-xl px-btn p-4 space-y-2.5">
             <div class="text-base font-extrabold text-white">{puzzle.title}</div>
             <div class="flex flex-wrap gap-1.5">
               {#each puzzle.themes.split(',') as theme}
@@ -254,7 +254,7 @@
               <span>Not quite! Try another move or use a hint.</span>
             </div>
           {:else}
-            <div class="rounded-xl bg-[#161616] p-4 text-xs text-neutral-400">
+            <div class="rounded-xl px-titlebar p-4 text-xs text-neutral-400">
               Find the best tactical sequence for {orientation === 'w' ? 'White' : 'Black'}.
             </div>
           {/if}
@@ -267,7 +267,7 @@
               type="button"
               onclick={showHint}
               disabled={status === 'solved'}
-              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+              class="flex items-center justify-center gap-1.5 rounded-xl px-btn hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
             >
               <Lightbulb class="w-4 h-4 text-amber-400" />
               <span>Hint</span>
@@ -275,7 +275,7 @@
             <button
               type="button"
               onclick={retryPuzzle}
-              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+              class="flex items-center justify-center gap-1.5 rounded-xl px-btn hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
             >
               <RotateCcw class="w-4 h-4 text-neutral-300" />
               <span>Retry</span>
