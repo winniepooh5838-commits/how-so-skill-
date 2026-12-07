@@ -2,7 +2,6 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import SettingsModal from '#lib/components/SettingsModal.svelte';
   import {
     Home,
     Swords,
@@ -27,7 +26,6 @@
   let { onOpenAuth }: Props = $props();
   let collapsed = $state(false);
   let userMenuOpen = $state(false);
-  let settingsOpen = $state(false);
   let userMenuEl = $state<HTMLDivElement | null>(null);
 
   function handleWindowClick(e: MouseEvent) {
@@ -166,17 +164,14 @@
               <User class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
               <span>Profile</span>
             </a>
-            <button
-              type="button"
-              onclick={() => {
-                userMenuOpen = false;
-                settingsOpen = true;
-              }}
-              class="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-white transition text-left cursor-pointer"
+            <a
+              href="/settings"
+              onclick={() => (userMenuOpen = false)}
+              class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-white transition"
             >
               <Settings class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
               <span>Settings</span>
-            </button>
+            </a>
           </div>
 
           <div class="border-t border-white/[0.08] p-1">
@@ -239,5 +234,3 @@
     {/if}
   </div>
 </aside>
-
-<SettingsModal open={settingsOpen} onClose={() => (settingsOpen = false)} />

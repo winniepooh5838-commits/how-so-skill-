@@ -34,6 +34,8 @@ function mapProfile(row: {
 
 class AuthStore {
   user = $state<UserProfile | null>(null);
+  email = $state<string>('');
+  emailVerified = $state<boolean>(false);
   loading = $state<boolean>(true);
   guestName = $state<string>('Guest');
   private pendingUsername = '';
@@ -74,8 +76,12 @@ class AuthStore {
       const sessionUser = sessionData.session?.user;
       if (!sessionUser) {
         this.user = null;
+        this.email = '';
+        this.emailVerified = false;
         return;
       }
+      this.email = sessionUser.email ?? '';
+      this.emailVerified = Boolean(sessionUser.email_confirmed_at);
 
       const { data } = await supabase
         .from('profiles')
@@ -237,6 +243,27 @@ class AuthStore {
     if (error) return { ok: false, error: error.message };
 
     this.user = { ...this.user, username: clean };
+    return { ok: true };
+  }
+
+  async updateAvatarColor(color: string): Promise<{ ok: boolean; error?: string }> {
+    if (!supabase || !this.user) return { ok: false, error: 'Not signed in' };
+    const { error } = await supabase
+      .from('profiles')
+      .update({ avatar_color: color })
+      .eq('id', this.user.id);
+    if (error) return { ok: false, error: error.message };
+    this.user = { ...this.user, avatarColor: color };
+    return { ok: true };
+  }
+
+  async updatePassword(newPassword: string): Promise<{ ok: boolean; error?: string }> {
+    if (!supabase || !this.user) return { ok: false, error: 'Not signed in' };
+    if (newPassword.length < 6) {
+      return { ok: false, error: 'Password must be at least 6 characters' };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) return { ok: false, error: error.message };
     return { ok: true };
   }
 
