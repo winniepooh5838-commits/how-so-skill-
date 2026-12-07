@@ -5,8 +5,17 @@
   import { BOARD_THEMES } from '#lib/config';
   import { Pencil, Check, Trash2 } from 'lucide-svelte';
 
-  type SettingsTab = 'account' | 'appearance' | 'security';
+  type SettingsTab = 'account' | 'security' | 'appearance';
   let activeTab = $state<SettingsTab>('account');
+  let tabEls = $state<Record<string, HTMLButtonElement | null>>({});
+  let pillStyle = $state('left: 0px; width: 0px; opacity: 0;');
+
+  $effect(() => {
+    const el = tabEls[activeTab];
+    if (el) {
+      pillStyle = `left: ${el.offsetLeft}px; width: ${el.offsetWidth}px; opacity: 1;`;
+    }
+  });
 
   let editingField = $state<'username' | 'password' | null>(null);
   let usernameDraft = $state('');
@@ -81,8 +90,13 @@
 </script>
 
 <div class="mx-auto max-w-[920px] space-y-6 pb-10">
-  <!-- Top Horizontal Tabs (Luduvo-style) -->
-  <div class="flex items-center gap-6 border-b border-white/[0.08] overflow-x-auto scrollbar-hidden">
+  <!-- Top Horizontal Tabs with smooth sliding pill highlight -->
+  <div class="relative flex items-center gap-1 border-b border-white/[0.08] pb-2.5 overflow-x-auto scrollbar-hidden">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 h-9 rounded-xl bg-white/[0.08] border border-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-250 ease-[cubic-bezier(.22,1,.36,1)]"
+      style={pillStyle}
+    ></div>
     {#each [
       { id: 'account', label: 'Account' },
       { id: 'security', label: 'Security' },
@@ -90,14 +104,15 @@
     ] as tab}
       <button
         type="button"
+        bind:this={tabEls[tab.id]}
         onclick={() => {
           activeTab = tab.id as SettingsTab;
           editingField = null;
           feedback = null;
         }}
-        class="pb-2.5 text-sm font-medium whitespace-nowrap transition border-b-2 -mb-px cursor-pointer {activeTab === tab.id
-          ? 'border-white text-white font-semibold'
-          : 'border-transparent text-neutral-400 hover:text-neutral-200'}"
+        class="relative z-10 h-9 px-4 rounded-xl text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer {activeTab === tab.id
+          ? 'text-white font-semibold'
+          : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'}"
       >
         {tab.label}
       </button>
@@ -257,7 +272,7 @@
                 <button
                   type="button"
                   onclick={handleDeleteSignOut}
-                  class="inline-flex items-center gap-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer"
+                  class="btn-primary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer"
                 >
                   <Trash2 class="w-3.5 h-3.5" />
                   <span>Confirm</span>
@@ -274,7 +289,7 @@
               <button
                 type="button"
                 onclick={() => (confirmDelete = true)}
-                class="inline-flex items-center gap-1.5 shrink-0 rounded-lg bg-rose-500 hover:bg-rose-600 px-3.5 py-2 text-xs font-bold text-white transition cursor-pointer"
+                class="btn-primary inline-flex items-center gap-1.5 shrink-0 rounded-lg px-3.5 py-2 text-xs font-bold cursor-pointer"
               >
                 <Trash2 class="w-3.5 h-3.5" />
                 <span>Delete account</span>
