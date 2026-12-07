@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { Eye, EyeOff, ArrowLeft } from 'lucide-svelte';
+
+  let artCanvas = $state<HTMLCanvasElement | null>(null);
 
   let mode = $state<'register' | 'login'>(
     page.url.searchParams.get('mode') === 'login' ? 'login' : 'register'
@@ -48,6 +51,157 @@
 
     await goto('/');
   }
+
+  onMount(() => {
+    if (!artCanvas) return;
+    const ctx = artCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 160;
+    const H = 180;
+    const PAL = ['#0a0a0a', '#2b1838', '#9d68c4', '#ebbbff'] as const;
+    const BAYER = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5]
+    ];
+
+    const px = (x: number, y: number, c: 0 | 1 | 2 | 3) => {
+      ctx.fillStyle = PAL[c];
+      ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+    };
+
+    // 1. Bayer-dithered sky gradient
+    for (let y = 0; y < 126; y++) {
+      const t = (y / 126) * 2.4;
+      for (let x = 0; x < W; x++) {
+        const b = BAYER[y & 3][x & 3] / 16;
+        const level = Math.min(3, Math.max(0, Math.floor(t + b - 0.25))) as 0 | 1 | 2 | 3;
+        px(x, y, level);
+      }
+    }
+
+    // 2. Pixel stars & sparkles
+    const stars = [
+      [18, 18], [42, 12], [68, 26], [110, 15], [138, 24],
+      [25, 44], [88, 38], [144, 52], [54, 58], [122, 46]
+    ];
+    for (const [sx, sy] of stars) {
+      px(sx, sy, 3);
+      if (sx % 2 === 0) {
+        px(sx - 1, sy, 2);
+        px(sx + 1, sy, 2);
+        px(sx, sy - 1, 2);
+        px(sx, sy + 1, 2);
+      }
+    }
+
+    // 3. Perspective pixel checkerboard horizon
+    const horizon = 126;
+    for (let y = horizon; y < H; y++) {
+      const depth = (y - horizon + 8) / (H - horizon);
+      for (let x = 0; x < W; x++) {
+        const cx = (x - W / 2) / depth;
+        const cy = 18 / depth;
+        const tile = (Math.floor(cx / 14) + Math.floor(cy / 2)) & 1;
+        const b = BAYER[y & 3][x & 3] / 16;
+        if (tile === 0) {
+          px(x, y, y > 152 && b > 0.65 ? 3 : 2);
+        } else {
+          px(x, y, y < 136 && b > 0.5 ? 1 : 0);
+        }
+      }
+    }
+    // Horizon crisp ink line
+    ctx.fillStyle = PAL[0];
+    ctx.fillRect(0, horizon, W, 2);
+
+    // Helper to stamp a scaled 1-bit sprite with thick ink outline & dithered fill
+    function drawSprite(
+      rows: string[],
+      ox: number,
+      oy: number,
+      scale: number
+    ) {
+      const h = rows.length;
+      const w = rows[0].length;
+      // Pass 1: 1-cell black outline
+      for (let r = 0; r < h; r++) {
+        for (let c = 0; c < w; c++) {
+          if (rows[r][c] === '#') {
+            ctx!.fillStyle = PAL[0];
+            ctx!.fillRect(
+              ox + (c - 1) * scale,
+              oy + (r - 1) * scale,
+              scale * 3,
+              scale * 3
+            );
+          }
+        }
+      }
+      // Pass 2: inner shading (rim light + dithered lavender)
+      for (let r = 0; r < h; r++) {
+        for (let c = 0; c < w; c++) {
+          if (rows[r][c] === '#') {
+            const isTopOrLeftEdge =
+              r === 0 || c === 0 || rows[r - 1][c] !== '#' || rows[r][c - 1] !== '#';
+            const shade = isTopOrLeftEdge
+              ? 3
+              : (c + r) % 3 === 0 && c > w * 0.55
+                ? 1
+                : 2;
+            ctx!.fillStyle = PAL[shade];
+            ctx!.fillRect(ox + c * scale, oy + r * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    // 4. Pixel Knight (left)
+    const KNIGHT = [
+      '......###.......',
+      '....#######.....',
+      '...#########....',
+      '..###########...',
+      '.############...',
+      '######..######..',
+      '####....######..',
+      '.......#######..',
+      '......########..',
+      '.....#########..',
+      '....##########..',
+      '....#########...',
+      '...##########...',
+      '..############..',
+      '..############..',
+      '.##############.',
+      '.##############.'
+    ];
+    drawSprite(KNIGHT, 22, 62, 4);
+
+    // 5. Pixel King (right)
+    const KING = [
+      '.......##.......',
+      '.....######.....',
+      '.......##.......',
+      '....########....',
+      '..############..',
+      '.##############.',
+      '.##############.',
+      '..############..',
+      '...##########...',
+      '....########....',
+      '....########....',
+      '...##########...',
+      '...##########...',
+      '..############..',
+      '..############..',
+      '.##############.',
+      '################'
+    ];
+    drawSprite(KING, 88, 54, 4);
+  });
 </script>
 
 <div class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-2 bg-[#0a0a0a]">
@@ -205,48 +359,14 @@
     <div class="text-[11px] text-neutral-600">ALYXIA CHESS</div>
   </div>
 
-  <!-- Right Column: Stylized Lavender Halftone Chess Artwork -->
-  <div class="hidden lg:block relative overflow-hidden bg-[#181020]">
-    <svg
-      viewBox="0 0 800 900"
-      preserveAspectRatio="xMidYMid slice"
-      class="h-full w-full"
-    >
-      <defs>
-        <pattern id="halftone" width="12" height="12" patternUnits="userSpaceOnUse">
-          <rect width="12" height="12" fill="#2b1938" />
-          <circle cx="3" cy="3" r="2.3" fill="#ebbbff" opacity="0.55" />
-          <circle cx="9" cy="9" r="2.3" fill="#ebbbff" opacity="0.55" />
-        </pattern>
-        <pattern id="halftone-dense" width="8" height="8" patternUnits="userSpaceOnUse">
-          <rect width="8" height="8" fill="#4f2d68" />
-          <circle cx="2" cy="2" r="1.9" fill="#ebbbff" opacity="0.85" />
-          <circle cx="6" cy="6" r="1.9" fill="#ebbbff" opacity="0.85" />
-        </pattern>
-      </defs>
-
-      <!-- Base halftone background -->
-      <rect width="800" height="900" fill="url(#halftone)" />
-
-      <!-- Bold geometric checkerboard slash -->
-      <polygon points="0,0 480,0 240,900 0,900" fill="url(#halftone-dense)" opacity="0.65" />
-      <polygon points="520,0 800,0 800,900 320,900" fill="#1a0e24" opacity="0.5" />
-
-      <!-- Stylized oversized Knight silhouette -->
-      <g transform="translate(150, 140) scale(11)" fill="#ebbbff" stroke="#0a0a0a" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18" />
-        <path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10" />
-      </g>
-
-      <!-- Stylized King silhouette foreground -->
-      <g transform="translate(360, 420) scale(10.5)" fill="url(#halftone-dense)" stroke="#0a0a0a" stroke-width="1.7" stroke-linejoin="round">
-        <path d="M 22.5,11.63 L 22.5,6 M 20,8 L 25,8" />
-        <path d="M 22.5,25 C 22.5,25 27,17.5 25.5,14.5 C 25.5,14.5 24.5,12 22.5,12 C 20.5,12 19.5,14.5 19.5,14.5 C 18,17.5 22.5,25 22.5,25" fill="#ebbbff" />
-        <path d="M 11.5,37 C 17,40.5 27,40.5 32.5,37 L 32.5,30 C 32.5,30 41.5,25.5 38.5,19.5 C 34.5,13 25,16 22.5,23.5 L 22.5,27 L 22.5,23.5 C 19,16 9.5,13 6.5,19.5 C 3.5,25.5 11.5,29.5 11.5,29.5 L 11.5,37 z" />
-      </g>
-
-      <!-- Bold comic accent strokes -->
-      <rect x="0" y="0" width="800" height="900" fill="none" stroke="#0a0a0a" stroke-width="16" />
-    </svg>
+  <!-- Right Column: 4-Color Dithered Pixel-Art Chess Scene -->
+  <div class="hidden lg:block relative overflow-hidden bg-[#0a0a0a]">
+    <canvas
+      bind:this={artCanvas}
+      width="160"
+      height="180"
+      class="h-full w-full object-cover"
+      style="image-rendering: pixelated;"
+    ></canvas>
   </div>
 </div>
