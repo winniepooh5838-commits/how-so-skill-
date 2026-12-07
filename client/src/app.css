@@ -3,6 +3,11 @@
 :root {
   color-scheme: dark;
   --primary: #ebbbff;
+
+  /* 12x12 crisp 9-slice pixel-art border (stepped corners, ink outline, steel bevel) */
+  --px-slice-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='8' height='2' fill='%23141318'/%3E%3Crect x='2' y='10' width='8' height='2' fill='%23141318'/%3E%3Crect x='0' y='2' width='2' height='8' fill='%23141318'/%3E%3Crect x='10' y='2' width='2' height='8' fill='%23141318'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='9' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='1' y='9' width='2' height='2' fill='%23141318'/%3E%3Crect x='9' y='9' width='2' height='2' fill='%23141318'/%3E%3Crect x='2' y='2' width='8' height='2' fill='%23c9d5e4'/%3E%3Crect x='2' y='2' width='2' height='8' fill='%23c9d5e4'/%3E%3Crect x='4' y='8' width='6' height='2' fill='%233d4350'/%3E%3Crect x='8' y='4' width='2' height='6' fill='%233d4350'/%3E%3C/svg%3E");
+
+  --px-slice-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='8' height='2' fill='%23141318'/%3E%3Crect x='2' y='10' width='8' height='2' fill='%23141318'/%3E%3Crect x='0' y='2' width='2' height='8' fill='%23141318'/%3E%3Crect x='10' y='2' width='2' height='8' fill='%23141318'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='9' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='1' y='9' width='2' height='2' fill='%23141318'/%3E%3Crect x='9' y='9' width='2' height='2' fill='%23141318'/%3E%3Crect x='2' y='2' width='8' height='1' fill='rgba(255,255,255,0.42)'/%3E%3Crect x='2' y='2' width='1' height='8' fill='rgba(255,255,255,0.28)'/%3E%3Crect x='3' y='9' width='7' height='1' fill='rgba(0,0,0,0.45)'/%3E%3Crect x='9' y='3' width='1' height='7' fill='rgba(0,0,0,0.35)'/%3E%3C/svg%3E");
 }
 
 body {
@@ -13,17 +18,14 @@ body {
   min-height: 100vh;
 }
 
-/* Crisp Pixel-Art Aseprite-inspired UI primitives */
+/* Crisp 9-Slice Pixel-Art UI primitives */
 .px-frame {
-  background: linear-gradient(to bottom, #8f9cad, #758193 20%, #646f81);
-  border: 2px solid #141318;
-  box-shadow:
-    inset 2px 2px 0 #c9d5e4,
-    inset -2px -2px 0 #3d4350,
-    inset 4px 4px 0 #9aa6b8,
-    inset -4px -4px 0 #4d5463,
-    0 3px 0 #141318;
-  border-radius: 3px;
+  background: linear-gradient(to bottom, #8c99ab, #748092 22%, #657082);
+  border: 4px solid transparent;
+  border-image-source: var(--px-slice-frame);
+  border-image-slice: 4;
+  border-image-repeat: stretch;
+  box-shadow: 0 3px 0 #141318;
 }
 
 .px-sidebar-body {
@@ -32,12 +34,11 @@ body {
 
 .px-panel {
   background-color: #574f60;
-  border: 2px solid #141318;
-  box-shadow:
-    inset 2px 2px 0 #a3afc0,
-    inset -2px -2px 0 #2e2a35,
-    0 3px 0 #141318;
-  border-radius: 3px;
+  border: 4px solid transparent;
+  border-image-source: var(--px-slice-frame);
+  border-image-slice: 4;
+  border-image-repeat: stretch;
+  box-shadow: 0 3px 0 #141318;
 }
 
 .px-titlebar {
@@ -48,12 +49,11 @@ body {
 
 .px-btn {
   background: linear-gradient(to bottom, #726e80, #524e5f);
-  border: 2px solid #141318;
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.34),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.45),
-    0 2px 0 #141318;
-  border-radius: 3px;
+  border: 4px solid transparent;
+  border-image-source: var(--px-slice-btn);
+  border-image-slice: 4;
+  border-image-repeat: stretch;
+  box-shadow: 0 2px 0 #141318;
   color: #ffffff;
   transition: filter 100ms ease, transform 60ms ease;
 }
@@ -64,31 +64,27 @@ body {
 
 .px-btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow:
-    inset 2px 2px 0 rgba(0, 0, 0, 0.45),
-    inset -2px -2px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: none;
 }
 
 .px-btn-active {
   background: linear-gradient(to bottom, #aac0d4, #8097ad);
-  border: 2px solid #141318;
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
-    0 2px 0 #141318;
-  border-radius: 3px;
+  border: 4px solid transparent;
+  border-image-source: var(--px-slice-btn);
+  border-image-slice: 4;
+  border-image-repeat: stretch;
+  box-shadow: 0 2px 0 #141318;
   color: #141318;
 }
 
 .btn-primary {
   background: linear-gradient(to bottom, #fbeaff, #ebbbff 50%, #c986e6);
-  border: 2px solid #141318;
+  border: 4px solid transparent;
+  border-image-source: var(--px-slice-btn);
+  border-image-slice: 4;
+  border-image-repeat: stretch;
   color: #141318;
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.9),
-    inset -2px -2px 0 rgba(120, 62, 150, 0.5),
-    0 2px 0 #141318;
-  border-radius: 3px;
+  box-shadow: 0 2px 0 #141318;
   transition: filter 100ms ease, transform 60ms ease;
 }
 
@@ -98,9 +94,7 @@ body {
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow:
-    inset 2px 2px 0 rgba(120, 62, 150, 0.4),
-    inset -2px -2px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: none;
 }
 
 .scrollbar-hidden {
