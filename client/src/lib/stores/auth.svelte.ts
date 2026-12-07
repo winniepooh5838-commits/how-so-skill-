@@ -36,6 +36,7 @@ class AuthStore {
   user = $state<UserProfile | null>(null);
   loading = $state<boolean>(true);
   guestName = $state<string>('Guest');
+  private pendingUsername = '';
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -87,14 +88,12 @@ class AuthStore {
         return;
       }
 
-      // If auth user exists without a profile row (e.g. earlier failed insert), create/hydrate it
+      // If auth user exists without a profile row, use pendingUsername or user_metadata.username (never email)
       const metaName = typeof sessionUser.user_metadata?.username === 'string'
         ? sessionUser.user_metadata.username.trim()
         : '';
-      const emailPrefix = (sessionUser.email?.split('@')[0] || 'Player')
-        .replace(/[^a-zA-Z0-9_]/g, '_')
-        .slice(0, 20);
-      const fallbackName = metaName.length >= 3 ? metaName : (emailPrefix.length >= 3 ? emailPrefix : `Player_${sessionUser.id.slice(0, 6)}`);
+      const chosenName = this.pendingUsername || metaName;
+      const fallbackName = chosenName.length >= 3 ? chosenName : `Player_${sessionUser.id.slice(0, 6)}`;
       const fallbackColor = typeof sessionUser.user_metadata?.avatar_color === 'string'
         ? sessionUser.user_metadata.avatar_color
         : '#ebbbff';
@@ -163,53 +162,58 @@ class AuthStore {
     }
 
     const avatarColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: {
-          username: cleanUser,
-          avatar_color: avatarColor
+    this.pendingUsername = cleanUser;
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            username: cleanUser,
+            avatar_color: avatarColor
+          }
         }
+      });
+      if (error || !data.user) {
+        return { ok: false, error: error?.message || 'Registration failed' };
       }
-    });
-    if (error || !data.user) {
-      return { ok: false, error: error?.message || 'Registration failed' };
-    }
 
-    // If a session is active immediately, ensure profile row exists and update reactive user state
-    if (data.session) {
-      const { error: profileErr } = await supabase.from('profiles').upsert(
-        {
+      // If a session is active immediately, ensure profile row exists with chosen username
+      if (data.session) {
+        const { error: profileErr } = await supabase.from('profiles').upsert(
+          {
+            id: data.user.id,
+            username: cleanUser,
+            avatar_color: avatarColor
+          },
+          { onConflict: 'id' }
+        );
+
+        if (profileErr && profileErr.code !== '23505') {
+          return { ok: false, error: profileErr.message };
+        }
+
+        this.user = {
           id: data.user.id,
           username: cleanUser,
-          avatar_color: avatarColor
-        },
-        { onConflict: 'id' }
-      );
-
-      if (profileErr && profileErr.code !== '23505') {
-        return { ok: false, error: profileErr.message };
+          bulletRating: 1200,
+          blitzRating: 1200,
+          rapidRating: 1200,
+          puzzleRating: 1200,
+          avatarColor
+        };
+        await this.refreshMe();
+      } else {
+        return {
+          ok: false,
+          error: 'Account created! Please check your email to confirm your account, then sign in.'
+        };
       }
 
-      this.user = {
-        id: data.user.id,
-        username: cleanUser,
-        bulletRating: 1200,
-        blitzRating: 1200,
-        rapidRating: 1200,
-        puzzleRating: 1200,
-        avatarColor
-      };
-      await this.refreshMe();
-    } else {
-      return {
-        ok: false,
-        error: 'Account created! Please check your email to confirm your account, then sign in.'
-      };
+      return { ok: true };
+    } finally {
+      this.pendingUsername = '';
     }
-
-    return { ok: true };
   }
 
   async logout() {
