@@ -166,10 +166,9 @@
         {/if}
       </div>
     {:else}
-      <button
-        type="button"
-        onclick={onOpenAuth}
-        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
+      <a
+        href="/auth"
+        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left"
       >
         <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
           <LogIn class="w-4 h-4" />
@@ -180,7 +179,7 @@
             <div class="text-[11px] text-neutral-500 truncate">@{auth.guestName.toLowerCase()}</div>
           </div>
         {/if}
-      </button>
+      </a>
     {/if}
   </div>
 </aside>
