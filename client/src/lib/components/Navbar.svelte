@@ -32,16 +32,18 @@
     ? 'md:w-[68px]'
     : 'md:w-[224px]'}"
 >
-  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#23222b]">
+  <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1 bg-[#111020]">
     <!-- Brand Header -->
-    <div class="px-titlebar flex items-center justify-between px-3.5 py-2 shrink-0">
-      <a href="/" class="flex items-center gap-2 text-white select-none">
+    <div class="px-titlebar flex items-center justify-between px-3.5 py-2.5 shrink-0">
+      <a href="/" class="flex items-center gap-1.5 text-[#f5ead4] select-none">
         {#if collapsed}
-          <span class="text-lg font-black tracking-wider">A</span>
+          <span class="font-fantasy text-lg font-extrabold tracking-wider text-[#f5ead4]">A</span>
         {:else}
-          <span class="text-[19px] font-black tracking-[0.08em] uppercase leading-none">
+          <span class="text-[#d6b26f] text-xs">✦</span>
+          <span class="font-fantasy text-[19px] font-extrabold tracking-[0.12em] uppercase leading-none text-[#f5ead4]">
             ALYXIA
           </span>
+          <span class="text-[#d9468f] text-xs">✦</span>
         {/if}
       </a>
       <button
@@ -62,13 +64,13 @@
           <a
             href={item.href}
             class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {active
-              ? 'px-btn-active text-[#141318]'
-              : 'rounded text-white hover:bg-white/10'}"
+              ? 'px-btn-active text-[#fff5e6]'
+              : 'rounded text-[#e8dec8] hover:bg-white/5 hover:text-[#f5ead4]'}"
             title={collapsed ? item.label : undefined}
           >
             <PixelIcon
               name={item.icon}
-              dark={active}
+              dark={false}
               class="w-[18px] h-[18px] shrink-0"
             />
             {#if !collapsed}
@@ -83,12 +85,12 @@
           <a
             href={`/profile/${auth.user.username}`}
             class="flex items-center gap-3 px-2.5 py-1.5 text-[13.5px] font-semibold transition whitespace-nowrap {profileActive
-              ? 'px-btn-active text-[#141318]'
-              : 'rounded text-white hover:bg-white/10'}"
+              ? 'px-btn-active text-[#fff5e6]'
+              : 'rounded text-[#e8dec8] hover:bg-white/5 hover:text-[#f5ead4]'}"
           >
             <PixelIcon
               name="user"
-              dark={profileActive}
+              dark={false}
               class="w-[18px] h-[18px] shrink-0"
             />
             {#if !collapsed}
@@ -121,10 +123,24 @@
         </button>
       </nav>
     </div>
+
+    <!-- Gothic Pixel-Art Sidebar Portrait -->
+    {#if !collapsed}
+      <div class="hidden md:block relative w-full h-44 shrink-0 overflow-hidden pointer-events-none select-none mt-auto">
+        <img
+          src="/ui/alyxia-portrait.png"
+          alt="Alyxia"
+          class="w-full h-full object-cover object-top opacity-90"
+          style="image-rendering: pixelated;"
+        />
+        <div class="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#111020] to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#0c0b16] to-transparent"></div>
+      </div>
+    {/if}
   </div>
 
-  <!-- Bottom Section (profile row with crisp slate divider) -->
-  <div class="hidden md:flex flex-col border-t-2 border-[#0d0c11] shadow-[inset_0_2px_0_#4b4659] bg-[#19181f] px-2.5 py-2.5">
+  <!-- Bottom Section (profile row with antique gold divider) -->
+  <div class="hidden md:flex flex-col border-t-2 border-[#7c5c2d] shadow-[inset_0_1px_0_rgba(232,200,130,0.2)] bg-[#0c0b16] px-2.5 py-2.5">
     {#if auth.user}
       <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/10 transition">
         <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
