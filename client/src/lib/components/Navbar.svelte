@@ -2,6 +2,7 @@
   import { page } from '$app/state';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
+  import SettingsModal from '#lib/components/SettingsModal.svelte';
   import {
     Home,
     Swords,
@@ -14,7 +15,9 @@
     VolumeX,
     PanelLeft,
     LogOut,
-    LogIn
+    LogIn,
+    Settings,
+    ArrowLeftRight
   } from 'lucide-svelte';
 
   interface Props {
@@ -23,6 +26,19 @@
 
   let { onOpenAuth }: Props = $props();
   let collapsed = $state(false);
+  let userMenuOpen = $state(false);
+  let settingsOpen = $state(false);
+  let userMenuEl = $state<HTMLDivElement | null>(null);
+
+  function handleWindowClick(e: MouseEvent) {
+    if (userMenuOpen && userMenuEl && !userMenuEl.contains(e.target as Node)) {
+      userMenuOpen = false;
+    }
+  }
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && userMenuOpen) userMenuOpen = false;
+  }
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home, exact: true },
@@ -38,6 +54,8 @@
     return page.url.pathname.startsWith(href);
   }
 </script>
+
+<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
@@ -134,35 +152,75 @@
     </div>
   </div>
 
-  <!-- Bottom Section (profile row) -->
-  <div class="hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
+  <!-- Bottom Section (profile row + upward popover menu) -->
+  <div bind:this={userMenuEl} class="relative hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
     {#if auth.user}
-      <div class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#181818] transition">
-        <a href={`/profile/${auth.user.username}`} class="flex items-center gap-2.5 min-w-0">
-          <div
-            class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
-            style="background-color: {auth.user.avatarColor}"
-          >
-            {auth.user.username[0].toUpperCase()}
+      {#if userMenuOpen}
+        <div class="absolute bottom-full left-2.5 mb-2 z-40 min-w-[208px] rounded-xl bg-[#161616] border border-white/[0.08] shadow-2xl overflow-hidden">
+          <div class="p-1 space-y-0.5">
+            <a
+              href={`/profile/${auth.user.username}`}
+              onclick={() => (userMenuOpen = false)}
+              class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-neutral-200 hover:bg-[#222222] hover:text-white transition"
+            >
+              <User class="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Profile</span>
+            </a>
+            <button
+              type="button"
+              onclick={() => {
+                userMenuOpen = false;
+                settingsOpen = true;
+              }}
+              class="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-neutral-200 hover:bg-[#222222] hover:text-white transition text-left cursor-pointer"
+            >
+              <Settings class="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Settings</span>
+            </button>
           </div>
-          {#if !collapsed}
-            <div class="min-w-0 leading-tight">
-              <div class="text-[13px] font-semibold text-white truncate">{auth.user.username}</div>
-              <div class="text-[11px] text-neutral-500 truncate">@{auth.user.username.toLowerCase()}</div>
-            </div>
-          {/if}
-        </a>
+
+          <div class="border-t border-white/[0.08] p-1 space-y-0.5">
+            <a
+              href="/auth?mode=login"
+              onclick={() => (userMenuOpen = false)}
+              class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-neutral-200 hover:bg-[#222222] hover:text-white transition"
+            >
+              <ArrowLeftRight class="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Switch account</span>
+            </a>
+            <button
+              type="button"
+              onclick={() => {
+                userMenuOpen = false;
+                void auth.logout();
+              }}
+              class="w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-neutral-200 hover:bg-[#222222] hover:text-rose-300 transition text-left cursor-pointer"
+            >
+              <LogOut class="w-4 h-4 text-neutral-300 shrink-0" />
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+      {/if}
+
+      <button
+        type="button"
+        onclick={() => (userMenuOpen = !userMenuOpen)}
+        class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
+      >
+        <div
+          class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
+          style="background-color: {auth.user.avatarColor}"
+        >
+          {auth.user.username[0].toUpperCase()}
+        </div>
         {#if !collapsed}
-          <button
-            type="button"
-            onclick={() => void auth.logout()}
-            class="text-neutral-500 hover:text-rose-400 p-1 cursor-pointer"
-            title="Sign out"
-          >
-            <LogOut class="w-3.5 h-3.5" />
-          </button>
+          <div class="min-w-0 leading-tight">
+            <div class="text-[13px] font-semibold text-white truncate">{auth.user.username}</div>
+            <div class="text-[11px] text-neutral-500 truncate">@{auth.user.username.toLowerCase()}</div>
+          </div>
         {/if}
-      </div>
+      </button>
     {:else}
       <a
         href="/auth"
@@ -181,3 +239,5 @@
     {/if}
   </div>
 </aside>
+
+<SettingsModal open={settingsOpen} onClose={() => (settingsOpen = false)} />

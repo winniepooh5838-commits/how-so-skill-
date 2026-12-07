@@ -216,6 +216,30 @@ class AuthStore {
     }
   }
 
+  async updateUsername(newName: string): Promise<{ ok: boolean; error?: string }> {
+    if (!supabase || !this.user) return { ok: false, error: 'Not signed in' };
+    const clean = newName.trim();
+    if (clean.length < 3 || clean.length > 20 || !/^[a-zA-Z0-9_]+$/.test(clean)) {
+      return { ok: false, error: 'Username must be 3-20 alphanumeric/underscore characters' };
+    }
+    const { data: existing } = await supabase
+      .from('profiles')
+      .select('id')
+      .ilike('username', clean)
+      .neq('id', this.user.id)
+      .maybeSingle();
+    if (existing) return { ok: false, error: 'Username is already taken' };
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ username: clean })
+      .eq('id', this.user.id);
+    if (error) return { ok: false, error: error.message };
+
+    this.user = { ...this.user, username: clean };
+    return { ok: true };
+  }
+
   async logout() {
     this.user = null;
     if (supabase) {
