@@ -214,7 +214,7 @@
         <Puzzle class="w-4 h-4 text-[#ebbbff]" />
         <span>Tactics Puzzles</span>
       </div>
-      <div class="flex items-center gap-1 text-xs font-bold text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">
+      <div class="flex items-center gap-1 text-xs font-bold text-amber-400">
         <Flame class="w-3.5 h-3.5" />
         <span>{streak}</span>
       </div>
