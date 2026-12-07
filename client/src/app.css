@@ -3,18 +3,6 @@
 :root {
   color-scheme: dark;
   --primary: #ebbbff;
-
-  /*
-   * 20x20 crisp 9-slice steel-slate double-bevel pixel-art window frame:
-   * - Outer 2px #141318 ink outline with 2px stepped corners
-   * - 2px bright steel highlight (#c9d5e4 top/left) & deep shadow (#434b59 bottom/right)
-   * - 2px mid-steel rim (#748092)
-   * - Inner 2px #141318 ink outline separating bezel from plum interior
-   */
-  --px-slice-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='16' height='2' fill='%23141318'/%3E%3Crect x='2' y='18' width='16' height='2' fill='%23141318'/%3E%3Crect x='0' y='2' width='2' height='16' fill='%23141318'/%3E%3Crect x='18' y='2' width='2' height='16' fill='%23141318'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='17' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='1' y='17' width='2' height='2' fill='%23141318'/%3E%3Crect x='17' y='17' width='2' height='2' fill='%23141318'/%3E%3Crect x='2' y='2' width='16' height='2' fill='%23c9d5e4'/%3E%3Crect x='2' y='2' width='2' height='16' fill='%23c9d5e4'/%3E%3Crect x='4' y='16' width='14' height='2' fill='%23434b59'/%3E%3Crect x='16' y='4' width='2' height='14' fill='%23434b59'/%3E%3Crect x='4' y='4' width='12' height='2' fill='%23748092'/%3E%3Crect x='4' y='4' width='2' height='12' fill='%23748092'/%3E%3Crect x='4' y='14' width='12' height='2' fill='%23748092'/%3E%3Crect x='14' y='4' width='2' height='12' fill='%23748092'/%3E%3Crect x='6' y='6' width='8' height='2' fill='%23141318'/%3E%3Crect x='6' y='12' width='8' height='2' fill='%23141318'/%3E%3Crect x='6' y='6' width='2' height='8' fill='%23141318'/%3E%3Crect x='12' y='6' width='2' height='8' fill='%23141318'/%3E%3C/svg%3E");
-
-  /* 16x16 crisp 9-slice pixel-art button border */
-  --px-slice-btn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='12' height='2' fill='%23141318'/%3E%3Crect x='2' y='14' width='12' height='2' fill='%23141318'/%3E%3Crect x='0' y='2' width='2' height='12' fill='%23141318'/%3E%3Crect x='14' y='2' width='2' height='12' fill='%23141318'/%3E%3Crect x='1' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='13' y='1' width='2' height='2' fill='%23141318'/%3E%3Crect x='1' y='13' width='2' height='2' fill='%23141318'/%3E%3Crect x='13' y='13' width='2' height='2' fill='%23141318'/%3E%3Crect x='2' y='2' width='12' height='2' fill='rgba(255,255,255,0.45)'/%3E%3Crect x='2' y='2' width='2' height='12' fill='rgba(255,255,255,0.28)'/%3E%3Crect x='4' y='12' width='10' height='2' fill='rgba(0,0,0,0.45)'/%3E%3Crect x='12' y='4' width='2' height='10' fill='rgba(0,0,0,0.35)'/%3E%3C/svg%3E");
 }
 
 body {
@@ -25,14 +13,14 @@ body {
   min-height: 100vh;
 }
 
-/* Outer steel-slate window container */
+/* Outer steel-slate window container (sourced from Aseprite dark theme sheet) */
 .px-frame {
-  background: linear-gradient(to bottom, #8d9ab0, #758296 18%, #677386);
-  background-clip: padding-box;
+  background-color: #748092;
   border: 6px solid transparent;
-  border-image-source: var(--px-slice-frame);
-  border-image-slice: 8;
+  border-image-source: url('/ui/outer-frame.png');
+  border-image-slice: 8 fill;
   border-image-repeat: stretch;
+  image-rendering: pixelated;
   box-shadow: 0 3px 0 #141318;
 }
 
@@ -40,14 +28,14 @@ body {
   background-color: #574f60;
 }
 
-/* Inner plum-slate panel framed by chunky steel-slate double-bevel */
+/* Inner plum-slate panel framed by Aseprite steel-slate bevel */
 .px-panel {
   background-color: #574f60;
-  background-clip: padding-box;
   border: 6px solid transparent;
-  border-image-source: var(--px-slice-frame);
-  border-image-slice: 8;
+  border-image-source: url('/ui/panel-frame.png');
+  border-image-slice: 8 fill;
   border-image-repeat: stretch;
+  image-rendering: pixelated;
   box-shadow: 0 3px 0 #141318;
 }
 
@@ -59,51 +47,48 @@ body {
   text-shadow: 0 1px 0 rgba(20, 19, 24, 0.75);
 }
 
-/* Standard pixel-beveled button */
+/* Standard Aseprite pixel-beveled button */
 .px-btn {
-  background: linear-gradient(to bottom, #6f6a7d, #504b5d);
-  background-clip: padding-box;
-  border: 4px solid transparent;
-  border-image-source: var(--px-slice-btn);
-  border-image-slice: 6;
+  border: 6px solid transparent;
+  border-bottom-width: 8px;
+  border-image-source: url('/ui/btn-normal.png');
+  border-image-slice: 8 8 12 8 fill;
   border-image-repeat: stretch;
-  box-shadow: 0 2px 0 #141318;
+  image-rendering: pixelated;
   color: #ffffff;
-  text-shadow: 0 1px 0 rgba(20, 19, 24, 0.7);
-  transition: filter 100ms ease, transform 60ms ease;
+  text-shadow: 0 1px 0 rgba(20, 19, 24, 0.75);
+  transition: transform 60ms ease;
 }
 
 .px-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
+  border-image-source: url('/ui/btn-hot.png');
 }
 
 .px-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none;
+  border-image-source: url('/ui/btn-pressed.png');
+  transform: translateY(1px);
 }
 
-/* Active steel-blue pixel button / nav item */
+/* Active steel-blue pixel button / selected nav item */
 .px-btn-active {
-  background: linear-gradient(to bottom, #b0c4d8, #7e94ab);
-  background-clip: padding-box;
-  border: 4px solid transparent;
-  border-image-source: var(--px-slice-btn);
-  border-image-slice: 6;
+  border: 6px solid transparent;
+  border-bottom-width: 8px;
+  border-image-source: url('/ui/btn-active.png');
+  border-image-slice: 8 8 12 8 fill;
   border-image-repeat: stretch;
-  box-shadow: 0 2px 0 #141318;
+  image-rendering: pixelated;
   color: #141318;
 }
 
-/* Primary lavender pixel button */
+/* Primary Alyxia lavender pixel button */
 .btn-primary {
-  background: linear-gradient(to bottom, #fceeff, #ebbbff 52%, #c985e6);
-  background-clip: padding-box;
-  border: 4px solid transparent;
-  border-image-source: var(--px-slice-btn);
-  border-image-slice: 6;
+  border: 6px solid transparent;
+  border-bottom-width: 8px;
+  border-image-source: url('/ui/btn-primary.png');
+  border-image-slice: 8 8 12 8 fill;
   border-image-repeat: stretch;
+  image-rendering: pixelated;
   color: #141318;
-  box-shadow: 0 2px 0 #141318;
   transition: filter 100ms ease, transform 60ms ease;
 }
 
@@ -112,8 +97,7 @@ body {
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: none;
+  transform: translateY(1px);
 }
 
 .scrollbar-hidden {
