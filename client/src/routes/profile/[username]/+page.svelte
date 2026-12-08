@@ -90,13 +90,10 @@
   let draftLight = $state(12);
   let draftBannerImage = $state('');
   let draftAvatarImage = $state('');
-  let draftAvatarColor = $state('#ebbbff');
   let savingCustom = $state(false);
   let bannerFileEl = $state<HTMLInputElement | null>(null);
   let avatarFileEl = $state<HTMLInputElement | null>(null);
   let directAvatarFileEl = $state<HTMLInputElement | null>(null);
-
-  const AVATAR_COLORS = ['#ebbbff', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
 
   const isOwnProfile = $derived(Boolean(auth.user && user && auth.user.id === user.id));
   const previewBannerCss = $derived.by(() => {
@@ -116,7 +113,6 @@
     draftBio = custom.bio || 'Alyxia Chess Player';
     draftBannerImage = custom.bannerImage || '';
     draftAvatarImage = custom.avatarImage || '';
-    draftAvatarColor = user.avatar_color;
     editOpen = true;
   }
 
@@ -195,10 +191,6 @@
 
     if (typeof window !== 'undefined') {
       localStorage.setItem(`alyxia_profile_custom_${user.id}`, JSON.stringify(nextCustom));
-    }
-    if (draftAvatarColor !== user.avatar_color) {
-      await auth.updateAvatarColor(draftAvatarColor);
-      user = { ...user, avatar_color: draftAvatarColor };
     }
     if (supabase) {
       await supabase.auth.updateUser({
@@ -856,24 +848,6 @@
           >
             <RotateCcw class="w-3.5 h-3.5" />
           </button>
-        </div>
-      </div>
-
-      <!-- Avatar Color -->
-      <div class="space-y-1.5">
-        <div class="text-xs font-semibold text-neutral-200">Avatar Color</div>
-        <div class="flex items-center gap-2">
-          {#each AVATAR_COLORS as color}
-            <button
-              type="button"
-              onclick={() => (draftAvatarColor = color)}
-              class="h-6 w-6 rounded-full transition cursor-pointer {draftAvatarColor === color
-                ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111111]'
-                : 'opacity-80 hover:opacity-100'}"
-              style="background-color: {color}"
-              aria-label={`Avatar color ${color}`}
-            ></button>
-          {/each}
         </div>
       </div>
 
