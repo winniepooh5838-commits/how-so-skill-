@@ -58,17 +58,17 @@
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
   class="group flex md:flex-col justify-between bg-[#111111] border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
-    ? 'md:w-[68px]'
-    : 'md:w-[232px]'}"
+    ? 'md:w-[4rem]'
+    : 'md:w-[13.5rem]'}"
 >
   <div class="flex md:flex-col items-center md:items-stretch w-full min-h-0 flex-1">
-    <!-- Brand Header -->
-    <div class="flex items-center justify-between px-4 pt-2.5 pb-1 shrink-0">
-      <a href="/" class="flex items-center gap-2 text-white select-none">
+    <!-- Brand Header (flush-left with nav icons) -->
+    <div class="flex items-center justify-between px-3 pt-2.5 pb-1 shrink-0">
+      <a href="/" class="flex items-center text-white select-none">
         {#if collapsed}
-          <img src="/alyxia-icon.png" alt="Alyxia" class="h-9 w-9 object-contain" />
+          <img src="/alyxia-icon.png" alt="Alyxia" class="h-8 w-8 object-contain" />
         {:else}
-          <img src="/alyxia-logo.png" alt="Alyxia" class="h-11 w-auto object-contain" />
+          <img src="/alyxia-logo.png" alt="Alyxia" class="h-9 w-auto object-contain object-left" />
         {/if}
       </a>
       <button
@@ -81,22 +81,22 @@
       </button>
     </div>
 
-    <div class="flex-1 overflow-auto pt-1 pb-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-2 px-2.5 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-2 motion-reduce:transition-none">
+    <div class="flex-1 overflow-auto pt-1 pb-2 scrollbar-hidden min-h-0 overscroll-contain overflow-x-hidden overflow-y-auto flex md:flex-col gap-1 px-2 transition-[padding] duration-300 ease-[cubic-bezier(.22,1,.36,1)] group-data-[collapsible=icon]:px-1.5 motion-reduce:transition-none">
       <!-- Main Nav -->
-      <nav class="flex md:flex-col gap-1 overflow-x-auto">
+      <nav class="flex md:flex-col gap-0.5 overflow-x-auto">
         {#each navItems as item}
           {@const active = isActive(item.href, item.exact)}
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {active
-              ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {active
+              ? 'bg-white/[0.08] text-white font-semibold'
+              : 'text-neutral-200 hover:bg-white/[0.05] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
-              class="w-[17px] h-[17px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
-              fill={active ? 'currentColor' : 'none'}
+              class="w-4 h-4 shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
+              strokeWidth={active ? 2.2 : 1.9}
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -109,13 +109,13 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] font-normal transition whitespace-nowrap {profileActive
-              ? 'bg-[#181818] text-white'
-              : 'text-[#e5e5e5] hover:bg-[#161616] hover:text-white'}"
+            class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {profileActive
+              ? 'bg-white/[0.08] text-white font-semibold'
+              : 'text-neutral-200 hover:bg-white/[0.05] hover:text-white'}"
           >
             <User
-              class="w-[17px] h-[17px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
-              fill={profileActive ? 'currentColor' : 'none'}
+              class="w-4 h-4 shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
+              strokeWidth={profileActive ? 2.2 : 1.9}
             />
             {#if !collapsed}
               <span>Profile</span>
@@ -127,21 +127,21 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[13.5px] font-normal text-[#e5e5e5] hover:bg-[#161616] hover:text-white transition cursor-pointer"
+          class="hidden md:flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium text-neutral-200 hover:bg-white/[0.05] hover:text-white transition cursor-pointer"
           title="Toggle sound"
         >
-          <span class="flex items-center gap-3">
+          <span class="flex items-center gap-2.5">
             {#if prefs.soundEnabled}
-              <Volume2 class="w-[17px] h-[17px] shrink-0 text-neutral-300" />
+              <Volume2 class="w-4 h-4 shrink-0 text-neutral-300" strokeWidth={1.9} />
             {:else}
-              <VolumeX class="w-[17px] h-[17px] shrink-0 text-neutral-500" />
+              <VolumeX class="w-4 h-4 shrink-0 text-neutral-500" strokeWidth={1.9} />
             {/if}
             {#if !collapsed}
               <span>Sound</span>
             {/if}
           </span>
           {#if !collapsed}
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
+            <span class="text-[0.625rem] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
               {prefs.soundEnabled ? 'ON' : 'OFF'}
             </span>
           {/if}
@@ -150,8 +150,22 @@
     </div>
   </div>
 
-  <!-- Bottom Section (profile row + upward popover menu) -->
-  <div bind:this={userMenuEl} class="relative hidden md:flex flex-col gap-3 px-2.5 pb-3 pt-2">
+  <!-- Bottom Section (compact pills + profile row) -->
+  <div bind:this={userMenuEl} class="relative hidden md:flex flex-col gap-2 px-2.5 pb-2.5 pt-2">
+    {#if auth.user && !collapsed}
+      <div class="flex items-center gap-1.5 px-1">
+        <span class="inline-flex items-center gap-1.5 rounded-lg bg-[#181818] px-2.5 py-1 text-[0.75rem] font-semibold text-white">
+          <span class="text-[#ebbbff]">⚡</span>
+          <span>{auth.user.blitzRating}</span>
+        </span>
+        <a
+          href="/settings"
+          class="inline-flex items-center rounded-lg bg-[#181818] hover:bg-[#222222] px-2.5 py-1 text-[0.75rem] font-medium text-neutral-200 hover:text-white transition"
+        >
+          Settings
+        </a>
+      </div>
+    {/if}
     {#if auth.user}
       {#if userMenuOpen}
         <div class="absolute bottom-full left-2.5 mb-1 z-40 w-[176px] rounded-xl bg-[#141414] border border-white/[0.08] shadow-2xl overflow-hidden">
