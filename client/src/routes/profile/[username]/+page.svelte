@@ -20,7 +20,11 @@
     Plus,
     Minus,
     Equal,
-    ChevronRight
+    ChevronRight,
+    Pencil,
+    X,
+    ImagePlus,
+    RotateCcw
   } from 'lucide-svelte';
 
   interface ProfileData {
@@ -60,7 +64,111 @@
   let activeTab = $state<ProfileTab>('about');
   let copiedLink = $state(false);
 
+  // Customization state (persisted in localStorage + auth user_metadata)
+  interface ProfileCustomization {
+    displayName: string;
+    bio: string;
+    bannerColor: string;
+    bannerImage: string;
+  }
+
+  let custom = $state<ProfileCustomization>({
+    displayName: '',
+    bio: 'Alyxia Chess Player',
+    bannerColor: '',
+    bannerImage: ''
+  });
+
+  let editOpen = $state(false);
+  let draftDisplayName = $state('');
+  let draftBio = $state('');
+  let draftHue = $state(280);
+  let draftSat = $state(35);
+  let draftLight = $state(12);
+  let draftBannerImage = $state('');
+  let draftAvatarColor = $state('#ebbbff');
+  let savingCustom = $state(false);
+  let bannerFileEl = $state<HTMLInputElement | null>(null);
+
+  const AVATAR_COLORS = ['#ebbbff', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
+
   const isOwnProfile = $derived(Boolean(auth.user && user && auth.user.id === user.id));
+  const previewBannerCss = $derived.by(() => {
+    if (draftBannerImage) return `background-image: url(${draftBannerImage}); background-size: cover; background-position: center;`;
+    return `background-color: hsl(${draftHue}, ${draftSat}%, ${draftLight}%);`;
+  });
+
+  const activeBannerStyle = $derived.by(() => {
+    if (custom.bannerImage) return `background-image: url(${custom.bannerImage}); background-size: cover; background-position: center;`;
+    if (custom.bannerColor) return `background: ${custom.bannerColor};`;
+    return '';
+  });
+
+  function openCustomizeModal() {
+    if (!user) return;
+    draftDisplayName = custom.displayName || user.username;
+    draftBio = custom.bio || 'Alyxia Chess Player';
+    draftBannerImage = custom.bannerImage || '';
+    draftAvatarColor = user.avatar_color;
+    editOpen = true;
+  }
+
+  function handleColorPadPointer(e: PointerEvent) {
+    if (e.buttons !== 1 && e.type !== 'pointerdown') return;
+    const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+    const rx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ry = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    draftSat = Math.round(rx * 100);
+    // Top-left = white (100% L), top-right = pure hue (50% L), bottom = black (0% L)
+    const topLight = 100 - rx * 50;
+    draftLight = Math.round(topLight * (1 - ry));
+    draftBannerImage = '';
+  }
+
+  function handleBannerUpload(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        draftBannerImage = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveCustomization() {
+    if (!user) return;
+    savingCustom = true;
+    const bannerColor = draftBannerImage ? '' : `hsl(${draftHue}, ${draftSat}%, ${draftLight}%)`;
+    const nextCustom: ProfileCustomization = {
+      displayName: draftDisplayName.trim() || user.username,
+      bio: draftBio.trim() || 'Alyxia Chess Player',
+      bannerColor,
+      bannerImage: draftBannerImage
+    };
+    custom = nextCustom;
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`alyxia_profile_custom_${user.id}`, JSON.stringify(nextCustom));
+    }
+    if (draftAvatarColor !== user.avatar_color) {
+      await auth.updateAvatarColor(draftAvatarColor);
+      user = { ...user, avatar_color: draftAvatarColor };
+    }
+    if (supabase) {
+      await supabase.auth.updateUser({
+        data: {
+          display_name: nextCustom.displayName,
+          bio: nextCustom.bio,
+          banner_color: nextCustom.bannerColor
+        }
+      });
+    }
+    savingCustom = false;
+    editOpen = false;
+  }
 
   const joinedLabel = $derived.by(() => {
     if (!user?.created_at) return 'Joined recently';
@@ -136,6 +244,15 @@
 
     user = u;
 
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(`alyxia_profile_custom_${u.id}`);
+      if (saved) {
+        try {
+          custom = { ...custom, ...JSON.parse(saved) };
+        } catch {}
+      }
+    }
+
     const { data: gRows } = await supabase
       .from('games')
       .select('*')
@@ -169,7 +286,10 @@
   {:else}
     <!-- Banner + Overlapping Avatar Header -->
     <div>
-      <div class="h-32 md:h-40 w-full rounded-2xl bg-gradient-to-b from-[#161616] via-[#121212] to-[#0e0e0e]"></div>
+      <div
+        class="h-32 md:h-40 w-full rounded-2xl bg-gradient-to-b from-[#161616] via-[#121212] to-[#0e0e0e]"
+        style={activeBannerStyle}
+      ></div>
 
       <div class="px-4 md:px-6 -mt-12 space-y-3">
         <div class="flex items-end justify-between gap-4">
@@ -190,13 +310,14 @@
           <!-- Right Actions -->
           <div class="flex items-center gap-2 pb-1">
             {#if isOwnProfile}
-              <a
-                href="/settings"
-                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#181818] hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none"
+              <button
+                type="button"
+                onclick={openCustomizeModal}
+                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#181818] hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
               >
                 <Palette class="w-4 h-4 text-neutral-200" />
                 <span>Customize profile</span>
-              </a>
+              </button>
             {/if}
             <button
               type="button"
@@ -217,13 +338,15 @@
         <div class="space-y-2">
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-xl font-bold text-white tracking-tight">{user.username}</h1>
+              <h1 class="text-xl font-bold text-white tracking-tight">
+                {custom.displayName || user.username}
+              </h1>
               <Shield class="w-4 h-4 text-neutral-400" />
             </div>
             <div class="text-xs text-neutral-400">@{user.username.toLowerCase()}</div>
           </div>
 
-          <p class="text-xs text-neutral-200">Alyxia Chess Player</p>
+          <p class="text-xs text-neutral-200">{custom.bio || 'Alyxia Chess Player'}</p>
 
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-400 pt-0.5">
             <span class="inline-flex items-center gap-1.5">
@@ -535,3 +658,173 @@
     </div>
   {/if}
 </div>
+
+{#if editOpen && user}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#111111] border border-white/[0.08] p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-sm font-bold text-white">
+          <Pencil class="w-4 h-4 text-neutral-300" />
+          <span>Edit Profile</span>
+        </div>
+        <button
+          type="button"
+          onclick={() => (editOpen = false)}
+          class="rounded-lg bg-[#1c1c1c] hover:bg-[#262626] p-1.5 text-neutral-400 hover:text-white transition cursor-pointer"
+        >
+          <X class="w-4 h-4" />
+        </button>
+      </div>
+
+      <!-- Mini Live Preview -->
+      <div class="rounded-xl bg-[#0b0b0b] border border-white/[0.06] overflow-hidden">
+        <div class="h-20 w-full" style={previewBannerCss}></div>
+        <div class="px-4 pb-3 -mt-8 flex items-end gap-3">
+          <div
+            class="h-14 w-14 rounded-full ring-4 ring-[#0b0b0b] flex items-center justify-center text-lg font-extrabold text-[#0a0a0a] shrink-0"
+            style="background-color: {draftAvatarColor}"
+          >
+            {user.username[0].toUpperCase()}
+          </div>
+          <div class="min-w-0 pb-0.5">
+            <div class="text-sm font-bold text-white truncate">
+              {draftDisplayName || user.username}
+            </div>
+            <div class="text-[11px] text-neutral-400 truncate">@{user.username.toLowerCase()}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Color / Upload -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-neutral-200">Banner</span>
+          <div class="flex items-center gap-1.5">
+            <input
+              bind:this={bannerFileEl}
+              type="file"
+              accept="image/*"
+              onchange={handleBannerUpload}
+              class="hidden"
+            />
+            <button
+              type="button"
+              onclick={() => bannerFileEl?.click()}
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] px-2.5 py-1 text-xs font-medium text-neutral-200 transition cursor-pointer"
+            >
+              <ImagePlus class="w-3.5 h-3.5" />
+              <span>Upload</span>
+            </button>
+            <button
+              type="button"
+              onclick={() => {
+                draftBannerImage = '';
+                draftHue = 280;
+                draftSat = 12;
+                draftLight = 9;
+              }}
+              class="rounded-lg bg-[#1c1c1c] hover:bg-[#262626] p-1.5 text-neutral-300 hover:text-white transition cursor-pointer"
+              title="Reset banner"
+            >
+              <RotateCcw class="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <!-- 2D Saturation / Brightness Pad -->
+        <div
+          role="slider"
+          tabindex="0"
+          aria-label="Banner color picker"
+          aria-valuenow={draftSat}
+          onpointerdown={handleColorPadPointer}
+          onpointermove={handleColorPadPointer}
+          class="relative h-28 w-full rounded-xl cursor-crosshair overflow-hidden select-none"
+          style="background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl({draftHue}, 100%, 50%));"
+        ></div>
+
+        <!-- Hue Slider -->
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-neutral-300">Hue</div>
+          <input
+            type="range"
+            min="0"
+            max="360"
+            bind:value={draftHue}
+            oninput={() => (draftBannerImage = '')}
+            class="w-full h-2.5 rounded-full appearance-none cursor-pointer"
+            style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);"
+          />
+        </div>
+      </div>
+
+      <!-- Avatar Color -->
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-neutral-200">Avatar Color</div>
+        <div class="flex items-center gap-2">
+          {#each AVATAR_COLORS as color}
+            <button
+              type="button"
+              onclick={() => (draftAvatarColor = color)}
+              class="h-6 w-6 rounded-full transition cursor-pointer {draftAvatarColor === color
+                ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111111]'
+                : 'opacity-80 hover:opacity-100'}"
+              style="background-color: {color}"
+              aria-label={`Avatar color ${color}`}
+            ></button>
+          {/each}
+        </div>
+      </div>
+
+      <!-- Display Name -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-xs">
+          <label for="edit-display-name" class="font-semibold text-neutral-200">Display Name</label>
+          <span class="text-neutral-500">{draftDisplayName.length}/30</span>
+        </div>
+        <input
+          id="edit-display-name"
+          type="text"
+          maxlength="30"
+          bind:value={draftDisplayName}
+          class="w-full rounded-xl bg-[#0c0c0c] border border-white/[0.08] px-3 py-2 text-xs text-white focus:border-[#ebbbff] focus:outline-none"
+        />
+      </div>
+
+      <!-- Bio / About -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-between text-xs">
+          <label for="edit-bio" class="font-semibold text-neutral-200">Bio / About</label>
+          <span class="text-neutral-500">{draftBio.length}/160</span>
+        </div>
+        <textarea
+          id="edit-bio"
+          rows="3"
+          maxlength="160"
+          bind:value={draftBio}
+          class="w-full rounded-xl bg-[#0c0c0c] border border-white/[0.08] px-3 py-2 text-xs text-white resize-none focus:border-[#ebbbff] focus:outline-none"
+        ></textarea>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onclick={() => (editOpen = false)}
+          class="rounded-xl bg-[#1c1c1c] hover:bg-[#262626] px-4 py-2 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={savingCustom}
+          onclick={saveCustomization}
+          class="btn-primary rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+        >
+          {savingCustom ? 'Saving...' : 'Save Changes'}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}

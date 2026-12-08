@@ -15,8 +15,6 @@
   let saving = $state(false);
   let confirmDelete = $state(false);
 
-  const AVATAR_COLORS = ['#ebbbff', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
-
   const maskedEmail = $derived.by(() => {
     const raw = auth.email;
     if (!raw || !raw.includes('@')) return 'Not set';
@@ -64,14 +62,6 @@
     editingField = null;
     passwordDraft = '';
     feedback = { msg: 'Password updated', err: false };
-  }
-
-  async function pickAvatarColor(color: string) {
-    feedback = null;
-    const res = await auth.updateAvatarColor(color);
-    if (!res.ok) {
-      feedback = { msg: res.error || 'Failed to update color', err: true };
-    }
   }
 
   async function handleDeleteSignOut() {
@@ -222,24 +212,6 @@
                 </button>
               </div>
             {/if}
-          </div>
-
-          <!-- Avatar Accent Color -->
-          <div class="space-y-2 pt-1">
-            <div class="text-xs font-medium text-neutral-300">Avatar Color</div>
-            <div class="flex items-center gap-2.5">
-              {#each AVATAR_COLORS as color}
-                <button
-                  type="button"
-                  onclick={() => void pickAvatarColor(color)}
-                  class="h-7 w-7 rounded-full transition cursor-pointer flex items-center justify-center {auth.user.avatarColor === color
-                    ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0a0a0a]'
-                    : 'opacity-80 hover:opacity-100'}"
-                  style="background-color: {color}"
-                  aria-label={`Select avatar color ${color}`}
-                ></button>
-              {/each}
-            </div>
           </div>
         {/if}
       </section>
