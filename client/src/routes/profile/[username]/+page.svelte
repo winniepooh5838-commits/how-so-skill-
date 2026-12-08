@@ -382,7 +382,7 @@
               <button
                 type="button"
                 onclick={openCustomizeModal}
-                class="inline-flex h-9 items-center gap-2 rounded-xl bg-[#181818] hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+                class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#181818] hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
               >
                 <Palette class="w-4 h-4 text-neutral-200" />
                 <span>Customize profile</span>
@@ -392,7 +392,7 @@
               <button
                 type="button"
                 onclick={() => (moreMenuOpen = !moreMenuOpen)}
-                class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#181818] hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#181818] hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
                 title="More options"
                 aria-expanded={moreMenuOpen}
               >
@@ -920,7 +920,7 @@
         <button
           type="button"
           onclick={() => (editOpen = false)}
-          class="rounded-xl bg-[#1c1c1c] hover:bg-[#262626] px-4 py-2 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+          class="rounded-lg bg-[#1c1c1c] hover:bg-[#262626] px-4 py-2 text-xs font-semibold text-neutral-200 transition cursor-pointer"
         >
           Cancel
         </button>
@@ -928,7 +928,7 @@
           type="button"
           disabled={savingCustom}
           onclick={saveCustomization}
-          class="btn-primary rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
+          class="btn-primary rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-50 cursor-pointer"
         >
           {savingCustom ? 'Saving...' : 'Save Changes'}
         </button>

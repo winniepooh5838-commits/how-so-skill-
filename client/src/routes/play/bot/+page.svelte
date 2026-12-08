@@ -384,7 +384,7 @@
         <button
           type="button"
           onclick={startNewGame}
-          class="btn-primary w-full rounded-xl py-3 text-sm font-extrabold cursor-pointer"
+          class="btn-primary w-full rounded-lg py-3 text-sm font-extrabold cursor-pointer"
         >
           Play
         </button>

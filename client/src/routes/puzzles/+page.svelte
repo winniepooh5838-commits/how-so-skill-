@@ -267,7 +267,7 @@
               type="button"
               onclick={showHint}
               disabled={status === 'solved'}
-              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+              class="flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
             >
               <Lightbulb class="w-4 h-4 text-amber-400" />
               <span>Hint</span>
@@ -275,7 +275,7 @@
             <button
               type="button"
               onclick={retryPuzzle}
-              class="flex items-center justify-center gap-1.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+              class="flex items-center justify-center gap-1.5 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition cursor-pointer"
             >
               <RotateCcw class="w-4 h-4 text-neutral-300" />
               <span>Retry</span>

@@ -318,7 +318,7 @@
         <button
           type="submit"
           disabled={submitting}
-          class="btn-primary w-full rounded-xl disabled:opacity-50 py-3 text-sm font-extrabold cursor-pointer mt-2"
+          class="btn-primary w-full rounded-lg disabled:opacity-50 py-3 text-sm font-extrabold cursor-pointer mt-2"
         >
           {submitting
             ? 'Please wait...'

@@ -89,7 +89,7 @@
 
         <a
           href={`/play/online?tc=${encodeURIComponent(selectedTc)}`}
-          class="btn-primary flex items-center justify-center gap-2 w-full rounded-xl py-3 text-sm font-extrabold"
+          class="btn-primary flex items-center justify-center gap-2 w-full rounded-lg py-3 text-sm font-extrabold"
         >
           <Swords class="w-4 h-4" />
           <span>Find Match ({selectedTc})</span>

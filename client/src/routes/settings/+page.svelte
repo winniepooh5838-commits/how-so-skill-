@@ -130,7 +130,7 @@
                 <button
                   type="submit"
                   disabled={saving}
-                  class="btn-primary rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer"
+                  class="btn-primary rounded-lg px-4 py-2.5 text-xs font-bold cursor-pointer"
                 >
                   {saving ? '...' : 'Save'}
                 </button>
@@ -187,7 +187,7 @@
                 <button
                   type="submit"
                   disabled={saving}
-                  class="btn-primary rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer"
+                  class="btn-primary rounded-lg px-4 py-2.5 text-xs font-bold cursor-pointer"
                 >
                   {saving ? '...' : 'Save'}
                 </button>
@@ -278,7 +278,7 @@
           <button
             type="submit"
             disabled={saving || passwordDraft.length < 6}
-            class="btn-primary rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer"
+            class="btn-primary rounded-lg px-4 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer"
           >
             {saving ? 'Updating...' : 'Update password'}
           </button>

@@ -40,7 +40,7 @@
     onclick={() => (open = !open)}
     aria-haspopup="listbox"
     aria-expanded={open}
-    class="w-full flex items-center justify-between gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] border border-white/[0.06] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-white transition cursor-pointer"
+    class="w-full flex items-center justify-between gap-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.06] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-white transition cursor-pointer"
   >
     <span class="flex items-center gap-2.5 min-w-0">
       <Clock class="w-4 h-4 text-[#ebbbff] shrink-0" />

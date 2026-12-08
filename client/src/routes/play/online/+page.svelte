@@ -714,7 +714,7 @@
                 type="button"
                 disabled={!isSupabaseConfigured}
                 onclick={joinQueue}
-                class="btn-primary w-full rounded-xl disabled:opacity-40 py-3.5 text-base font-extrabold cursor-pointer"
+                class="btn-primary w-full rounded-lg disabled:opacity-40 py-3.5 text-base font-extrabold cursor-pointer"
               >
                 Start Game
               </button>
@@ -724,7 +724,7 @@
                   type="button"
                   disabled={!isSupabaseConfigured}
                   onclick={createChallenge}
-                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
                 >
                   <Handshake class="w-4 h-4 text-white" />
                   <span>Play a Friend</span>
@@ -732,7 +732,7 @@
 
                 <a
                   href="/play/bot"
-                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
                   <Bot class="w-4 h-4 text-white" />
                   <span>Play vs. Bots</span>
@@ -740,7 +740,7 @@
 
                 <a
                   href="/leaderboard"
-                  class="w-full flex items-center justify-center gap-2.5 rounded-xl bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
                   <Trophy class="w-4 h-4 text-white" />
                   <span>Leaderboard</span>
