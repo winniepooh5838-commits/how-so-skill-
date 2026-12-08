@@ -3,7 +3,7 @@
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { BOARD_THEMES } from '#lib/config';
-  import { Pencil, Check, Trash2 } from 'lucide-svelte';
+  import { Pencil, Trash2 } from 'lucide-svelte';
 
   type SettingsTab = 'account' | 'security' | 'appearance';
   let activeTab = $state<SettingsTab>('account');
@@ -291,26 +291,28 @@
     <section class="space-y-6 max-w-[520px]">
       <div class="space-y-3">
         <h2 class="text-base font-bold text-white">Board Theme</h2>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-4 gap-3.5 max-w-[380px]">
           {#each BOARD_THEMES as theme}
             {@const selected = prefs.themeId === theme.id}
             <button
               type="button"
               onclick={() => prefs.setTheme(theme.id)}
-              class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition cursor-pointer {selected
-                ? 'bg-[#1a1a1a] text-white border border-[#ebbbff]/50'
-                : 'bg-[#0e0e0e]/55 border border-white/[0.08] text-neutral-300 hover:bg-[#161616]/60 backdrop-blur-md'}"
+              class="group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+              title={theme.name}
             >
-              <span class="flex items-center gap-2.5">
-                <span class="flex h-4 w-4 overflow-hidden rounded border border-white/10">
-                  <span class="w-1/2 h-full" style="background-color: {theme.light}"></span>
-                  <span class="w-1/2 h-full" style="background-color: {theme.dark}"></span>
-                </span>
-                <span>{theme.name}</span>
+              <div
+                class="w-full aspect-square rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 transition-transform duration-150 group-hover:scale-[1.04] {selected
+                  ? 'ring-2 ring-[#ebbbff] ring-offset-2 ring-offset-[#0a0a0a]'
+                  : 'opacity-85 group-hover:opacity-100'}"
+              >
+                <span style="background-color: {theme.light}"></span>
+                <span style="background-color: {theme.dark}"></span>
+                <span style="background-color: {theme.dark}"></span>
+                <span style="background-color: {theme.light}"></span>
+              </div>
+              <span class="text-[11px] font-medium truncate w-full text-center {selected ? 'text-white font-semibold' : 'text-neutral-400 group-hover:text-neutral-200'}">
+                {theme.name}
               </span>
-              {#if selected}
-                <Check class="w-3.5 h-3.5 text-[#ebbbff]" />
-              {/if}
             </button>
           {/each}
         </div>
