@@ -89,9 +89,9 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {active
-              ? 'bg-white/[0.08] text-white font-semibold'
-              : 'text-neutral-200 hover:bg-white/[0.05] hover:text-white'}"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {active
+              ? 'bg-[#181818] text-white font-semibold'
+              : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
@@ -110,9 +110,9 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {profileActive
-              ? 'bg-white/[0.08] text-white font-semibold'
-              : 'text-neutral-200 hover:bg-white/[0.05] hover:text-white'}"
+            class="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium transition whitespace-nowrap {profileActive
+              ? 'bg-[#181818] text-white font-semibold'
+              : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
           >
             <User
               class="w-4 h-4 shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
@@ -129,7 +129,7 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium text-neutral-200 hover:bg-white/[0.05] hover:text-white transition cursor-pointer"
+          class="hidden md:flex items-center justify-between rounded-md px-2.5 py-1.5 text-[0.8125rem] font-medium text-neutral-200 hover:bg-[#151515] hover:text-white transition cursor-pointer"
           title="Toggle sound"
         >
           <span class="flex items-center gap-2.5">
