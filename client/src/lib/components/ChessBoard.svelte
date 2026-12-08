@@ -426,12 +426,80 @@
     };
   }
 
-  function squareCenterPercent(sq: string): { x: number; y: number } {
-    const { col, row } = squareGridPos(sq);
-    return {
-      x: (col + 0.5) * 12.5,
-      y: (row + 0.5) * 12.5
-    };
+  function buildArrowGeometry(from: string, to: string): { pathD: string; headPoints: string } {
+    const f = squareGridPos(from);
+    const t = squareGridPos(to);
+    const fx = (f.col + 0.5) * 12.5;
+    const fy = (f.row + 0.5) * 12.5;
+    const tx = (t.col + 0.5) * 12.5;
+    const ty = (t.row + 0.5) * 12.5;
+
+    const dc = t.col - f.col;
+    const dr = t.row - f.row;
+    const isKnight =
+      (Math.abs(dc) === 2 && Math.abs(dr) === 1) || (Math.abs(dc) === 1 && Math.abs(dr) === 2);
+
+    const startOffset = 3.2;
+    const tipOffset = 1.6;
+    const headLen = 4.2;
+    const headHalfW = 3.4;
+
+    let pathD: string;
+    let tipX: number;
+    let tipY: number;
+    let ux: number;
+    let uy: number;
+
+    if (isKnight) {
+      if (Math.abs(dr) === 2) {
+        const longDir = Math.sign(dr);
+        const shortDir = Math.sign(dc);
+        const sx = fx;
+        const sy = fy + longDir * startOffset;
+        const kx = fx;
+        const ky = ty;
+        ux = shortDir;
+        uy = 0;
+        tipX = tx + ux * tipOffset;
+        tipY = ty;
+        const hx = tipX - ux * headLen;
+        pathD = `M ${sx},${sy} L ${kx},${ky} L ${hx},${tipY}`;
+      } else {
+        const longDir = Math.sign(dc);
+        const shortDir = Math.sign(dr);
+        const sx = fx + longDir * startOffset;
+        const sy = fy;
+        const kx = tx;
+        const ky = fy;
+        ux = 0;
+        uy = shortDir;
+        tipX = tx;
+        tipY = ty + uy * tipOffset;
+        const hy = tipY - uy * headLen;
+        pathD = `M ${sx},${sy} L ${kx},${ky} L ${tipX},${hy}`;
+      }
+    } else {
+      const dx = tx - fx;
+      const dy = ty - fy;
+      const dist = Math.hypot(dx, dy) || 1;
+      ux = dx / dist;
+      uy = dy / dist;
+      const sx = fx + ux * startOffset;
+      const sy = fy + uy * startOffset;
+      tipX = tx + ux * tipOffset;
+      tipY = ty + uy * tipOffset;
+      const hx = tipX - ux * headLen;
+      const hy = tipY - uy * headLen;
+      pathD = `M ${sx},${sy} L ${hx},${hy}`;
+    }
+
+    const bx = tipX - ux * headLen;
+    const by = tipY - uy * headLen;
+    const px = -uy * headHalfW;
+    const py = ux * headHalfW;
+    const headPoints = `${tipX},${tipY} ${bx + px},${by + py} ${bx - px},${by - py}`;
+
+    return { pathD, headPoints };
   }
 </script>
 
@@ -565,61 +633,49 @@
   <!-- SVG Arrow Overlay -->
   {#if arrows.length > 0 || bestMoveArrow || (arrowStart && arrowPreviewTo && arrowStart !== arrowPreviewTo)}
     <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 z-20 h-full w-full">
-      <defs>
-        <marker id="arrow-orange" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
-          <path d="M0,0 L4,2 L0,4 Z" fill="rgba(255, 170, 0, 0.82)" />
-        </marker>
-        <marker id="arrow-orange-preview" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
-          <path d="M0,0 L4,2 L0,4 Z" fill="rgba(255, 170, 0, 0.5)" />
-        </marker>
-        <marker id="arrow-green" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
-          <path d="M0,0 L4,2 L0,4 Z" fill="rgba(129, 182, 76, 0.88)" />
-        </marker>
-      </defs>
-
       {#if bestMoveArrow}
-        {@const start = squareCenterPercent(bestMoveArrow.from)}
-        {@const end = squareCenterPercent(bestMoveArrow.to)}
-        <line
-          x1={start.x}
-          y1={start.y}
-          x2={end.x}
-          y2={end.y}
-          stroke="rgba(129, 182, 76, 0.88)"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          marker-end="url(#arrow-green)"
-        />
+        {@const geo = buildArrowGeometry(bestMoveArrow.from, bestMoveArrow.to)}
+        <g opacity="0.82">
+          <path
+            d={geo.pathD}
+            fill="none"
+            stroke="#81b64c"
+            stroke-width="2.7"
+            stroke-linejoin="miter"
+            stroke-linecap="butt"
+          />
+          <polygon points={geo.headPoints} fill="#81b64c" />
+        </g>
       {/if}
 
       {#each arrows as arr}
-        {@const start = squareCenterPercent(arr.from)}
-        {@const end = squareCenterPercent(arr.to)}
-        <line
-          x1={start.x}
-          y1={start.y}
-          x2={end.x}
-          y2={end.y}
-          stroke="rgba(255, 170, 0, 0.82)"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          marker-end="url(#arrow-orange)"
-        />
+        {@const geo = buildArrowGeometry(arr.from, arr.to)}
+        <g opacity="0.72">
+          <path
+            d={geo.pathD}
+            fill="none"
+            stroke="#ffaa00"
+            stroke-width="2.7"
+            stroke-linejoin="miter"
+            stroke-linecap="butt"
+          />
+          <polygon points={geo.headPoints} fill="#ffaa00" />
+        </g>
       {/each}
 
       {#if arrowStart && arrowPreviewTo && arrowStart !== arrowPreviewTo}
-        {@const start = squareCenterPercent(arrowStart)}
-        {@const end = squareCenterPercent(arrowPreviewTo)}
-        <line
-          x1={start.x}
-          y1={start.y}
-          x2={end.x}
-          y2={end.y}
-          stroke="rgba(255, 170, 0, 0.5)"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          marker-end="url(#arrow-orange-preview)"
-        />
+        {@const geo = buildArrowGeometry(arrowStart, arrowPreviewTo)}
+        <g opacity="0.45">
+          <path
+            d={geo.pathD}
+            fill="none"
+            stroke="#ffaa00"
+            stroke-width="2.7"
+            stroke-linejoin="miter"
+            stroke-linecap="butt"
+          />
+          <polygon points={geo.headPoints} fill="#ffaa00" />
+        </g>
       {/if}
     </svg>
   {/if}
