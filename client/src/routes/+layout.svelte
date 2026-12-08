@@ -7,10 +7,27 @@
   let { children } = $props();
   let authOpen = $state(false);
   const isAuthPage = $derived(page.url.pathname === '/auth');
+
+  const ROUTE_TITLES: Array<[string, string]> = [
+    ['/play/online', 'Play Online'],
+    ['/play/bot', 'Play Bots'],
+    ['/puzzles', 'Puzzles'],
+    ['/analysis', 'Analysis'],
+    ['/leaderboard', 'Leaderboard'],
+    ['/settings', 'Settings'],
+    ['/profile', 'Profile'],
+    ['/auth', 'Sign In']
+  ];
+
+  const pageTitle = $derived.by(() => {
+    const p = page.url.pathname;
+    if (p === '/') return 'Home';
+    return ROUTE_TITLES.find(([prefix]) => p.startsWith(prefix))?.[1] ?? null;
+  });
 </script>
 
 <svelte:head>
-  <title>Alyxia Chess — Play, Analyze & Master Chess</title>
+  <title>{pageTitle ? `Alyxia │ ${pageTitle}` : 'Alyxia'}</title>
 </svelte:head>
 
 {#if isAuthPage}
