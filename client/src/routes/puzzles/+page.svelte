@@ -237,18 +237,6 @@
     <div class="flex-1 flex flex-col justify-between p-5">
       {#if puzzle}
         <div class="space-y-4">
-          <!-- Puzzle Details -->
-          <div class="rounded-xl bg-[#181818] p-4 space-y-2.5">
-            <div class="text-base font-extrabold text-white">{puzzle.title}</div>
-            <div class="flex flex-wrap gap-1.5">
-              {#each puzzle.themes.split(',') as theme}
-                <span class="rounded-md bg-[#222222] px-2 py-0.5 text-[11px] text-neutral-300">
-                  {theme}
-                </span>
-              {/each}
-            </div>
-          </div>
-
           <!-- Status Feedback -->
           {#if status === 'solved'}
             <div class="rounded-xl bg-[#ebbbff]/15 p-4 flex items-center gap-3 text-sm font-bold text-[#ebbbff]">
