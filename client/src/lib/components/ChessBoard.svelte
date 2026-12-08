@@ -65,7 +65,8 @@
   let recentDragDrop: { from: Square; to: Square; ts: number } | null = null;
   let nextPieceId = 1;
   let trackedPieces = $state<TrackedPiece[]>([]);
-  let prevMap = new Map<string, string>();
+  let prevTracked: TrackedPiece[] = [];
+  let prevFen: string | null = null;
   let prevOrientation: 'w' | 'b' | null = null;
 
   const chess = $derived.by(() => {
@@ -99,23 +100,29 @@
 
   // Reconcile piece IDs across FEN updates so moved pieces glide smoothly
   $effect.pre(() => {
-    const currentMap = boardMap;
+    const currentFen = fen;
     const currentOrient = orientation;
+    if (prevFen === currentFen && prevOrientation === currentOrient) return;
+
+    const currentMap = boardMap;
     const orientationChanged = prevOrientation !== null && prevOrientation !== currentOrient;
+    const isInitial = prevFen === null;
+    prevFen = currentFen;
     prevOrientation = currentOrient;
 
-    if (prevMap.size === 0 || orientationChanged) {
-      trackedPieces = Array.from(currentMap.entries()).map(([sq, piece]) => ({
+    if (isInitial || orientationChanged) {
+      const snapped = Array.from(currentMap.entries()).map(([sq, piece]) => ({
         id: nextPieceId++,
         square: sq as Square,
         piece,
         snap: true
       }));
-      prevMap = new Map(currentMap);
+      prevTracked = snapped;
+      trackedPieces = snapped;
       return;
     }
 
-    const prevBySquare = new Map(trackedPieces.map((p) => [p.square as string, p]));
+    const prevBySquare = new Map(prevTracked.map((p) => [p.square as string, p]));
     const nextList: TrackedPiece[] = [];
     const unmatchedNew: Array<{ sq: string; piece: string }> = [];
     const usedOldSquares = new Set<string>();
@@ -133,7 +140,7 @@
 
     // 2. Collect pieces that left their old square
     const unmatchedOld: TrackedPiece[] = [];
-    for (const oldItem of trackedPieces) {
+    for (const oldItem of prevTracked) {
       if (!usedOldSquares.has(oldItem.square)) {
         unmatchedOld.push(oldItem);
       }
@@ -141,13 +148,14 @@
 
     // If too many squares changed at once (e.g. board reset / jump), snap all
     if (unmatchedNew.length > 4 || unmatchedOld.length > 4) {
-      trackedPieces = Array.from(currentMap.entries()).map(([sq, piece]) => ({
+      const snapped = Array.from(currentMap.entries()).map(([sq, piece]) => ({
         id: nextPieceId++,
         square: sq as Square,
         piece,
         snap: true
       }));
-      prevMap = new Map(currentMap);
+      prevTracked = snapped;
+      trackedPieces = snapped;
       return;
     }
 
@@ -200,8 +208,8 @@
       });
     }
 
+    prevTracked = nextList;
     trackedPieces = nextList;
-    prevMap = new Map(currentMap);
   });
 
   const checkSquare = $derived.by(() => {
@@ -648,9 +656,11 @@
 <!-- Floating dragged piece -->
 {#if dragging}
   <div
-    class="pointer-events-none fixed z-50 scale-110"
-    style="left: {dragging.x - dragging.size / 2}px; top: {dragging.y - dragging.size / 2}px; width: {dragging.size}px; height: {dragging.size}px; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.5));"
+    class="pointer-events-none fixed z-50 flex items-center justify-center"
+    style="left: {dragging.x - dragging.size / 2}px; top: {dragging.y - dragging.size / 2}px; width: {dragging.size}px; height: {dragging.size}px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.42));"
   >
-    <ChessPiece piece={dragging.piece} />
+    <div class="h-[92%] w-[92%]">
+      <ChessPiece piece={dragging.piece} />
+    </div>
   </div>
 {/if}
