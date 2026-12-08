@@ -325,13 +325,13 @@
           role="checkbox"
           aria-checked={prefs.showCoordinates}
           onclick={() => prefs.toggleCoordinates()}
-          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          class="group w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
         >
           <span>Board Coordinates</span>
           <span
             class="h-5 w-5 rounded-[6px] border-2 flex items-center justify-center transition-colors duration-150 {prefs.showCoordinates
               ? 'border-white'
-              : 'border-neutral-600'}"
+              : 'border-neutral-600 group-hover:border-neutral-400'}"
           >
             <span
               class="h-2.5 w-2.5 rounded-[2.5px] bg-white transition-transform duration-150 {prefs.showCoordinates
@@ -346,13 +346,13 @@
           role="checkbox"
           aria-checked={prefs.soundEnabled}
           onclick={() => prefs.toggleSound()}
-          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          class="group w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
         >
           <span>Sound Effects</span>
           <span
             class="h-5 w-5 rounded-[6px] border-2 flex items-center justify-center transition-colors duration-150 {prefs.soundEnabled
               ? 'border-white'
-              : 'border-neutral-600'}"
+              : 'border-neutral-600 group-hover:border-neutral-400'}"
           >
             <span
               class="h-2.5 w-2.5 rounded-[2.5px] bg-white transition-transform duration-150 {prefs.soundEnabled
