@@ -71,6 +71,26 @@ class AuthStore {
     this.avatarSrc = src || '/starter-avatar.webp';
   }
 
+  recordEloPoint(category: 'bullet' | 'blitz' | 'rapid' | 'puzzle', rating: number) {
+    if (typeof window === 'undefined' || !this.user) return;
+    const key = `alyxia_elo_history_${this.user.id}`;
+    let hist: Record<'bullet' | 'blitz' | 'rapid' | 'puzzle', number[]> = {
+      bullet: [1200],
+      blitz: [1200],
+      rapid: [1200],
+      puzzle: [1200]
+    };
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) hist = { ...hist, ...JSON.parse(raw) };
+    } catch {}
+    const arr = hist[category] ?? [1200];
+    if (arr[arr.length - 1] !== rating) {
+      hist[category] = [...arr.slice(-29), rating];
+      localStorage.setItem(key, JSON.stringify(hist));
+    }
+  }
+
   private syncAvatarFromStorage(userId?: string) {
     if (typeof window !== 'undefined' && userId) {
       const raw = localStorage.getItem(`alyxia_profile_custom_${userId}`);

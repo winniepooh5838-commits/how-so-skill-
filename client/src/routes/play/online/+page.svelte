@@ -215,6 +215,7 @@
       const prop =
         cat === 'bullet' ? 'bulletRating' : cat === 'rapid' ? 'rapidRating' : 'blitzRating';
       auth.user = { ...auth.user, [prop]: newRatingA };
+      auth.recordEloPoint(cat, newRatingA);
       await supabase.from('profiles').update({ [col]: newRatingA }).eq('id', auth.user.id);
       await auth.refreshMe();
     }

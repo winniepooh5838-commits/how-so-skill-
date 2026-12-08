@@ -104,6 +104,7 @@
     );
     ratingDelta = deltaA;
     auth.user = { ...auth.user, puzzleRating: newRatingA };
+    auth.recordEloPoint('puzzle', newRatingA);
     await supabase.from('profiles').update({ puzzle_rating: newRatingA }).eq('id', auth.user.id);
     await auth.refreshMe();
   }

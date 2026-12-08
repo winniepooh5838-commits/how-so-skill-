@@ -51,6 +51,7 @@
     const { newRatingA, deltaA } = calculateElo(auth.user.blitzRating, selectedBot.rating, myScore, 24);
     const prevRating = auth.user.blitzRating;
     auth.user = { ...auth.user, blitzRating: newRatingA };
+    auth.recordEloPoint('blitz', newRatingA);
 
     const sign = deltaA >= 0 ? `+${deltaA}` : `${deltaA}`;
     gameOverText = `${baseText} (${sign} Elo)`;

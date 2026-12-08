@@ -274,6 +274,62 @@
     return mins < 3;
   }
 
+  function getSeriesForCategory(
+    category: 'bullet' | 'blitz' | 'rapid' | 'puzzle',
+    currentRating: number,
+    profileId: string
+  ): number[] {
+    let stored: number[] = [];
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(`alyxia_elo_history_${profileId}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed?.[category])) stored = parsed[category];
+        }
+      } catch {}
+    }
+
+    if (category !== 'puzzle' && games.length > 0) {
+      const catGames = games
+        .filter((g) => {
+          if (category === 'bullet') return isBulletTc(g.time_control);
+          if (category === 'rapid') return isRapidTc(g.time_control);
+          return !isBulletTc(g.time_control) && !isRapidTc(g.time_control);
+        })
+        .slice()
+        .reverse();
+      if (catGames.length > 0) {
+        const fromGames = catGames.map((g) => (g.white_id === profileId ? g.white_rating : g.black_rating));
+        if (fromGames[fromGames.length - 1] !== currentRating) fromGames.push(currentRating);
+        return fromGames.length >= 2 ? fromGames : [1200, currentRating];
+      }
+    }
+
+    if (stored.length >= 2) {
+      const copy = [...stored];
+      if (copy[copy.length - 1] !== currentRating) copy.push(currentRating);
+      return copy;
+    }
+
+    return currentRating !== 1200 ? [1200, currentRating] : [1200, 1200];
+  }
+
+  function buildSparkline(points: number[]): { line: string; area: string } {
+    const min = Math.min(...points);
+    const max = Math.max(...points);
+    const span = max - min;
+    const coords = points.map((val, idx) => {
+      const x = points.length === 1 ? 220 : Math.round((idx / (points.length - 1)) * 220);
+      const y = span === 0 ? 18 : Math.round(30 - ((val - min) / span) * 24);
+      return `${x},${y}`;
+    });
+    return {
+      line: coords.join(' '),
+      area: `${coords.join(' ')} 220,36 0,36`
+    };
+  }
+
   onMount(async () => {
     const username = page.params.username;
     if (!supabase) {
@@ -483,12 +539,13 @@
         <!-- Rating Sparkline Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {#each [
-            { label: 'Bullet', rating: user.bullet_rating, color: '#f59e0b', icon: Flame },
-            { label: 'Blitz', rating: user.blitz_rating, color: '#ebbbff', icon: Zap },
-            { label: 'Rapid', rating: user.rapid_rating, color: '#81b64c', icon: Clock },
-            { label: 'Puzzles', rating: user.puzzle_rating, color: '#7dd3fc', icon: Puzzle }
+            { key: 'bullet', label: 'Bullet', rating: user.bullet_rating, color: '#f59e0b', icon: Flame },
+            { key: 'blitz', label: 'Blitz', rating: user.blitz_rating, color: '#ebbbff', icon: Zap },
+            { key: 'rapid', label: 'Rapid', rating: user.rapid_rating, color: '#81b64c', icon: Clock },
+            { key: 'puzzle', label: 'Puzzles', rating: user.puzzle_rating, color: '#7dd3fc', icon: Puzzle }
           ] as card}
             {@const CardIcon = card.icon}
+            {@const spark = buildSparkline(getSeriesForCategory(card.key as 'bullet' | 'blitz' | 'rapid' | 'puzzle', card.rating, user.id))}
             <div class="rounded-xl bg-[#141414] p-4 space-y-3">
               <div class="flex items-center gap-3">
                 <CardIcon class="w-6 h-6 shrink-0" style="color: {card.color}" />
@@ -504,11 +561,18 @@
                     <stop offset="100%" stop-color={card.color} stop-opacity="0.03" />
                   </linearGradient>
                 </defs>
-                <path
-                  d="M0 10 L220 10 L220 36 L0 36 Z"
+                <polygon
+                  points={spark.area}
                   fill={`url(#grad-${card.label})`}
                 />
-                <line x1="0" y1="10" x2="220" y2="10" stroke={card.color} stroke-width="2" />
+                <polyline
+                  points={spark.line}
+                  fill="none"
+                  stroke={card.color}
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
               </svg>
             </div>
           {/each}
