@@ -170,33 +170,33 @@
     {/if}
     {#if auth.user}
       {#if userMenuOpen}
-        <div class="absolute bottom-full left-2.5 mb-1 z-40 w-[176px] rounded-xl bg-[#141414] border border-white/[0.08] shadow-2xl overflow-hidden">
+        <div class="absolute bottom-full left-3 mb-1.5 z-40 w-[192px] rounded-lg bg-[#111111] border border-white/[0.12] shadow-2xl overflow-hidden">
           <div class="p-1">
             <a
               href={`/profile/${auth.user.username}`}
               onclick={() => (userMenuOpen = false)}
-              class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-white transition"
+              class="flex items-center gap-2.5 rounded px-2.5 py-1.5 text-[13.5px] font-medium text-neutral-200 hover:bg-[#1e1e1e] hover:text-white transition"
             >
-              <User class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
+              <User class="w-4 h-4 text-neutral-300 shrink-0" />
               <span>Profile</span>
             </a>
             <a
               href="/settings"
               onclick={() => (userMenuOpen = false)}
-              class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-white transition"
+              class="flex items-center gap-2.5 rounded px-2.5 py-1.5 text-[13.5px] font-medium text-neutral-200 hover:bg-[#1e1e1e] hover:text-white transition"
             >
-              <Settings class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
+              <Settings class="w-4 h-4 text-neutral-300 shrink-0" />
               <span>Settings</span>
             </a>
           </div>
 
-          <div class="border-t border-white/[0.08] p-1">
+          <div class="border-t border-white/[0.1] p-1">
             <a
               href="/auth?mode=login"
               onclick={() => (userMenuOpen = false)}
-              class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-white transition"
+              class="flex items-center gap-2.5 rounded px-2.5 py-1.5 text-[13.5px] font-medium text-neutral-200 hover:bg-[#1e1e1e] hover:text-white transition"
             >
-              <ArrowLeftRight class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
+              <ArrowLeftRight class="w-4 h-4 text-neutral-300 shrink-0" />
               <span>Switch account</span>
             </a>
             <button
@@ -205,9 +205,9 @@
                 userMenuOpen = false;
                 void auth.logout();
               }}
-              class="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-200 hover:bg-[#1f1f1f] hover:text-rose-300 transition text-left cursor-pointer"
+              class="w-full flex items-center gap-2.5 rounded px-2.5 py-1.5 text-[13.5px] font-medium text-neutral-200 hover:bg-[#1e1e1e] hover:text-rose-300 transition text-left cursor-pointer"
             >
-              <LogOut class="w-3.5 h-3.5 text-neutral-300 shrink-0" />
+              <LogOut class="w-4 h-4 text-neutral-300 shrink-0" />
               <span>Log Out</span>
             </button>
           </div>
