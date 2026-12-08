@@ -89,7 +89,7 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3.5 rounded-md px-3.5 py-2 text-[17px] font-medium transition whitespace-nowrap {active
+            class="flex items-center gap-3 rounded-md px-3 py-1.5 text-[17px] font-medium transition whitespace-nowrap {active
               ? 'bg-[#181818] text-white font-semibold'
               : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
             title={collapsed ? item.label : undefined}
@@ -97,7 +97,7 @@
             <Icon
               class="w-[21px] h-[21px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
               strokeWidth={active ? 2.2 : 1.9}
-              fill={active ? 'currentColor' : 'none'}
+              fill="none"
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -110,14 +110,14 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3.5 rounded-md px-3.5 py-2 text-[17px] font-medium transition whitespace-nowrap {profileActive
+            class="flex items-center gap-3 rounded-md px-3 py-1.5 text-[17px] font-medium transition whitespace-nowrap {profileActive
               ? 'bg-[#181818] text-white font-semibold'
               : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
           >
             <User
               class="w-[21px] h-[21px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
               strokeWidth={profileActive ? 2.2 : 1.9}
-              fill={profileActive ? 'currentColor' : 'none'}
+              fill="none"
             />
             {#if !collapsed}
               <span>Profile</span>
@@ -129,10 +129,10 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded-md px-3.5 py-2 text-[17px] font-medium text-neutral-200 hover:bg-[#151515] hover:text-white transition cursor-pointer"
+          class="hidden md:flex items-center justify-between rounded-md px-3 py-1.5 text-[17px] font-medium text-neutral-200 hover:bg-[#151515] hover:text-white transition cursor-pointer"
           title="Toggle sound"
         >
-          <span class="flex items-center gap-3.5">
+          <span class="flex items-center gap-3">
             {#if prefs.soundEnabled}
               <Volume2 class="w-[21px] h-[21px] shrink-0 text-neutral-300" strokeWidth={1.9} />
             {:else}
