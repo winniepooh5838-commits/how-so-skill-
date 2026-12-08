@@ -194,7 +194,7 @@
     const isRated =
       result !== '*' &&
       moveHistory.length >= 2 &&
-      Boolean(whitePlayer.userId && blackPlayer.userId) &&
+      Boolean(auth.user) &&
       whitePlayer.userId !== blackPlayer.userId;
 
     if (isRated && auth.user && supabase) {
@@ -212,6 +212,9 @@
 
       const col =
         cat === 'bullet' ? 'bullet_rating' : cat === 'rapid' ? 'rapid_rating' : 'blitz_rating';
+      const prop =
+        cat === 'bullet' ? 'bulletRating' : cat === 'rapid' ? 'rapidRating' : 'blitzRating';
+      auth.user = { ...auth.user, [prop]: newRatingA };
       await supabase.from('profiles').update({ [col]: newRatingA }).eq('id', auth.user.id);
       await auth.refreshMe();
     }

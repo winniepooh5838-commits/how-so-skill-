@@ -7,6 +7,7 @@
   import { BOT_PROFILES, type BotProfile } from '#lib/config';
   import { StockfishEngine } from '#lib/engine/stockfish';
   import { auth } from '#lib/stores/auth.svelte';
+  import { supabase, calculateElo } from '#lib/supabase';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
   import { Bot, RotateCw, Undo2, Flag, PlusCircle, Microscope, ArrowLeft } from 'lucide-svelte';
@@ -37,21 +38,70 @@
   );
   const isViewingLatest = $derived(viewIndex === -1 || viewIndex === moveHistory.length - 1);
 
+  async function recordBotGameResult(result: '1-0' | '0-1' | '1/2-1/2', termination: string, baseText: string) {
+    if (!auth.user || !supabase || moveHistory.length < 2) return;
+
+    const myScore: 1 | 0.5 | 0 =
+      result === '1/2-1/2'
+        ? 0.5
+        : (playerColor === 'w' && result === '1-0') || (playerColor === 'b' && result === '0-1')
+          ? 1
+          : 0;
+
+    const { newRatingA, deltaA } = calculateElo(auth.user.blitzRating, selectedBot.rating, myScore, 24);
+    const prevRating = auth.user.blitzRating;
+    auth.user = { ...auth.user, blitzRating: newRatingA };
+
+    const sign = deltaA >= 0 ? `+${deltaA}` : `${deltaA}`;
+    gameOverText = `${baseText} (${sign} Elo)`;
+
+    await Promise.all([
+      supabase.from('profiles').update({ blitz_rating: newRatingA }).eq('id', auth.user.id),
+      supabase.from('games').insert({
+        white_id: playerColor === 'w' ? auth.user.id : null,
+        black_id: playerColor === 'b' ? auth.user.id : null,
+        white_name: playerColor === 'w' ? auth.user.username : selectedBot.name,
+        black_name: playerColor === 'b' ? auth.user.username : selectedBot.name,
+        white_rating: playerColor === 'w' ? prevRating : selectedBot.rating,
+        black_rating: playerColor === 'b' ? prevRating : selectedBot.rating,
+        time_control: 'Bot',
+        category: 'blitz',
+        result,
+        termination,
+        pgn: chess.pgn(),
+        final_fen: chess.fen(),
+        moves_count: moveHistory.length
+      })
+    ]);
+    await auth.refreshMe();
+  }
+
   function checkGameEnd() {
     if (!chess.isGameOver()) return false;
+    let result: '1-0' | '0-1' | '1/2-1/2' = '1/2-1/2';
+    let termination = 'draw';
+    let baseText = 'Game drawn.';
+
     if (chess.isCheckmate()) {
-      const winner = chess.turn() === 'w' ? 'Black' : 'White';
-      gameOverText = `Checkmate! ${winner} wins.`;
+      const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
+      const winner = winnerColor === 'w' ? 'White' : 'Black';
+      result = winnerColor === 'w' ? '1-0' : '0-1';
+      termination = 'checkmate';
+      baseText = `Checkmate! ${winner} wins.`;
     } else if (chess.isStalemate()) {
-      gameOverText = 'Draw by stalemate.';
+      termination = 'stalemate';
+      baseText = 'Draw by stalemate.';
     } else if (chess.isThreefoldRepetition()) {
-      gameOverText = 'Draw by threefold repetition.';
+      termination = 'repetition';
+      baseText = 'Draw by threefold repetition.';
     } else if (chess.isInsufficientMaterial()) {
-      gameOverText = 'Draw by insufficient material.';
-    } else {
-      gameOverText = 'Game drawn.';
+      termination = 'insufficient';
+      baseText = 'Draw by insufficient material.';
     }
+
+    gameOverText = baseText;
     playChessSound('gameover', prefs.soundEnabled);
+    void recordBotGameResult(result, termination, baseText);
     return true;
   }
 
@@ -174,8 +224,11 @@
     if (gameOverText) return;
     engine.stop();
     botThinking = false;
-    gameOverText = `You resigned. ${selectedBot.name} wins.`;
+    const baseText = `You resigned. ${selectedBot.name} wins.`;
+    gameOverText = baseText;
     playChessSound('gameover', prefs.soundEnabled);
+    const result: '1-0' | '0-1' = playerColor === 'w' ? '0-1' : '1-0';
+    void recordBotGameResult(result, 'resignation', baseText);
   }
 </script>
 
