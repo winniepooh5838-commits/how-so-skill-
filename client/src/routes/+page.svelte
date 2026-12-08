@@ -32,22 +32,26 @@
   const fallbackPuzzleFen = 'r5rk/6pp/7N/8/8/1Q6/8/6K1 w - - 0 1';
 
   onMount(async () => {
+    try {
+      const res = await fetch('/puzzles.json');
+      if (res.ok) {
+        const list: DailyPuzzle[] = await res.json();
+        if (list.length > 0) {
+          const dayIdx = (new Date().getFullYear() * 366 + new Date().getMonth() * 31 + new Date().getDate()) % list.length;
+          dailyPuzzle = list[dayIdx];
+        }
+      }
+    } catch {}
+
     if (!supabase) return;
 
-    const [gamesRes, puzzlesRes] = await Promise.all([
-      supabase
-        .from('games')
-        .select('id, white_name, black_name, white_rating, black_rating, time_control, result, moves_count, pgn')
-        .order('created_at', { ascending: false })
-        .limit(8),
-      supabase.from('puzzles').select('id, title, fen, rating').limit(12)
-    ]);
+    const gamesRes = await supabase
+      .from('games')
+      .select('id, white_name, black_name, white_rating, black_rating, time_control, result, moves_count, pgn')
+      .order('created_at', { ascending: false })
+      .limit(8);
 
     if (gamesRes.data) recentGames = gamesRes.data;
-    if (puzzlesRes.data && puzzlesRes.data.length > 0) {
-      const dayIdx = new Date().getDate() % puzzlesRes.data.length;
-      dailyPuzzle = puzzlesRes.data[dayIdx];
-    }
   });
 </script>
 

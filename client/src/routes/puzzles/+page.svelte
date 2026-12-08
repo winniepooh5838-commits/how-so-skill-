@@ -61,7 +61,7 @@
     const pool = (candidates.length > 0 ? candidates : allPuzzles)
       .slice()
       .sort((a, b) => Math.abs(a.rating - targetRating) - Math.abs(b.rating - targetRating))
-      .slice(0, 5);
+      .slice(0, 25);
 
     const chosen = pool[Math.floor(Math.random() * pool.length)];
     loadPuzzleState(chosen);
@@ -73,11 +73,24 @@
   }
 
   onMount(async () => {
-    if (!supabase) return;
-    const { data } = await supabase.from('puzzles').select('*');
-    if (data && data.length > 0) {
-      allPuzzles = data;
-      pickNextPuzzle();
+    try {
+      const res = await fetch('/puzzles.json');
+      if (res.ok) {
+        const localPuzzles: PuzzleData[] = await res.json();
+        if (localPuzzles.length > 0) {
+          allPuzzles = localPuzzles;
+          pickNextPuzzle();
+          return;
+        }
+      }
+    } catch {}
+
+    if (supabase) {
+      const { data } = await supabase.from('puzzles').select('*');
+      if (data && data.length > 0) {
+        allPuzzles = data;
+        pickNextPuzzle();
+      }
     }
   });
 
@@ -90,6 +103,7 @@
       24
     );
     ratingDelta = deltaA;
+    auth.user = { ...auth.user, puzzleRating: newRatingA };
     await supabase.from('profiles').update({ puzzle_rating: newRatingA }).eq('id', auth.user.id);
     await auth.refreshMe();
   }
