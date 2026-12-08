@@ -608,11 +608,13 @@
 
                 {#if activePt}
                   {@const leftPct = (activePt.x / 220) * 100}
+                  {@const topPct = (activePt.y / 36) * 100}
                   <div
-                    class="pointer-events-none absolute -top-6 z-20 rounded bg-[#e6e6e6] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#111111] shadow-lg whitespace-nowrap"
-                    style="left: {leftPct > 70 ? `calc(${leftPct}% - 44px)` : `calc(${leftPct}% + 8px)`}; border: 1.5px solid {card.color};"
+                    class="pointer-events-none absolute z-20 -translate-y-1/2 rounded-md bg-[#1a1a1d]/95 backdrop-blur-sm px-2 py-0.5 font-mono text-[11px] font-bold text-white shadow-xl whitespace-nowrap flex items-center gap-1.5"
+                    style="top: {topPct}%; left: {leftPct > 65 ? `calc(${leftPct}% - 58px)` : `calc(${leftPct}% + 12px)`}; border: 1px solid {card.color}55;"
                   >
-                    {activePt.val}
+                    <span class="h-1.5 w-1.5 rounded-full shrink-0" style="background-color: {card.color}"></span>
+                    <span>{activePt.val}</span>
                   </div>
                 {/if}
               </div>
