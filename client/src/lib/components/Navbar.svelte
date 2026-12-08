@@ -89,19 +89,18 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="flex items-center gap-3 rounded-md px-3 py-1.5 text-[17px] font-medium transition whitespace-nowrap {active
-              ? 'bg-[#181818] text-white font-semibold'
-              : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
+            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818] hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {active
+              ? 'bg-[#181818] text-white'
+              : 'text-neutral-200'}"
             title={collapsed ? item.label : undefined}
           >
             <Icon
-              class="w-[21px] h-[21px] shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
-              strokeWidth={active ? 2.2 : 1.9}
+              class="w-5 h-5 shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
+              strokeWidth={active ? 2.1 : 1.9}
               fill="none"
             />
-            {#if !collapsed}
-              <span>{item.label}</span>
-            {/if}
+            <span class="truncate">{item.label}</span>
+            <span></span>
           </a>
         {/each}
 
@@ -110,18 +109,18 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="flex items-center gap-3 rounded-md px-3 py-1.5 text-[17px] font-medium transition whitespace-nowrap {profileActive
-              ? 'bg-[#181818] text-white font-semibold'
-              : 'text-neutral-200 hover:bg-[#151515] hover:text-white'}"
+            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818] hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {profileActive
+              ? 'bg-[#181818] text-white'
+              : 'text-neutral-200'}"
+            title={collapsed ? 'Profile' : undefined}
           >
             <User
-              class="w-[21px] h-[21px] shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
-              strokeWidth={profileActive ? 2.2 : 1.9}
+              class="w-5 h-5 shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
+              strokeWidth={profileActive ? 2.1 : 1.9}
               fill="none"
             />
-            {#if !collapsed}
-              <span>Profile</span>
-            {/if}
+            <span class="truncate">Profile</span>
+            <span></span>
           </a>
         {/if}
 
@@ -129,24 +128,18 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:flex items-center justify-between rounded-md px-3 py-1.5 text-[17px] font-medium text-neutral-200 hover:bg-[#151515] hover:text-white transition cursor-pointer"
+          class="hidden md:grid group/nav-item relative w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-left text-[15px] font-medium leading-tight text-neutral-200 transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818] hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none cursor-pointer"
           title="Toggle sound"
         >
-          <span class="flex items-center gap-3">
-            {#if prefs.soundEnabled}
-              <Volume2 class="w-[21px] h-[21px] shrink-0 text-neutral-300" strokeWidth={1.9} />
-            {:else}
-              <VolumeX class="w-[21px] h-[21px] shrink-0 text-neutral-500" strokeWidth={1.9} />
-            {/if}
-            {#if !collapsed}
-              <span>Sound</span>
-            {/if}
-          </span>
-          {#if !collapsed}
-            <span class="text-[13px] font-semibold px-2 py-0.5 rounded bg-white/[0.06] text-neutral-400">
-              {prefs.soundEnabled ? 'ON' : 'OFF'}
-            </span>
+          {#if prefs.soundEnabled}
+            <Volume2 class="w-5 h-5 shrink-0 text-neutral-300" strokeWidth={1.9} />
+          {:else}
+            <VolumeX class="w-5 h-5 shrink-0 text-neutral-500" strokeWidth={1.9} />
           {/if}
+          <span class="truncate">Sound</span>
+          <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white/[0.06] text-neutral-400">
+            {prefs.soundEnabled ? 'ON' : 'OFF'}
+          </span>
         </button>
       </nav>
     </div>
