@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { supabase } from '#lib/supabase';
+  import { auth } from '#lib/stores/auth.svelte';
   import { Trophy } from 'lucide-svelte';
 
   interface PlayerRow {
@@ -16,6 +17,20 @@
   let category = $state<'blitz' | 'bullet' | 'rapid' | 'puzzle'>('blitz');
   let players = $state<PlayerRow[]>([]);
   let loading = $state(true);
+
+  function playerAvatar(player: PlayerRow): string {
+    if (auth.user?.id === player.id) return auth.avatarSrc;
+    if (typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(`alyxia_profile_custom_${player.id}`);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.avatarImage) return parsed.avatarImage;
+        }
+      } catch {}
+    }
+    return '/starter-avatar.webp';
+  }
 
   async function loadLeaderboard(cat: typeof category) {
     category = cat;
@@ -108,12 +123,11 @@
               >
                 #{idx + 1}
               </span>
-              <div
-                class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
-                style="background-color: {player.avatar_color}"
-              >
-                {player.username[0].toUpperCase()}
-              </div>
+              <img
+                src={playerAvatar(player)}
+                alt={player.username}
+                class="h-8 w-8 rounded-full object-cover bg-[#181818] shrink-0"
+              />
               <span class="font-semibold text-white truncate">{player.username}</span>
             </div>
 
