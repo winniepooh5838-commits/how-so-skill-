@@ -97,6 +97,7 @@
             <Icon
               class="w-4 h-4 shrink-0 {active ? 'text-white' : 'text-neutral-300'}"
               strokeWidth={active ? 2.2 : 1.9}
+              fill={active ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>{item.label}</span>
@@ -116,6 +117,7 @@
             <User
               class="w-4 h-4 shrink-0 {profileActive ? 'text-white' : 'text-neutral-300'}"
               strokeWidth={profileActive ? 2.2 : 1.9}
+              fill={profileActive ? 'currentColor' : 'none'}
             />
             {#if !collapsed}
               <span>Profile</span>
