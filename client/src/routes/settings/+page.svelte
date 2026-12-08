@@ -110,7 +110,7 @@
         <h1 class="text-base font-bold text-white">Account details</h1>
 
         {#if !auth.user}
-          <div class="rounded-xl bg-[#111111]/75 backdrop-blur-md border border-white/[0.08] p-4 flex items-center justify-between">
+          <div class="rounded-xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.08] p-4 flex items-center justify-between">
             <span class="text-sm text-neutral-300">Sign in to manage your account details.</span>
             <a href="/auth" class="btn-primary rounded-lg px-4 py-2 text-xs font-bold">Sign In</a>
           </div>
@@ -125,7 +125,7 @@
                   bind:value={usernameDraft}
                   minlength="3"
                   maxlength="20"
-                  class="flex-1 rounded-xl bg-[#0e0e0e]/75 border border-[#ebbbff] px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                  class="flex-1 rounded-xl bg-[#0e0e0e]/55 border border-[#ebbbff] px-3.5 py-2.5 text-sm text-white focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -137,13 +137,13 @@
                 <button
                   type="button"
                   onclick={() => (editingField = null)}
-                  class="rounded-xl bg-[#181818]/75 px-3.5 py-2.5 text-xs font-medium text-neutral-300 hover:text-white cursor-pointer"
+                  class="rounded-xl bg-[#181818]/55 px-3.5 py-2.5 text-xs font-medium text-neutral-300 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
               </form>
             {:else}
-              <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] px-3.5 py-2.5">
+              <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] px-3.5 py-2.5">
                 <span class="text-sm text-neutral-100">@{auth.user.username.toLowerCase()}</span>
                 <button
                   type="button"
@@ -167,7 +167,7 @@
                 </span>
               {/if}
             </div>
-            <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] px-3.5 py-2.5">
+            <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] px-3.5 py-2.5">
               <span class="text-sm text-neutral-100">{maskedEmail}</span>
             </div>
           </div>
@@ -182,7 +182,7 @@
                   bind:value={passwordDraft}
                   minlength="6"
                   placeholder="Enter new password (min 6 chars)"
-                  class="flex-1 rounded-xl bg-[#0e0e0e]/75 border border-[#ebbbff] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none"
+                  class="flex-1 rounded-xl bg-[#0e0e0e]/55 border border-[#ebbbff] px-3.5 py-2.5 text-sm text-white placeholder:text-neutral-500 focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -194,13 +194,13 @@
                 <button
                   type="button"
                   onclick={() => (editingField = null)}
-                  class="rounded-xl bg-[#181818]/75 px-3.5 py-2.5 text-xs font-medium text-neutral-300 hover:text-white cursor-pointer"
+                  class="rounded-xl bg-[#181818]/55 px-3.5 py-2.5 text-xs font-medium text-neutral-300 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
               </form>
             {:else}
-              <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] px-3.5 py-2.5">
+              <div class="flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] px-3.5 py-2.5">
                 <span class="text-sm tracking-widest text-neutral-100">••••••••••••</span>
                 <button
                   type="button"
@@ -237,7 +237,7 @@
                 <button
                   type="button"
                   onclick={() => (confirmDelete = false)}
-                  class="rounded-lg bg-[#181818]/75 px-3 py-2 text-xs text-neutral-300 hover:text-white cursor-pointer"
+                  class="rounded-lg bg-[#181818]/55 px-3 py-2 text-xs text-neutral-300 hover:text-white cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -272,7 +272,7 @@
               bind:value={passwordDraft}
               minlength="6"
               placeholder="Minimum 6 characters"
-              class="w-full rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] px-3.5 py-2.5 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
+              class="w-full rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] px-3.5 py-2.5 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
             />
           </div>
           <button
@@ -299,7 +299,7 @@
               onclick={() => prefs.setTheme(theme.id)}
               class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition cursor-pointer {selected
                 ? 'bg-[#1a1a1a] text-white border border-[#ebbbff]/50'
-                : 'bg-[#0e0e0e]/75 border border-white/[0.08] text-neutral-300 hover:bg-[#161616]/80 backdrop-blur-md'}"
+                : 'bg-[#0e0e0e]/55 border border-white/[0.08] text-neutral-300 hover:bg-[#161616]/60 backdrop-blur-md'}"
             >
               <span class="flex items-center gap-2.5">
                 <span class="flex h-4 w-4 overflow-hidden rounded border border-white/10">
@@ -321,7 +321,7 @@
         <button
           type="button"
           onclick={() => prefs.toggleCoordinates()}
-          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] hover:bg-[#161616]/80 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
         >
           <span>Board Coordinates</span>
           <span class="font-semibold {prefs.showCoordinates ? 'text-[#ebbbff]' : 'text-neutral-500'}">
@@ -332,7 +332,7 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/75 border border-white/[0.08] hover:bg-[#161616]/80 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          class="w-full flex items-center justify-between rounded-xl bg-[#0e0e0e]/55 border border-white/[0.08] hover:bg-[#161616]/60 backdrop-blur-md px-3.5 py-2.5 text-xs font-medium text-neutral-200 transition cursor-pointer"
         >
           <span>Sound Effects</span>
           <span class="font-semibold {prefs.soundEnabled ? 'text-[#ebbbff]' : 'text-neutral-500'}">

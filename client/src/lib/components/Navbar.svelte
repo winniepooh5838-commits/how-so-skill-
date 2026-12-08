@@ -57,7 +57,7 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="relative z-10 group flex md:flex-col justify-between bg-[#111111]/75 backdrop-blur-md border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="relative z-10 group flex md:flex-col justify-between bg-[#111111]/55 backdrop-blur-md border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[86px]'
     : 'md:w-[290px]'}"
 >
@@ -89,8 +89,8 @@
           {@const Icon = item.icon}
           <a
             href={item.href}
-            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/75 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {active
-              ? 'bg-[#181818]/75 text-white'
+            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/55 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {active
+              ? 'bg-[#181818]/55 text-white'
               : 'text-neutral-200'}"
             title={collapsed ? item.label : undefined}
           >
@@ -109,8 +109,8 @@
           {@const profileActive = page.url.pathname.startsWith('/profile')}
           <a
             href={`/profile/${auth.user.username}`}
-            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/75 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {profileActive
-              ? 'bg-[#181818]/75 text-white'
+            class="group/nav-item relative grid w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-[15px] font-medium leading-tight no-underline transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/55 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none whitespace-nowrap {profileActive
+              ? 'bg-[#181818]/55 text-white'
               : 'text-neutral-200'}"
             title={collapsed ? 'Profile' : undefined}
           >
@@ -128,7 +128,7 @@
         <button
           type="button"
           onclick={() => prefs.toggleSound()}
-          class="hidden md:grid group/nav-item relative w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-left text-[15px] font-medium leading-tight text-neutral-200 transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/75 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none cursor-pointer"
+          class="hidden md:grid group/nav-item relative w-full grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-x-3 overflow-hidden rounded-md px-2 py-2 text-left text-[15px] font-medium leading-tight text-neutral-200 transition-[padding,column-gap,background-color] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:bg-[#181818]/55 hover:text-white focus-visible:ring-2 focus-visible:ring-[#ebbbff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111111] group-data-[collapsible=icon]:grid-cols-[1.25rem_0_0] group-data-[collapsible=icon]:gap-x-0 group-data-[collapsible=icon]:px-3.5 motion-reduce:transition-none cursor-pointer"
           title="Toggle sound"
         >
           {#if prefs.soundEnabled}
@@ -149,7 +149,7 @@
   <div bind:this={userMenuEl} class="relative hidden md:flex flex-col px-2.5 pb-3 pt-2">
     {#if auth.user}
       {#if userMenuOpen}
-        <div class="absolute bottom-full left-3 mb-1.5 z-40 w-[192px] rounded-lg bg-[#111111]/75 backdrop-blur-md border border-white/[0.12] shadow-2xl overflow-hidden">
+        <div class="absolute bottom-full left-3 mb-1.5 z-40 w-[192px] rounded-lg bg-[#111111]/55 backdrop-blur-md border border-white/[0.12] shadow-2xl overflow-hidden">
           <div class="p-1">
             <a
               href={`/profile/${auth.user.username}`}
@@ -196,12 +196,12 @@
       <button
         type="button"
         onclick={() => (userMenuOpen = !userMenuOpen)}
-        class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818]/75 transition text-left cursor-pointer"
+        class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818]/55 transition text-left cursor-pointer"
       >
         <img
           src={auth.avatarSrc}
           alt={auth.user.username}
-          class="h-8 w-8 rounded-full object-cover bg-[#181818]/75 shrink-0"
+          class="h-8 w-8 rounded-full object-cover bg-[#181818]/55 shrink-0"
         />
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
@@ -213,9 +213,9 @@
     {:else}
       <a
         href="/auth"
-        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818]/75 transition text-left"
+        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818]/55 transition text-left"
       >
-        <div class="h-8 w-8 rounded-full bg-[#181818]/75 border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
+        <div class="h-8 w-8 rounded-full bg-[#181818]/55 border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
           <LogIn class="w-4 h-4" />
         </div>
         {#if !collapsed}

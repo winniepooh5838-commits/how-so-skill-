@@ -596,9 +596,9 @@
   <!-- Left Column: Chessboard (Preview in Lobby, Live in Game) -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111]/75 backdrop-blur-md px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111]/55 backdrop-blur-md px-3.5 py-2">
       <div class="flex items-center gap-2.5">
-        <div class="h-7 w-7 rounded-md bg-[#181818]/75 flex items-center justify-center shrink-0">
+        <div class="h-7 w-7 rounded-md bg-[#181818]/55 flex items-center justify-center shrink-0">
           <User class="w-4 h-4 text-neutral-400" />
         </div>
         <div>
@@ -628,12 +628,12 @@
     />
 
     <!-- Bottom Player Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111]/75 backdrop-blur-md px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111]/55 backdrop-blur-md px-3.5 py-2">
       <div class="flex items-center gap-2.5">
         <img
           src={auth.avatarSrc}
           alt={auth.displayName}
-          class="h-7 w-7 rounded-md object-cover bg-[#181818]/75 shrink-0"
+          class="h-7 w-7 rounded-md object-cover bg-[#181818]/55 shrink-0"
         />
         <div>
           {#if lobbyState === 'playing'}
@@ -655,10 +655,10 @@
   </div>
 
   <!-- Right Column: Chess.com-style Tabbed Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111]/75 backdrop-blur-md overflow-hidden h-[660px]">
+  <div class="flex flex-col rounded-xl bg-[#111111]/55 backdrop-blur-md overflow-hidden h-[660px]">
     {#if lobbyState !== 'playing'}
       <!-- 3-Tab Header -->
-      <div class="p-1.5 bg-[#0e0e0e]/75">
+      <div class="p-1.5 bg-[#0e0e0e]/55">
         <div class="grid grid-cols-3 gap-1">
           <button
             type="button"
@@ -724,7 +724,7 @@
                   type="button"
                   disabled={!isSupabaseConfigured}
                   onclick={createChallenge}
-                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/75 hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/55 hover:bg-[#222222] disabled:opacity-40 py-3 text-sm font-semibold text-neutral-200 transition cursor-pointer"
                 >
                   <Handshake class="w-4 h-4 text-white" />
                   <span>Play a Friend</span>
@@ -732,7 +732,7 @@
 
                 <a
                   href="/play/bot"
-                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/55 hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
                   <Bot class="w-4 h-4 text-white" />
                   <span>Play vs. Bots</span>
@@ -740,14 +740,14 @@
 
                 <a
                   href="/leaderboard"
-                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
+                  class="w-full flex items-center justify-center gap-2.5 rounded-lg bg-[#181818]/55 hover:bg-[#222222] py-3 text-sm font-semibold text-neutral-200 transition"
                 >
                   <Trophy class="w-4 h-4 text-white" />
                   <span>Leaderboard</span>
                 </a>
               </div>
             {:else if lobbyState === 'searching'}
-              <div class="rounded-xl bg-[#181818]/75 p-5 text-center space-y-3">
+              <div class="rounded-xl bg-[#181818]/55 p-5 text-center space-y-3">
                 <div class="text-sm font-bold text-white animate-pulse">
                   Searching for a {selectedTimeControl} opponent...
                 </div>
@@ -761,7 +761,7 @@
                 </button>
               </div>
             {:else if lobbyState === 'waiting_challenge'}
-              <div class="rounded-xl bg-[#181818]/75 p-4 space-y-3">
+              <div class="rounded-xl bg-[#181818]/55 p-4 space-y-3">
                 <div class="text-xs font-bold text-white">Share this invite link:</div>
                 <div class="flex items-center gap-2">
                   <input
@@ -803,7 +803,7 @@
               {#each recentGames as g}
                 <a
                   href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
-                  class="flex items-center justify-between rounded-lg bg-[#181818]/75 hover:bg-[#222222] px-3 py-2.5 text-xs transition"
+                  class="flex items-center justify-between rounded-lg bg-[#181818]/55 hover:bg-[#222222] px-3 py-2.5 text-xs transition"
                 >
                   <span class="text-neutral-200 truncate">{g.white_name} vs {g.black_name}</span>
                   <span class="font-mono text-[#ebbbff] shrink-0 ml-2">{g.result}</span>
@@ -819,7 +819,7 @@
               {#each topPlayers as p}
                 <a
                   href={`/profile/${p.username}`}
-                  class="flex items-center justify-between rounded-lg bg-[#181818]/75 hover:bg-[#222222] px-3 py-2.5 text-xs transition"
+                  class="flex items-center justify-between rounded-lg bg-[#181818]/55 hover:bg-[#222222] px-3 py-2.5 text-xs transition"
                 >
                   <span class="font-semibold text-white">{p.username}</span>
                   <span class="font-mono text-[#ebbbff]">{p.blitz_rating}</span>
@@ -849,7 +849,7 @@
                   incomingDrawOffer = false;
                   void gameChannel?.send({ type: 'broadcast', event: 'draw_decline', payload: {} });
                 }}
-                class="rounded bg-[#181818]/75 px-3 py-1 text-xs font-semibold text-white cursor-pointer"
+                class="rounded bg-[#181818]/55 px-3 py-1 text-xs font-semibold text-white cursor-pointer"
               >
                 Decline
               </button>
@@ -876,7 +876,7 @@
               </button>
               <a
                 href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
-                class="inline-flex items-center gap-1 rounded-lg bg-[#181818]/75 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
+                class="inline-flex items-center gap-1 rounded-lg bg-[#181818]/55 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
               >
                 <Microscope class="w-3.5 h-3.5" />
                 Analyze
@@ -887,7 +887,7 @@
                   cleanupChannels();
                   lobbyState = 'idle';
                 }}
-                class="rounded-lg bg-[#181818]/75 px-3 py-1.5 text-xs font-semibold text-stone-300 hover:bg-[#222222] cursor-pointer"
+                class="rounded-lg bg-[#181818]/55 px-3 py-1.5 text-xs font-semibold text-stone-300 hover:bg-[#222222] cursor-pointer"
               >
                 Lobby
               </button>
@@ -905,7 +905,7 @@
           <button
             type="button"
             onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
           >
             <RotateCw class="w-4 h-4" />
             <span>Flip</span>
@@ -915,7 +915,7 @@
             type="button"
             disabled={Boolean(gameOver) || moveHistory.length < 2}
             onclick={() => void gameChannel?.send({ type: 'broadcast', event: 'draw_offer', payload: {} })}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/75 hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
           >
             <Handshake class="w-4 h-4" />
             <span>Draw</span>
@@ -925,7 +925,7 @@
             <button
               type="button"
               onclick={() => void broadcastAndFinish('*', 'aborted')}
-              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/75 hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
+              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-rose-500/20 py-2 text-[11px] text-stone-300 cursor-pointer"
             >
               <X class="w-4 h-4" />
               <span>Abort</span>
@@ -935,7 +935,7 @@
               type="button"
               disabled={Boolean(gameOver)}
               onclick={() => void broadcastAndFinish(yourColor === 'w' ? '0-1' : '1-0', 'resignation')}
-              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/75 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+              class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
             >
               <Flag class="w-4 h-4" />
               <span>Resign</span>

@@ -38,7 +38,7 @@
 
 {#if open}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md rounded-xl bg-[#181818]/75 border border-white/10 shadow-2xl p-6 relative">
+    <div class="w-full max-w-md rounded-xl bg-[#181818]/55 border border-white/10 shadow-2xl p-6 relative">
       <button
         type="button"
         onclick={onClose}
@@ -74,7 +74,7 @@
               type="email"
               bind:value={identifier}
               required
-              class="w-full rounded-lg bg-[#181818]/75 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818]/55 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -90,7 +90,7 @@
               required
               minlength="3"
               maxlength="20"
-              class="w-full rounded-lg bg-[#181818]/75 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818]/55 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
               placeholder="grandmaster_99"
             />
           </div>
@@ -103,7 +103,7 @@
               type="email"
               bind:value={email}
               required
-              class="w-full rounded-lg bg-[#181818]/75 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
+              class="w-full rounded-lg bg-[#181818]/55 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
               placeholder="you@example.com"
             />
           </div>
@@ -119,7 +119,7 @@
             bind:value={password}
             required
             minlength="6"
-            class="w-full rounded-lg bg-[#181818]/75 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
+            class="w-full rounded-lg bg-[#181818]/55 border border-white/10 px-3 py-2 text-sm text-white focus:border-[#ebbbff] focus:outline-none"
             placeholder="••••••••"
           />
         </div>

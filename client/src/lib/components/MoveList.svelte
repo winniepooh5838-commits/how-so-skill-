@@ -22,7 +22,7 @@
   });
 </script>
 
-<div class="flex-1 overflow-y-auto bg-[#161616]/80 backdrop-blur-md rounded-xl p-2.5 text-sm font-mono">
+<div class="flex-1 overflow-y-auto bg-[#161616]/60 backdrop-blur-md rounded-xl p-2.5 text-sm font-mono">
   {#if pairs.length === 0}
     <div class="py-8 text-center text-xs text-stone-500">No moves yet</div>
   {:else}

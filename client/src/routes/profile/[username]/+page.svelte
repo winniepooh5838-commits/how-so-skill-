@@ -401,11 +401,11 @@
 
 <div class="mx-auto max-w-[1040px] space-y-6 pb-10">
   {#if error}
-    <div class="rounded-2xl bg-[#111111]/75 backdrop-blur-md border border-white/[0.08] p-8 text-center text-neutral-400">
+    <div class="rounded-2xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.08] p-8 text-center text-neutral-400">
       {error}
     </div>
   {:else if loading || !user}
-    <div class="rounded-2xl bg-[#111111]/75 backdrop-blur-md border border-white/[0.08] p-8 text-center text-neutral-400">
+    <div class="rounded-2xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.08] p-8 text-center text-neutral-400">
       Loading profile...
     </div>
   {:else}
@@ -423,7 +423,7 @@
             <img
               src={custom.avatarImage || '/starter-avatar.webp'}
               alt={custom.displayName || user.username}
-              class="h-24 w-24 rounded-full object-cover bg-[#181818]/75 ring-4 ring-[#0a0a0a]"
+              class="h-24 w-24 rounded-full object-cover bg-[#181818]/55 ring-4 ring-[#0a0a0a]"
             />
             {#if isOwnProfile}
               <input
@@ -455,7 +455,7 @@
               <button
                 type="button"
                 onclick={openCustomizeModal}
-                class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#181818]/75 hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+                class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#181818]/55 hover:bg-[#262626] px-3.5 text-[13px] font-medium text-neutral-100 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
               >
                 <Palette class="w-4 h-4 text-neutral-200" />
                 <span>Customize profile</span>
@@ -465,7 +465,7 @@
               <button
                 type="button"
                 onclick={() => (moreMenuOpen = !moreMenuOpen)}
-                class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#181818]/55 hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
                 title="More options"
                 aria-expanded={moreMenuOpen}
               >
@@ -473,7 +473,7 @@
               </button>
 
               {#if moreMenuOpen}
-                <div class="absolute right-0 top-full mt-1.5 z-30 w-40 rounded-lg bg-[#111111]/75 backdrop-blur-md border border-white/[0.12] p-1 shadow-2xl">
+                <div class="absolute right-0 top-full mt-1.5 z-30 w-40 rounded-lg bg-[#111111]/55 backdrop-blur-md border border-white/[0.12] p-1 shadow-2xl">
                   <button
                     type="button"
                     onclick={copyProfileLink}
@@ -562,7 +562,7 @@
             {@const CardIcon = card.icon}
             {@const spark = buildSparkline(getSeriesForCategory(card.key as 'bullet' | 'blitz' | 'rapid' | 'puzzle', card.rating, user.id))}
             {@const activePt = hoveredSpark?.key === card.key ? spark.pts[hoveredSpark.idx] : null}
-            <div class="rounded-xl bg-[#141414]/75 backdrop-blur-md p-4 space-y-3">
+            <div class="rounded-xl bg-[#141414]/55 backdrop-blur-md p-4 space-y-3">
               <div class="flex items-center gap-3">
                 <CardIcon class="w-6 h-6 shrink-0" style="color: {card.color}" />
                 <div>
@@ -622,7 +622,7 @@
         </div>
 
         <!-- Chess.com-style Game History Table -->
-        <div class="rounded-xl bg-[#141414]/75 backdrop-blur-md overflow-hidden">
+        <div class="rounded-xl bg-[#141414]/55 backdrop-blur-md overflow-hidden">
           <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
             <h2 class="text-sm font-bold text-white">
               Game History <span class="text-neutral-400 font-normal">({games.length})</span>
@@ -728,7 +728,7 @@
           {/if}
         </div>
       {:else if activeTab === 'games'}
-        <div class="rounded-xl bg-[#141414]/75 backdrop-blur-md overflow-hidden">
+        <div class="rounded-xl bg-[#141414]/55 backdrop-blur-md overflow-hidden">
           <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
             <h2 class="text-sm font-bold text-white">
               All Recorded Games <span class="text-neutral-400 font-normal">({games.length})</span>
@@ -840,7 +840,7 @@
             { label: 'Rapid', value: user.rapid_rating, desc: '10+ minute classical thinking' },
             { label: 'Puzzles', value: user.puzzle_rating, desc: 'Tactical calculation rating' }
           ] as row}
-            <div class="rounded-xl bg-[#111111]/75 backdrop-blur-md border border-white/[0.06] p-4 flex items-center justify-between">
+            <div class="rounded-xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.06] p-4 flex items-center justify-between">
               <div>
                 <div class="text-sm font-bold text-white">{row.label}</div>
                 <div class="text-xs text-neutral-400">{row.desc}</div>
@@ -856,7 +856,7 @@
 
 {#if editOpen && user}
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#111111]/75 backdrop-blur-md border border-white/[0.08] p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.08] p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <!-- Header -->
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2 text-sm font-bold text-white">
@@ -880,7 +880,7 @@
             <img
               src={draftAvatarImage || '/starter-avatar.webp'}
               alt={draftDisplayName || user.username}
-              class="h-14 w-14 rounded-full object-cover bg-[#181818]/75 ring-4 ring-[#0b0b0b]"
+              class="h-14 w-14 rounded-full object-cover bg-[#181818]/55 ring-4 ring-[#0b0b0b]"
             />
             <button
               type="button"
