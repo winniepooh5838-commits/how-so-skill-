@@ -152,22 +152,8 @@
     </div>
   </div>
 
-  <!-- Bottom Section (compact pills + profile row) -->
-  <div bind:this={userMenuEl} class="relative hidden md:flex flex-col gap-2.5 px-3 pb-3.5 pt-2.5">
-    {#if auth.user && !collapsed}
-      <div class="flex items-center gap-2 px-1">
-        <span class="inline-flex items-center gap-1.5 rounded-lg bg-[#181818] px-3 py-1.5 text-[16px] font-semibold text-white">
-          <span class="text-[#ebbbff]">⚡</span>
-          <span>{auth.user.blitzRating}</span>
-        </span>
-        <a
-          href="/settings"
-          class="inline-flex items-center rounded-lg bg-[#181818] hover:bg-[#222222] px-3 py-1.5 text-[16px] font-medium text-neutral-200 hover:text-white transition"
-        >
-          Settings
-        </a>
-      </div>
-    {/if}
+  <!-- Bottom Section (compact profile row) -->
+  <div bind:this={userMenuEl} class="relative hidden md:flex flex-col px-2.5 pb-3 pt-2">
     {#if auth.user}
       {#if userMenuOpen}
         <div class="absolute bottom-full left-3 mb-1.5 z-40 w-[192px] rounded-lg bg-[#111111] border border-white/[0.12] shadow-2xl overflow-hidden">
@@ -217,33 +203,33 @@
       <button
         type="button"
         onclick={() => (userMenuOpen = !userMenuOpen)}
-        class="w-full flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
+        class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
       >
         <div
-          class="h-[43px] w-[43px] rounded-full flex items-center justify-center text-[16px] font-bold text-[#0a0a0a] shrink-0"
+          class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
           style="background-color: {auth.user.avatarColor}"
         >
           {auth.user.username[0].toUpperCase()}
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
-            <div class="text-[17px] font-semibold text-white truncate">{auth.user.username}</div>
-            <div class="text-[14px] text-neutral-500 truncate">@{auth.user.username.toLowerCase()}</div>
+            <div class="text-[13px] font-semibold text-white truncate">{auth.user.username}</div>
+            <div class="text-[11px] text-neutral-500 truncate">@{auth.user.username.toLowerCase()}</div>
           </div>
         {/if}
       </button>
     {:else}
       <a
         href="/auth"
-        class="flex items-center gap-3 px-2.5 py-2 rounded-lg hover:bg-[#181818] transition text-left"
+        class="flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left"
       >
-        <div class="h-[43px] w-[43px] rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
-          <LogIn class="w-[21px] h-[21px]" />
+        <div class="h-8 w-8 rounded-full bg-[#181818] border border-white/10 flex items-center justify-center text-neutral-300 shrink-0">
+          <LogIn class="w-4 h-4" />
         </div>
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
-            <div class="text-[17px] font-semibold text-white">Sign In</div>
-            <div class="text-[14px] text-neutral-500 truncate">@{auth.guestName.toLowerCase()}</div>
+            <div class="text-[13px] font-semibold text-white">Sign In</div>
+            <div class="text-[11px] text-neutral-500 truncate">@{auth.guestName.toLowerCase()}</div>
           </div>
         {/if}
       </a>
