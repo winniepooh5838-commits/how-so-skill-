@@ -64,6 +64,18 @@
   let loading = $state(true);
   let activeTab = $state<ProfileTab>('about');
   let copiedLink = $state(false);
+  let moreMenuOpen = $state(false);
+  let moreMenuEl = $state<HTMLDivElement | null>(null);
+
+  function handleWindowClick(e: MouseEvent) {
+    if (moreMenuOpen && moreMenuEl && !moreMenuEl.contains(e.target as Node)) {
+      moreMenuOpen = false;
+    }
+  }
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape' && moreMenuOpen) moreMenuOpen = false;
+  }
 
   // Customization state (persisted in localStorage + auth user_metadata)
   interface ProfileCustomization {
@@ -215,7 +227,10 @@
     if (typeof window === 'undefined') return;
     void navigator.clipboard.writeText(window.location.href);
     copiedLink = true;
-    setTimeout(() => (copiedLink = false), 1500);
+    setTimeout(() => {
+      copiedLink = false;
+      moreMenuOpen = false;
+    }, 900);
   }
 
   function formatShortDate(iso?: string): string {
@@ -309,6 +324,8 @@
   });
 </script>
 
+<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
+
 <div class="mx-auto max-w-[1040px] space-y-6 pb-10">
   {#if error}
     <div class="rounded-2xl bg-[#111111] border border-white/[0.08] p-8 text-center text-neutral-400">
@@ -371,18 +388,35 @@
                 <span>Customize profile</span>
               </button>
             {/if}
-            <button
-              type="button"
-              onclick={copyProfileLink}
-              class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#181818] hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
-              title="Copy profile link"
-            >
-              {#if copiedLink}
-                <Check class="w-4 h-4 text-[#ebbbff]" />
-              {:else}
+            <div bind:this={moreMenuEl} class="relative">
+              <button
+                type="button"
+                onclick={() => (moreMenuOpen = !moreMenuOpen)}
+                class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#181818] hover:bg-[#262626] text-neutral-200 hover:text-white transition-colors duration-150 focus:outline-none cursor-pointer"
+                title="More options"
+                aria-expanded={moreMenuOpen}
+              >
                 <MoreHorizontal class="w-4 h-4" />
+              </button>
+
+              {#if moreMenuOpen}
+                <div class="absolute right-0 top-full mt-1.5 z-30 w-40 rounded-lg bg-[#111111] border border-white/[0.12] p-1 shadow-2xl">
+                  <button
+                    type="button"
+                    onclick={copyProfileLink}
+                    class="w-full flex items-center gap-2.5 rounded px-2.5 py-1.5 text-[13px] font-medium text-neutral-100 hover:bg-[#1e1e1e] transition text-left cursor-pointer"
+                  >
+                    {#if copiedLink}
+                      <Check class="w-4 h-4 text-[#ebbbff] shrink-0" />
+                      <span>Copied!</span>
+                    {:else}
+                      <Copy class="w-4 h-4 text-neutral-300 shrink-0" />
+                      <span>Copy link</span>
+                    {/if}
+                  </button>
+                </div>
               {/if}
-            </button>
+            </div>
           </div>
         </div>
 
