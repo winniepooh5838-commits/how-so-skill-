@@ -39,6 +39,18 @@ export const BOARD_THEMES: BoardTheme[] = [
   }
 ];
 
+export type PieceStyleId = 'neo' | 'pixelart';
+
+export interface PieceStyle {
+  id: PieceStyleId;
+  name: string;
+}
+
+export const PIECE_STYLES: PieceStyle[] = [
+  { id: 'neo', name: 'Neo' },
+  { id: 'pixelart', name: 'Pixel Art' }
+];
+
 export interface BotProfile {
   id: string;
   name: string;

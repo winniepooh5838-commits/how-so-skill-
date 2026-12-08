@@ -2,7 +2,8 @@
   import { goto } from '$app/navigation';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
-  import { BOARD_THEMES } from '#lib/config';
+  import { BOARD_THEMES, PIECE_STYLES } from '#lib/config';
+  import ChessPiece from '#lib/components/ChessPiece.svelte';
   import { Pencil, Trash2 } from 'lucide-svelte';
 
   type SettingsTab = 'account' | 'security' | 'appearance';
@@ -312,6 +313,39 @@
               </div>
               <span class="text-[11px] font-medium truncate w-full text-center {selected ? 'text-white font-semibold' : 'text-neutral-400 group-hover:text-neutral-200'}">
                 {theme.name}
+              </span>
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h2 class="text-base font-bold text-white">Piece Style</h2>
+        <div class="grid grid-cols-4 gap-3.5 max-w-[380px]">
+          {#each PIECE_STYLES as style}
+            {@const selected = prefs.pieceStyle === style.id}
+            <button
+              type="button"
+              onclick={() => prefs.setPieceStyle(style.id)}
+              class="group flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
+              title={style.name}
+            >
+              <div
+                class="relative w-full aspect-square rounded-lg overflow-hidden grid grid-cols-2 grid-rows-2 transition-transform duration-150 group-hover:scale-[1.04] {selected
+                  ? 'ring-2 ring-[#ebbbff] ring-offset-2 ring-offset-[#0a0a0a]'
+                  : 'opacity-85 group-hover:opacity-100'}"
+              >
+                <span class="flex items-center justify-center p-1" style="background-color: {prefs.theme.light}">
+                  <ChessPiece piece="wN" style={style.id} />
+                </span>
+                <span class="flex items-center justify-center p-1" style="background-color: {prefs.theme.dark}">
+                  <ChessPiece piece="bK" style={style.id} />
+                </span>
+                <span style="background-color: {prefs.theme.dark}"></span>
+                <span style="background-color: {prefs.theme.light}"></span>
+              </div>
+              <span class="text-[11px] font-medium truncate w-full text-center {selected ? 'text-white font-semibold' : 'text-neutral-400 group-hover:text-neutral-200'}">
+                {style.name}
               </span>
             </button>
           {/each}
