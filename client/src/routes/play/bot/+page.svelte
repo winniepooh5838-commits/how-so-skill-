@@ -114,27 +114,67 @@
     else playChessSound('move', prefs.soundEnabled);
   }
 
+  function pickBeginnerMove(): { from: string; to: string; promotion?: string } | null {
+    const legal = chess.moves({ verbose: true });
+    if (legal.length === 0) return null;
+
+    // Weight captures/checks lightly so low-Elo bots still notice obvious takes sometimes
+    const weighted = legal.map((m) => {
+      let w = 1;
+      if (m.captured) w += 1.5;
+      if (m.san.includes('+')) w += 1;
+      return { move: m, w };
+    });
+
+    const total = weighted.reduce((sum, x) => sum + x.w, 0);
+    let r = Math.random() * total;
+    for (const item of weighted) {
+      r -= item.w;
+      if (r <= 0) {
+        return {
+          from: item.move.from,
+          to: item.move.to,
+          promotion: item.move.promotion || undefined
+        };
+      }
+    }
+    const last = legal[legal.length - 1];
+    return { from: last.from, to: last.to, promotion: last.promotion || undefined };
+  }
+
   async function triggerBotMove() {
     if (chess.isGameOver() || gameOverText) return;
     if (chess.turn() === playerColor) return;
 
     botThinking = true;
     try {
-      const uci = await engine.getBestMove(
-        chess.fen(),
-        selectedBot.skillLevel,
-        selectedBot.moveTimeMs
-      );
-      if (!uci || uci === '(none)' || gameOverText) {
-        botThinking = false;
-        return;
+      let moveInput: { from: string; to: string; promotion?: string } | null = null;
+
+      if (selectedBot.blunderRate && Math.random() < selectedBot.blunderRate) {
+        await new Promise((r) => setTimeout(r, 250 + Math.random() * 250));
+        if (gameOverText) return;
+        moveInput = pickBeginnerMove();
+      } else {
+        const uci = await engine.getBestMove(
+          chess.fen(),
+          selectedBot.skillLevel,
+          selectedBot.moveTimeMs,
+          {
+            depth: selectedBot.depth,
+            elo: selectedBot.useUciElo ? selectedBot.rating : undefined
+          }
+        );
+        if (!uci || uci === '(none)' || gameOverText) return;
+        moveInput = {
+          from: uci.slice(0, 2),
+          to: uci.slice(2, 4),
+          promotion: uci.slice(4) || undefined
+        };
       }
 
-      const from = uci.slice(0, 2);
-      const to = uci.slice(2, 4);
-      const promotion = uci.slice(4) || undefined;
+      if (!moveInput || gameOverText) return;
 
-      const move = chess.move({ from, to, promotion });
+      const move = chess.move(moveInput);
       if (move) {
         fen = chess.fen();
         moveHistory = [...moveHistory, move.san];

@@ -57,6 +57,9 @@ export interface BotProfile {
   rating: number;
   skillLevel: number; // Stockfish Skill Level 0-20
   moveTimeMs: number;
+  depth?: number;
+  useUciElo?: boolean;
+  blunderRate?: number; // Probability (0-1) of playing a human-like non-engine move
   tagline: string;
   avatar: string;
 }
@@ -67,7 +70,9 @@ export const BOT_PROFILES: BotProfile[] = [
     name: 'Elly',
     rating: 400,
     skillLevel: 0,
-    moveTimeMs: 120,
+    moveTimeMs: 80,
+    depth: 1,
+    blunderRate: 0.65,
     tagline: 'Just learning how the pieces move.',
     avatar: '/bots/elly.png'
   },
@@ -75,8 +80,10 @@ export const BOT_PROFILES: BotProfile[] = [
     id: 'elena',
     name: 'Elena',
     rating: 800,
-    skillLevel: 3,
-    moveTimeMs: 180,
+    skillLevel: 0,
+    moveTimeMs: 120,
+    depth: 2,
+    blunderRate: 0.35,
     tagline: 'Loves aggressive pawn pushes.',
     avatar: '/bots/elena.png'
   },
@@ -84,8 +91,10 @@ export const BOT_PROFILES: BotProfile[] = [
     id: 'sven',
     name: 'Sven',
     rating: 1200,
-    skillLevel: 7,
-    moveTimeMs: 250,
+    skillLevel: 1,
+    moveTimeMs: 200,
+    depth: 4,
+    blunderRate: 0.1,
     tagline: 'Solid tactical club player.',
     avatar: '/bots/sven.png'
   },
@@ -93,8 +102,9 @@ export const BOT_PROFILES: BotProfile[] = [
     id: 'antonio',
     name: 'Antonio',
     rating: 1600,
-    skillLevel: 12,
+    skillLevel: 10,
     moveTimeMs: 400,
+    useUciElo: true,
     tagline: 'Sharp positional strategist.',
     avatar: '/bots/antonio.png'
   },
@@ -104,6 +114,7 @@ export const BOT_PROFILES: BotProfile[] = [
     rating: 2000,
     skillLevel: 16,
     moveTimeMs: 600,
+    useUciElo: true,
     tagline: 'Candidate Master precision.',
     avatar: '/bots/sophia.png'
   },

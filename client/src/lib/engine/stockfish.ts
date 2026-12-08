@@ -37,7 +37,12 @@ export class StockfishEngine {
     return this.readyPromise;
   }
 
-  async getBestMove(fen: string, skillLevel = 10, moveTimeMs = 300): Promise<string> {
+  async getBestMove(
+    fen: string,
+    skillLevel = 10,
+    moveTimeMs = 300,
+    opts?: { depth?: number; elo?: number }
+  ): Promise<string> {
     await this.init();
     if (!this.worker) throw new Error('Stockfish worker unavailable');
 
@@ -52,9 +57,21 @@ export class StockfishEngine {
 
       this.messageHandlers.add(handler);
       this.worker!.postMessage('stop');
-      this.worker!.postMessage(`setoption name Skill Level value ${Math.max(0, Math.min(20, skillLevel))}`);
+      if (opts?.elo && opts.elo >= 1320 && opts.elo <= 2850) {
+        this.worker!.postMessage('setoption name UCI_LimitStrength value true');
+        this.worker!.postMessage(`setoption name UCI_Elo value ${Math.round(opts.elo)}`);
+      } else {
+        this.worker!.postMessage('setoption name UCI_LimitStrength value false');
+        this.worker!.postMessage(
+          `setoption name Skill Level value ${Math.max(0, Math.min(20, skillLevel))}`
+        );
+      }
       this.worker!.postMessage(`position fen ${fen}`);
-      this.worker!.postMessage(`go movetime ${moveTimeMs}`);
+      if (opts?.depth) {
+        this.worker!.postMessage(`go depth ${Math.max(1, opts.depth)}`);
+      } else {
+        this.worker!.postMessage(`go movetime ${moveTimeMs}`);
+      }
     });
   }
 
@@ -98,6 +115,7 @@ export class StockfishEngine {
     };
 
     this.messageHandlers.add(handler);
+    this.worker.postMessage('setoption name UCI_LimitStrength value false');
     this.worker.postMessage('setoption name Skill Level value 20');
     this.worker.postMessage(`position fen ${fen}`);
     this.worker.postMessage(`go depth ${depth}`);
