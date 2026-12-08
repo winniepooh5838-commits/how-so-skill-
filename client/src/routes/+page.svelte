@@ -197,7 +197,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
           <thead>
-            <tr class="border-b border-[#ffffff14] text-neutral-400">
+            <tr class="text-neutral-500">
               <th class="pb-2 font-medium">Players</th>
               <th class="pb-2 font-medium">Result</th>
               <th class="pb-2 font-medium">Time</th>
@@ -205,9 +205,9 @@
               <th class="pb-2 font-medium text-right">Review</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-white/[0.05]">
+          <tbody>
             {#each recentGames as g}
-              <tr class="hover:bg-white/[0.02]">
+              <tr class="hover:bg-white/[0.04] transition">
                 <td class="py-2.5 text-neutral-200 font-medium">
                   {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
                 </td>

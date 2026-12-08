@@ -72,7 +72,7 @@
 
 <div class="mx-auto max-w-[920px] space-y-6 pb-10">
   <!-- Top Horizontal Tabs (borderless fade highlight) -->
-  <div class="flex items-center gap-1 border-b border-white/[0.08] pb-2.5 overflow-x-auto scrollbar-hidden">
+  <div class="flex items-center gap-1 pb-1 overflow-x-auto scrollbar-hidden">
     {#each [
       { id: 'account', label: 'Account' },
       { id: 'security', label: 'Security' },
@@ -218,7 +218,7 @@
 
       {#if auth.user}
         <!-- Delete Account -->
-        <section class="space-y-3 pt-4 border-t border-white/[0.08] max-w-[520px]">
+        <section class="space-y-3 pt-6 max-w-[520px]">
           <h2 class="text-base font-bold text-white">Delete account</h2>
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <p class="text-xs text-neutral-400 max-w-xs leading-relaxed">
@@ -316,7 +316,7 @@
         </div>
       </div>
 
-      <div class="space-y-2.5 pt-2 border-t border-white/[0.08]">
+      <div class="space-y-2.5 pt-4">
         <h2 class="text-base font-bold text-white">Preferences</h2>
         <button
           type="button"

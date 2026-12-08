@@ -528,7 +528,7 @@
         </div>
 
         <!-- Profile Tabs -->
-        <div class="flex items-center gap-1 border-b border-white/[0.08] pb-2.5 pt-2">
+        <div class="flex items-center gap-1 pb-1 pt-2">
           {#each [
             { id: 'about', label: 'About' },
             { id: 'games', label: 'Games' },
@@ -623,7 +623,7 @@
 
         <!-- Chess.com-style Game History Table -->
         <div class="rounded-xl bg-[#141414]/55 backdrop-blur-md overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+          <div class="px-5 pt-4 pb-2 flex items-center justify-between">
             <h2 class="text-sm font-bold text-white">
               Game History <span class="text-neutral-400 font-normal">({games.length})</span>
             </h2>
@@ -635,7 +635,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-white/[0.06] text-neutral-400">
+                  <tr class="text-neutral-500">
                     <th class="py-2.5 pl-5 pr-3 font-medium"></th>
                     <th class="py-2.5 px-3 font-medium">Players</th>
                     <th class="py-2.5 px-3 font-medium">Result</th>
@@ -644,7 +644,7 @@
                     <th class="py-2.5 pl-3 pr-5 font-medium text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-white/[0.06]">
+                <tbody>
                   {#each games.slice(0, 6) as g}
                     {@const outcome = gameOutcomeForProfile(g, user.id)}
                     <tr class="hover:bg-white/[0.02] transition">
@@ -719,7 +719,7 @@
               <button
                 type="button"
                 onclick={() => (activeTab = 'games')}
-                class="w-full py-2.5 border-t border-white/[0.06] flex items-center justify-center gap-1 text-xs font-semibold text-neutral-300 hover:bg-white/[0.03] hover:text-white transition cursor-pointer"
+                class="w-full py-2.5 bg-white/[0.03] hover:bg-white/[0.06] flex items-center justify-center gap-1 text-xs font-semibold text-neutral-300 hover:text-white transition cursor-pointer"
               >
                 <span>Show more</span>
                 <ChevronRight class="w-3.5 h-3.5" />
@@ -729,7 +729,7 @@
         </div>
       {:else if activeTab === 'games'}
         <div class="rounded-xl bg-[#141414]/55 backdrop-blur-md overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+          <div class="px-5 pt-4 pb-2 flex items-center justify-between">
             <h2 class="text-sm font-bold text-white">
               All Recorded Games <span class="text-neutral-400 font-normal">({games.length})</span>
             </h2>
@@ -740,7 +740,7 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead>
-                  <tr class="border-b border-white/[0.06] text-neutral-400">
+                  <tr class="text-neutral-500">
                     <th class="py-2.5 pl-5 pr-3 font-medium"></th>
                     <th class="py-2.5 px-3 font-medium">Players</th>
                     <th class="py-2.5 px-3 font-medium">Result</th>
@@ -749,7 +749,7 @@
                     <th class="py-2.5 pl-3 pr-5 font-medium text-right">Date</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-white/[0.06]">
+                <tbody>
                   {#each games as g}
                     {@const outcome = gameOutcomeForProfile(g, user.id)}
                     <tr class="hover:bg-white/[0.02] transition">

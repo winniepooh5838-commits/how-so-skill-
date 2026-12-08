@@ -57,7 +57,7 @@
 
 <aside
   data-collapsible={collapsed ? 'icon' : 'expanded'}
-  class="relative z-10 group flex md:flex-col justify-between bg-[#111111]/55 backdrop-blur-md border-b md:border-b-0 md:border-r border-[#ffffff14] md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
+  class="relative z-10 group flex md:flex-col justify-between bg-[#111111]/55 backdrop-blur-md md:sticky md:top-0 md:h-screen shrink-0 transition-[width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none {collapsed
     ? 'md:w-[86px]'
     : 'md:w-[290px]'}"
 >
@@ -169,7 +169,7 @@
             </a>
           </div>
 
-          <div class="border-t border-white/[0.1] p-1">
+          <div class="p-1 pt-1.5">
             <a
               href="/auth?mode=login"
               onclick={() => (userMenuOpen = false)}
