@@ -4,7 +4,7 @@
   import TimeControlDropdown from '#lib/components/TimeControlDropdown.svelte';
   import { supabase } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
-  import { Swords, Users, Bot, Puzzle, Microscope } from 'lucide-svelte';
+  import { Swords, Users, Bot, Puzzle, Microscope, Flame, Zap, Clock, ArrowRight } from 'lucide-svelte';
 
   interface RecentGame {
     id: string;
@@ -55,7 +55,7 @@
   });
 </script>
 
-<div class="mx-auto max-w-[1040px] space-y-6">
+<div class="mx-auto max-w-[1220px] space-y-6">
   <!-- Top Player Bar -->
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
@@ -65,12 +65,12 @@
         class="h-8 w-8 rounded-full object-cover bg-[#181818] shrink-0"
       />
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
-      <span class="inline-flex items-center rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
+      <span class="inline-flex items-center rounded-md bg-[#181818] px-2.5 py-1 text-xs font-mono text-neutral-300">
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
 
-    <div class="text-xs font-semibold text-neutral-300">
+    <div class="inline-flex items-center rounded-md bg-[#181818] px-2.5 py-1 text-xs font-semibold text-neutral-300">
       <span>Puzzle {auth.user?.puzzleRating ?? 1200}</span>
     </div>
   </div>
@@ -78,7 +78,7 @@
   <!-- Clean 2-Column Hero -->
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-stretch">
     <!-- Left: Play Card -->
-    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-6 space-y-6">
+    <div class="flex flex-col justify-between rounded-xl bg-[#121213] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-6 space-y-5">
       <div class="space-y-2">
         <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
           Play Chess Online
@@ -86,6 +86,31 @@
         <p class="text-sm text-neutral-400 max-w-md">
           Pick a time control to jump into a live match, invite a friend, or practice against Stockfish.
         </p>
+      </div>
+
+      <!-- Rating & Quick Time-Control Trio (eliminates empty middle void) -->
+      <div class="grid grid-cols-3 gap-3">
+        {#each [
+          { label: 'Bullet', tc: '1+0', rating: auth.user?.bulletRating ?? 1200, color: 'text-amber-400', icon: Flame },
+          { label: 'Blitz', tc: '5+0', rating: auth.user?.blitzRating ?? 1200, color: 'text-[#ebbbff]', icon: Zap },
+          { label: 'Rapid', tc: '10+0', rating: auth.user?.rapidRating ?? 1200, color: 'text-[#81b64c]', icon: Clock }
+        ] as mode}
+          {@const ModeIcon = mode.icon}
+          <button
+            type="button"
+            onclick={() => (selectedTc = mode.tc)}
+            class="rounded-lg p-3.5 text-left transition cursor-pointer {selectedTc === mode.tc
+              ? 'bg-[#1c1c20] ring-1 ring-[#ebbbff]/40'
+              : 'bg-[#171719] hover:bg-[#1b1b1e]'}"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-neutral-400">{mode.label}</span>
+              <ModeIcon class="w-4 h-4 {mode.color}" />
+            </div>
+            <div class="text-lg font-extrabold font-mono text-white mt-1">{mode.rating}</div>
+            <div class="text-[11px] font-mono text-neutral-500">{mode.tc}</div>
+          </button>
+        {/each}
       </div>
 
       <div class="space-y-3">
@@ -119,7 +144,7 @@
     </div>
 
     <!-- Right: Single Daily Puzzle Card -->
-    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-4 space-y-3">
+    <div class="flex flex-col justify-between rounded-xl bg-[#121213] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-4 space-y-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Daily Puzzle</span>
         <span class="text-xs font-mono text-neutral-400">Rating {dailyPuzzle?.rating ?? 1350}</span>
@@ -150,40 +175,55 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <a
       href="/play/bot"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="group flex items-center justify-between rounded-xl bg-[#121213] hover:bg-[#171719] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-4 transition"
     >
-      <Bot class="w-7 h-7 text-white shrink-0" />
-      <div>
-        <div class="text-sm font-bold text-white">Play Bots</div>
-        <div class="text-xs text-neutral-400">6 Stockfish personalities (400–2800)</div>
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="h-10 w-10 rounded-lg bg-[#19191c] flex items-center justify-center shrink-0">
+          <Bot class="w-5 h-5 text-[#ebbbff]" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white">Play Bots</div>
+          <div class="text-xs text-neutral-400 truncate">6 Stockfish personalities (400–2800)</div>
+        </div>
       </div>
+      <ArrowRight class="w-4 h-4 text-neutral-600 group-hover:text-white group-hover:translate-x-0.5 transition shrink-0" />
     </a>
 
     <a
       href="/puzzles"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="group flex items-center justify-between rounded-xl bg-[#121213] hover:bg-[#171719] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-4 transition"
     >
-      <Puzzle class="w-7 h-7 text-white shrink-0" />
-      <div>
-        <div class="text-sm font-bold text-white">Tactics Puzzles</div>
-        <div class="text-xs text-neutral-400">Train calculation &amp; pattern speed</div>
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="h-10 w-10 rounded-lg bg-[#19191c] flex items-center justify-center shrink-0">
+          <Puzzle class="w-5 h-5 text-[#ebbbff]" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white">Tactics Puzzles</div>
+          <div class="text-xs text-neutral-400 truncate">1,200+ curated Lichess puzzles</div>
+        </div>
       </div>
+      <ArrowRight class="w-4 h-4 text-neutral-600 group-hover:text-white group-hover:translate-x-0.5 transition shrink-0" />
     </a>
 
     <a
       href="/analysis"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="group flex items-center justify-between rounded-xl bg-[#121213] hover:bg-[#171719] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-4 transition"
     >
-      <Microscope class="w-7 h-7 text-white shrink-0" />
-      <div>
-        <div class="text-sm font-bold text-white">Analysis Board</div>
-        <div class="text-xs text-neutral-400">Stockfish 19 eval bar &amp; PGN import</div>
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="h-10 w-10 rounded-lg bg-[#19191c] flex items-center justify-center shrink-0">
+          <Microscope class="w-5 h-5 text-[#ebbbff]" />
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white">Analysis Board</div>
+          <div class="text-xs text-neutral-400 truncate">Stockfish 19 eval bar &amp; PGN import</div>
+        </div>
       </div>
+      <ArrowRight class="w-4 h-4 text-neutral-600 group-hover:text-white group-hover:translate-x-0.5 transition shrink-0" />
     </a>
   </div>
 
   <!-- Recent Games Table -->
-  <div class="rounded-xl bg-[#111111] p-5 space-y-3">
+  <div class="rounded-xl bg-[#121213] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] p-5 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold text-white">Recent Games</h2>
       <a href="/leaderboard" class="text-xs text-[#ebbbff] hover:underline">Leaderboard →</a>
@@ -211,7 +251,13 @@
                 <td class="py-2.5 text-neutral-200 font-medium">
                   {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
                 </td>
-                <td class="py-2.5 font-mono text-[#ebbbff]">{g.result}</td>
+                <td class="py-2.5 font-mono">
+                  <span class="rounded bg-[#181818] px-2 py-0.5 text-[11px] font-semibold {g.result === '1/2-1/2'
+                    ? 'text-neutral-300'
+                    : 'text-[#ebbbff]'}">
+                    {g.result}
+                  </span>
+                </td>
                 <td class="py-2.5 font-mono text-neutral-400">{g.time_control}</td>
                 <td class="py-2.5 font-mono text-neutral-400">{g.moves_count}</td>
                 <td class="py-2.5 text-right">
