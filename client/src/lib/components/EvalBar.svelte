@@ -25,7 +25,7 @@
   const whiteWinning = $derived(mate !== undefined ? mate > 0 : cp >= 0);
 </script>
 
-<div class="relative h-full w-7 overflow-hidden rounded-md bg-[#181818] flex flex-col justify-between select-none">
+<div class="relative h-full w-7 overflow-hidden rounded-md bg-[#181818]/75 flex flex-col justify-between select-none">
   {#if orientation === 'w'}
     <div class="w-full bg-[#22201d] transition-all duration-300" style="height: {100 - whitePercent}%"></div>
     <div class="w-full bg-[#f0efed] transition-all duration-300" style="height: {whitePercent}%"></div>

@@ -40,7 +40,7 @@
     onclick={() => (open = !open)}
     aria-haspopup="listbox"
     aria-expanded={open}
-    class="w-full flex items-center justify-between gap-2.5 rounded-lg bg-[#181818] hover:bg-[#222222] border border-white/[0.06] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-white transition cursor-pointer"
+    class="w-full flex items-center justify-between gap-2.5 rounded-lg bg-[#181818]/75 hover:bg-[#222222] border border-white/[0.06] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-white transition cursor-pointer"
   >
     <span class="flex items-center gap-2.5 min-w-0">
       <Clock class="w-4 h-4 text-[#ebbbff] shrink-0" />
@@ -52,7 +52,7 @@
   {#if open && !disabled}
     <div
       role="listbox"
-      class="absolute left-0 right-0 z-30 mt-1.5 rounded-xl bg-[#161616] border border-white/[0.08] p-1 shadow-2xl space-y-0.5"
+      class="absolute left-0 right-0 z-30 mt-1.5 rounded-xl bg-[#161616]/80 backdrop-blur-md border border-white/[0.08] p-1 shadow-2xl space-y-0.5"
     >
       {#each TIME_CONTROLS as tc}
         {@const isSelected = tc.value === value}

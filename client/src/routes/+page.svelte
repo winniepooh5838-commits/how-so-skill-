@@ -62,10 +62,10 @@
       <img
         src={auth.avatarSrc}
         alt={auth.displayName}
-        class="h-8 w-8 rounded-full object-cover bg-[#181818] shrink-0"
+        class="h-8 w-8 rounded-full object-cover bg-[#181818]/75 shrink-0"
       />
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
-      <span class="inline-flex items-center rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
+      <span class="inline-flex items-center rounded bg-[#181818]/75 px-2 py-0.5 text-xs font-mono text-neutral-300">
         {auth.user?.blitzRating ?? 1200}
       </span>
     </div>
@@ -78,7 +78,7 @@
   <!-- Clean 2-Column Hero -->
   <div class="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-stretch">
     <!-- Left: Play Card -->
-    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-6 space-y-6">
+    <div class="flex flex-col justify-between rounded-xl bg-[#111111]/75 backdrop-blur-md p-6 space-y-6">
       <div class="space-y-2">
         <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
           Play Chess Online
@@ -102,14 +102,14 @@
         <div class="grid grid-cols-2 gap-2">
           <a
             href="/play/online"
-            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
+            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
             <Users class="w-4 h-4 text-white" />
             <span>Play a Friend</span>
           </a>
           <a
             href="/play/bot"
-            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
+            class="flex items-center justify-center gap-2 rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-xs font-semibold text-neutral-200 transition"
           >
             <Bot class="w-4 h-4 text-white" />
             <span>Play vs. Bots</span>
@@ -119,7 +119,7 @@
     </div>
 
     <!-- Right: Single Daily Puzzle Card -->
-    <div class="flex flex-col justify-between rounded-xl bg-[#111111] p-4 space-y-3">
+    <div class="flex flex-col justify-between rounded-xl bg-[#111111]/75 backdrop-blur-md p-4 space-y-3">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Daily Puzzle</span>
         <span class="text-xs font-mono text-neutral-400">Rating {dailyPuzzle?.rating ?? 1350}</span>
@@ -138,7 +138,7 @@
         </div>
         <a
           href="/puzzles"
-          class="shrink-0 rounded-lg bg-[#181818] hover:bg-[#222222] px-3.5 py-2 text-xs font-bold text-white transition"
+          class="shrink-0 rounded-lg bg-[#181818]/75 hover:bg-[#222222] px-3.5 py-2 text-xs font-bold text-white transition"
         >
           Solve
         </a>
@@ -150,7 +150,7 @@
   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
     <a
       href="/play/bot"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111]/75 backdrop-blur-md hover:bg-[#161616]/80 backdrop-blur-md p-4 transition"
     >
       <Bot class="w-7 h-7 text-white shrink-0" />
       <div>
@@ -161,7 +161,7 @@
 
     <a
       href="/puzzles"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111]/75 backdrop-blur-md hover:bg-[#161616]/80 backdrop-blur-md p-4 transition"
     >
       <Puzzle class="w-7 h-7 text-white shrink-0" />
       <div>
@@ -172,7 +172,7 @@
 
     <a
       href="/analysis"
-      class="flex items-center gap-4 rounded-xl bg-[#111111] hover:bg-[#161616] p-4 transition"
+      class="flex items-center gap-4 rounded-xl bg-[#111111]/75 backdrop-blur-md hover:bg-[#161616]/80 backdrop-blur-md p-4 transition"
     >
       <Microscope class="w-7 h-7 text-white shrink-0" />
       <div>
@@ -183,7 +183,7 @@
   </div>
 
   <!-- Recent Games Table -->
-  <div class="rounded-xl bg-[#111111] p-5 space-y-3">
+  <div class="rounded-xl bg-[#111111]/75 backdrop-blur-md p-5 space-y-3">
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold text-white">Recent Games</h2>
       <a href="/leaderboard" class="text-xs text-[#ebbbff] hover:underline">Leaderboard →</a>

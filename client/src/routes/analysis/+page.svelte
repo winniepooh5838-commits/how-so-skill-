@@ -172,7 +172,7 @@
   <!-- Left Column: EvalBar + Board -->
   <div class="w-full max-w-[640px] mx-auto space-y-2.5">
     <!-- Top Info Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2.5">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111]/75 backdrop-blur-md px-3.5 py-2.5">
       <div class="flex items-center gap-2.5">
         <span
           class="h-4 w-4 rounded-sm shrink-0 {sideToMove === 'White'
@@ -181,7 +181,7 @@
         ></span>
         <span class="text-sm font-bold text-white">{sideToMove} to Move</span>
       </div>
-      <span class="rounded bg-[#181818] px-2.5 py-1 text-xs font-mono font-bold text-[#ebbbff]">
+      <span class="rounded bg-[#181818]/75 px-2.5 py-1 text-xs font-mono font-bold text-[#ebbbff]">
         {evalBadge}
       </span>
     </div>
@@ -202,7 +202,7 @@
     </div>
 
     <!-- Bottom Info Bar -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
+    <div class="flex items-center justify-between rounded-lg bg-[#111111]/75 backdrop-blur-md px-3.5 py-2">
       <span class="text-xs font-mono text-neutral-400">
         {moves.length === 0
           ? 'Starting Position'
@@ -211,7 +211,7 @@
       <button
         type="button"
         onclick={resetBoard}
-        class="inline-flex items-center gap-1.5 rounded-md bg-[#181818] hover:bg-[#222222] px-2.5 py-1 text-xs font-semibold text-neutral-200 transition cursor-pointer"
+        class="inline-flex items-center gap-1.5 rounded-md bg-[#181818]/75 hover:bg-[#222222] px-2.5 py-1 text-xs font-semibold text-neutral-200 transition cursor-pointer"
       >
         <RotateCcw class="w-3.5 h-3.5" />
         <span>Reset</span>
@@ -220,9 +220,9 @@
   </div>
 
   <!-- Right Column: Analysis Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111] overflow-hidden h-[660px]">
+  <div class="flex flex-col rounded-xl bg-[#111111]/75 backdrop-blur-md overflow-hidden h-[660px]">
     <!-- Header -->
-    <div class="flex items-center justify-between bg-[#161616] px-4 py-3 shrink-0">
+    <div class="flex items-center justify-between bg-[#161616]/80 backdrop-blur-md px-4 py-3 shrink-0">
       <div class="flex items-center gap-2 text-sm font-bold text-white">
         <Microscope class="w-4 h-4 text-[#ebbbff]" />
         <span>Analysis Board</span>
@@ -240,7 +240,7 @@
 
     <!-- Engine Evaluation Card -->
     <div class="px-4 pt-3 shrink-0">
-      <div class="rounded-xl bg-[#181818] p-3 space-y-1">
+      <div class="rounded-xl bg-[#181818]/75 p-3 space-y-1">
         <div class="flex items-center justify-between text-xs font-bold text-white">
           <span class="flex items-center gap-1.5">
             <Cpu class="w-3.5 h-3.5 text-[#ebbbff]" />
@@ -268,12 +268,12 @@
     </div>
 
     <!-- Bottom Controls Dock -->
-    <div class="p-4 bg-[#141414] space-y-2.5 shrink-0">
+    <div class="p-4 bg-[#141414]/75 backdrop-blur-md space-y-2.5 shrink-0">
       <div class="grid grid-cols-5 gap-1.5">
         <button
           type="button"
           onclick={() => stepTo(-1)}
-          class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
+          class="flex items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
           title="Start"
         >
           <ChevronFirst class="w-4 h-4" />
@@ -281,7 +281,7 @@
         <button
           type="button"
           onclick={() => stepTo(viewIndex - 1)}
-          class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
+          class="flex items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
           title="Previous"
         >
           <ChevronLeft class="w-4 h-4" />
@@ -289,7 +289,7 @@
         <button
           type="button"
           onclick={() => stepTo(viewIndex + 1)}
-          class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
+          class="flex items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
           title="Next"
         >
           <ChevronRight class="w-4 h-4" />
@@ -297,7 +297,7 @@
         <button
           type="button"
           onclick={() => stepTo(moves.length - 1)}
-          class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
+          class="flex items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
           title="End"
         >
           <ChevronLast class="w-4 h-4" />
@@ -305,7 +305,7 @@
         <button
           type="button"
           onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-          class="flex items-center justify-center rounded-lg bg-[#181818] hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
+          class="flex items-center justify-center rounded-lg bg-[#181818]/75 hover:bg-[#222222] py-2.5 text-neutral-300 transition cursor-pointer"
           title="Flip board"
         >
           <RotateCw class="w-4 h-4" />
