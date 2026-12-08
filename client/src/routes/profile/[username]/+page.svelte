@@ -66,6 +66,7 @@
   let copiedLink = $state(false);
   let moreMenuOpen = $state(false);
   let moreMenuEl = $state<HTMLDivElement | null>(null);
+  let hoveredSpark = $state<{ key: string; idx: number } | null>(null);
 
   function handleWindowClick(e: MouseEvent) {
     if (moreMenuOpen && moreMenuEl && !moreMenuEl.contains(e.target as Node)) {
@@ -315,19 +316,33 @@
     return currentRating !== 1200 ? [1200, currentRating] : [1200, 1200];
   }
 
-  function buildSparkline(points: number[]): { line: string; area: string } {
+  function buildSparkline(points: number[]): {
+    line: string;
+    area: string;
+    pts: { x: number; y: number; val: number }[];
+  } {
     const min = Math.min(...points);
     const max = Math.max(...points);
     const span = max - min;
-    const coords = points.map((val, idx) => {
+    const pts = points.map((val, idx) => {
       const x = points.length === 1 ? 220 : Math.round((idx / (points.length - 1)) * 220);
       const y = span === 0 ? 18 : Math.round(30 - ((val - min) / span) * 24);
-      return `${x},${y}`;
+      return { x, y, val };
     });
+    const coords = pts.map((p) => `${p.x},${p.y}`);
     return {
       line: coords.join(' '),
-      area: `${coords.join(' ')} 220,36 0,36`
+      area: `${coords.join(' ')} 220,36 0,36`,
+      pts
     };
+  }
+
+  function handleSparkMove(e: MouseEvent, key: string, count: number) {
+    if (count <= 0) return;
+    const rect = (e.currentTarget as Element).getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const idx = Math.round(ratio * (count - 1));
+    hoveredSpark = { key, idx };
   }
 
   onMount(async () => {
@@ -546,6 +561,7 @@
           ] as card}
             {@const CardIcon = card.icon}
             {@const spark = buildSparkline(getSeriesForCategory(card.key as 'bullet' | 'blitz' | 'rapid' | 'puzzle', card.rating, user.id))}
+            {@const activePt = hoveredSpark?.key === card.key ? spark.pts[hoveredSpark.idx] : null}
             <div class="rounded-xl bg-[#141414] p-4 space-y-3">
               <div class="flex items-center gap-3">
                 <CardIcon class="w-6 h-6 shrink-0" style="color: {card.color}" />
@@ -554,26 +570,52 @@
                   <div class="text-xl font-extrabold text-white leading-tight">{card.rating}</div>
                 </div>
               </div>
-              <svg viewBox="0 0 220 36" class="w-full h-9 overflow-visible" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id={`grad-${card.label}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color={card.color} stop-opacity="0.22" />
-                    <stop offset="100%" stop-color={card.color} stop-opacity="0.03" />
-                  </linearGradient>
-                </defs>
-                <polygon
-                  points={spark.area}
-                  fill={`url(#grad-${card.label})`}
-                />
-                <polyline
-                  points={spark.line}
-                  fill="none"
-                  stroke={card.color}
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              <div class="relative">
+                <svg
+                  viewBox="0 0 220 36"
+                  role="img"
+                  aria-label={`${card.label} rating history`}
+                  class="w-full h-9 overflow-visible cursor-crosshair"
+                  preserveAspectRatio="none"
+                  onmousemove={(e) => handleSparkMove(e, card.key, spark.pts.length)}
+                  onmouseleave={() => {
+                    if (hoveredSpark?.key === card.key) hoveredSpark = null;
+                  }}
+                >
+                  <defs>
+                    <linearGradient id={`grad-${card.label}`} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color={card.color} stop-opacity="0.22" />
+                      <stop offset="100%" stop-color={card.color} stop-opacity="0.03" />
+                    </linearGradient>
+                  </defs>
+                  <polygon
+                    points={spark.area}
+                    fill={`url(#grad-${card.label})`}
+                  />
+                  <polyline
+                    points={spark.line}
+                    fill="none"
+                    stroke={card.color}
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  {#if activePt}
+                    <circle cx={activePt.x} cy={activePt.y} r="7" fill={card.color} fill-opacity="0.28" />
+                    <circle cx={activePt.x} cy={activePt.y} r="3.5" fill={card.color} stroke="#ffffff" stroke-width="1.5" />
+                  {/if}
+                </svg>
+
+                {#if activePt}
+                  {@const leftPct = (activePt.x / 220) * 100}
+                  <div
+                    class="pointer-events-none absolute -top-6 z-20 rounded bg-[#e6e6e6] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[#111111] shadow-lg whitespace-nowrap"
+                    style="left: {leftPct > 70 ? `calc(${leftPct}% - 44px)` : `calc(${leftPct}% + 8px)`}; border: 1.5px solid {card.color};"
+                  >
+                    {activePt.val}
+                  </div>
+                {/if}
+              </div>
             </div>
           {/each}
         </div>
