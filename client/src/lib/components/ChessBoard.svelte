@@ -689,17 +689,17 @@
       type="button"
       aria-label="Cancel promotion"
       onclick={() => (promotionPending = null)}
-      class="absolute inset-0 z-30 bg-black/35 cursor-default"
+      class="absolute inset-0 z-30 bg-transparent cursor-default"
     ></button>
     <div
-      class="absolute z-40 flex w-[12.5%] flex-col overflow-hidden rounded-lg bg-[#141414]/95 shadow-2xl backdrop-blur-md ring-1 ring-white/15"
-      style="left: {promoPos.col * 12.5}%; {fromBottom ? 'bottom: 0;' : 'top: 0;'} height: 50%;"
+      class="absolute z-40 flex w-[12.5%] flex-col items-center justify-between py-1"
+      style="left: {promoPos.col * 12.5}%; {fromBottom ? 'bottom: 1.5%;' : 'top: 1.5%;'} height: 47%;"
     >
       {#each promoPieces as promo}
         <button
           type="button"
           onclick={() => choosePromotion(promo)}
-          class="flex h-1/4 w-full items-center justify-center p-1.5 hover:bg-[#ebbbff]/25 transition cursor-pointer"
+          class="flex h-[22%] aspect-square items-center justify-center rounded-full p-1 transition duration-150 hover:scale-115 hover:bg-white/15 cursor-pointer drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)]"
           title={`Promote to ${promo.toUpperCase()}`}
         >
           <ChessPiece piece={`${promotionPending.color}${promo.toUpperCase()}`} />

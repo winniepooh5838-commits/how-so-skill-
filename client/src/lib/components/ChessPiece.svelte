@@ -23,9 +23,9 @@
   const accent = $derived(isBlack ? '#c9c8c4' : '#6a6a65');
 </script>
 
-{#if activeStyle === 'pixelart'}
+{#if activeStyle === 'main' || activeStyle === 'pixelart'}
   <img
-    src="/pieces/{code}.png"
+    src="/{activeStyle === 'main' ? 'pieces-main' : 'pieces'}/{code}.png"
     alt={code}
     draggable="false"
     class={`${className} select-none pointer-events-none object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]`}

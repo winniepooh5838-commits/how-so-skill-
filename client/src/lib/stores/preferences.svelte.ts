@@ -2,7 +2,7 @@ import { BOARD_THEMES, PIECE_STYLES, type BoardTheme, type PieceStyleId } from '
 
 class PreferencesStore {
   themeId = $state<string>('green');
-  pieceStyle = $state<PieceStyleId>('neo');
+  pieceStyle = $state<PieceStyleId>('main');
   soundEnabled = $state<boolean>(true);
   showCoordinates = $state<boolean>(true);
 

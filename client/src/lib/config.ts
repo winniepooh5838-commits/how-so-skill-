@@ -39,7 +39,7 @@ export const BOARD_THEMES: BoardTheme[] = [
   }
 ];
 
-export type PieceStyleId = 'neo' | 'pixelart';
+export type PieceStyleId = 'main' | 'neo' | 'pixelart';
 
 export interface PieceStyle {
   id: PieceStyleId;
@@ -47,6 +47,7 @@ export interface PieceStyle {
 }
 
 export const PIECE_STYLES: PieceStyle[] = [
+  { id: 'main', name: 'Alyxia' },
   { id: 'neo', name: 'Neo' },
   { id: 'pixelart', name: 'Pixel Art' }
 ];
