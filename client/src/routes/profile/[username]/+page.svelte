@@ -70,13 +70,15 @@
     bio: string;
     bannerColor: string;
     bannerImage: string;
+    avatarImage: string;
   }
 
   let custom = $state<ProfileCustomization>({
     displayName: '',
     bio: 'Alyxia Chess Player',
     bannerColor: '',
-    bannerImage: ''
+    bannerImage: '',
+    avatarImage: ''
   });
 
   let editOpen = $state(false);
@@ -86,9 +88,11 @@
   let draftSat = $state(35);
   let draftLight = $state(12);
   let draftBannerImage = $state('');
+  let draftAvatarImage = $state('');
   let draftAvatarColor = $state('#ebbbff');
   let savingCustom = $state(false);
   let bannerFileEl = $state<HTMLInputElement | null>(null);
+  let avatarFileEl = $state<HTMLInputElement | null>(null);
 
   const AVATAR_COLORS = ['#ebbbff', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
 
@@ -109,6 +113,7 @@
     draftDisplayName = custom.displayName || user.username;
     draftBio = custom.bio || 'Alyxia Chess Player';
     draftBannerImage = custom.bannerImage || '';
+    draftAvatarImage = custom.avatarImage || '';
     draftAvatarColor = user.avatar_color;
     editOpen = true;
   }
@@ -138,6 +143,19 @@
     reader.readAsDataURL(file);
   }
 
+  function handleAvatarUpload(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        draftAvatarImage = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function saveCustomization() {
     if (!user) return;
     savingCustom = true;
@@ -146,7 +164,8 @@
       displayName: draftDisplayName.trim() || user.username,
       bio: draftBio.trim() || 'Alyxia Chess Player',
       bannerColor,
-      bannerImage: draftBannerImage
+      bannerImage: draftBannerImage,
+      avatarImage: draftAvatarImage
     };
     custom = nextCustom;
 
@@ -295,12 +314,11 @@
         <div class="flex items-end justify-between gap-4">
           <!-- Overlapping Circular Avatar with Status Dot -->
           <div class="relative shrink-0">
-            <div
-              class="h-24 w-24 rounded-full ring-4 ring-[#0a0a0a] flex items-center justify-center text-3xl font-extrabold text-[#0a0a0a]"
-              style="background-color: {user.avatar_color}"
-            >
-              {user.username[0].toUpperCase()}
-            </div>
+            <img
+              src={custom.avatarImage || '/starter-avatar.webp'}
+              alt={custom.displayName || user.username}
+              class="h-24 w-24 rounded-full object-cover bg-[#181818] ring-4 ring-[#0a0a0a]"
+            />
             <span
               class="absolute bottom-1 right-1 h-4 w-4 rounded-full bg-[#ebbbff] ring-[3px] ring-[#0a0a0a]"
               title="Online"
@@ -681,12 +699,11 @@
       <div class="rounded-xl bg-[#0b0b0b] border border-white/[0.06] overflow-hidden">
         <div class="h-20 w-full" style={previewBannerCss}></div>
         <div class="px-4 pb-3 -mt-8 flex items-end gap-3">
-          <div
-            class="h-14 w-14 rounded-full ring-4 ring-[#0b0b0b] flex items-center justify-center text-lg font-extrabold text-[#0a0a0a] shrink-0"
-            style="background-color: {draftAvatarColor}"
-          >
-            {user.username[0].toUpperCase()}
-          </div>
+          <img
+            src={draftAvatarImage || '/starter-avatar.webp'}
+            alt={draftDisplayName || user.username}
+            class="h-14 w-14 rounded-full object-cover bg-[#181818] ring-4 ring-[#0b0b0b] shrink-0"
+          />
           <div class="min-w-0 pb-0.5">
             <div class="text-sm font-bold text-white truncate">
               {draftDisplayName || user.username}
@@ -756,6 +773,36 @@
             class="w-full h-2.5 rounded-full appearance-none cursor-pointer"
             style="background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);"
           />
+        </div>
+      </div>
+
+      <!-- Avatar Image Upload / Reset -->
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-neutral-200">Avatar Icon</span>
+        <div class="flex items-center gap-1.5">
+          <input
+            bind:this={avatarFileEl}
+            type="file"
+            accept="image/*"
+            onchange={handleAvatarUpload}
+            class="hidden"
+          />
+          <button
+            type="button"
+            onclick={() => avatarFileEl?.click()}
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#1c1c1c] hover:bg-[#262626] px-2.5 py-1 text-xs font-medium text-neutral-200 transition cursor-pointer"
+          >
+            <ImagePlus class="w-3.5 h-3.5" />
+            <span>Upload</span>
+          </button>
+          <button
+            type="button"
+            onclick={() => (draftAvatarImage = '')}
+            class="rounded-lg bg-[#1c1c1c] hover:bg-[#262626] p-1.5 text-neutral-300 hover:text-white transition cursor-pointer"
+            title="Reset to starter icon"
+          >
+            <RotateCcw class="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
 

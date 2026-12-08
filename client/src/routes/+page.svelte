@@ -55,12 +55,11 @@
   <!-- Top Player Bar -->
   <div class="flex items-center justify-between">
     <div class="flex items-center gap-3">
-      <div
-        class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a]"
-        style="background-color: {auth.user?.avatarColor ?? '#ebbbff'}"
-      >
-        {auth.displayName[0].toUpperCase()}
-      </div>
+      <img
+        src={auth.avatarSrc}
+        alt={auth.displayName}
+        class="h-8 w-8 rounded-full object-cover bg-[#181818] shrink-0"
+      />
       <span class="text-sm font-semibold text-white">{auth.displayName}</span>
       <span class="inline-flex items-center rounded bg-[#181818] px-2 py-0.5 text-xs font-mono text-neutral-300">
         {auth.user?.blitzRating ?? 1200}

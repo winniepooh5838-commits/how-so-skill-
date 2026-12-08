@@ -205,12 +205,11 @@
         onclick={() => (userMenuOpen = !userMenuOpen)}
         class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-[#181818] transition text-left cursor-pointer"
       >
-        <div
-          class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
-          style="background-color: {auth.user.avatarColor}"
-        >
-          {auth.user.username[0].toUpperCase()}
-        </div>
+        <img
+          src={auth.avatarSrc}
+          alt={auth.user.username}
+          class="h-8 w-8 rounded-full object-cover bg-[#181818] shrink-0"
+        />
         {#if !collapsed}
           <div class="min-w-0 leading-tight">
             <div class="text-[13px] font-semibold text-white truncate">{auth.user.username}</div>

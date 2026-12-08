@@ -66,6 +66,19 @@ class AuthStore {
     return this.user?.username ?? this.guestName;
   }
 
+  get avatarSrc(): string {
+    if (typeof window !== 'undefined' && this.user) {
+      const raw = localStorage.getItem(`alyxia_profile_custom_${this.user.id}`);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed?.avatarImage) return parsed.avatarImage;
+        } catch {}
+      }
+    }
+    return '/starter-avatar.webp';
+  }
+
   async refreshMe() {
     if (!supabase) {
       this.loading = false;
