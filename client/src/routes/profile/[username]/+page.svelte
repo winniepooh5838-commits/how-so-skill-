@@ -13,7 +13,14 @@
     Trophy,
     Zap,
     Shield,
-    Check
+    Check,
+    Clock,
+    Flame,
+    Puzzle,
+    Plus,
+    Minus,
+    Equal,
+    ChevronRight
   } from 'lucide-svelte';
 
   interface ProfileData {
@@ -38,6 +45,8 @@
     time_control: string;
     result: string;
     termination: string;
+    moves_count?: number;
+    created_at?: string;
     pgn: string;
   }
 
@@ -64,6 +73,45 @@
     void navigator.clipboard.writeText(window.location.href);
     copiedLink = true;
     setTimeout(() => (copiedLink = false), 1500);
+  }
+
+  function formatShortDate(iso?: string): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+  }
+
+  function gameOutcomeForProfile(g: GameRow, profileId: string): 'win' | 'loss' | 'draw' {
+    if (g.result === '1/2-1/2') return 'draw';
+    const isWin =
+      (g.white_id === profileId && g.result === '1-0') ||
+      (g.black_id === profileId && g.result === '0-1');
+    return isWin ? 'win' : 'loss';
+  }
+
+  function whiteScoreLabel(result: string): string {
+    if (result === '1-0') return '1';
+    if (result === '0-1') return '0';
+    return '½';
+  }
+
+  function blackScoreLabel(result: string): string {
+    if (result === '0-1') return '1';
+    if (result === '1-0') return '0';
+    return '½';
+  }
+
+  function isRapidTc(tc: string): boolean {
+    const mins = Number(tc.split('+')[0]) || 0;
+    return mins >= 10;
+  }
+
+  function isBulletTc(tc: string): boolean {
+    const mins = Number(tc.split('+')[0]) || 0;
+    return mins < 3;
   }
 
   onMount(async () => {
@@ -221,99 +269,248 @@
     <!-- Tab Content -->
     <div class="px-4 md:px-6 space-y-6">
       {#if activeTab === 'about'}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-xl bg-[#111111] border border-white/[0.06] px-4 py-3">
-            <div class="text-[11px] text-neutral-400 uppercase tracking-wider">Bullet</div>
-            <div class="font-mono text-lg font-bold text-white mt-0.5">{user.bullet_rating}</div>
-          </div>
-          <div class="rounded-xl bg-[#111111] border border-white/[0.06] px-4 py-3">
-            <div class="text-[11px] text-neutral-400 uppercase tracking-wider">Blitz</div>
-            <div class="font-mono text-lg font-bold text-[#ebbbff] mt-0.5">{user.blitz_rating}</div>
-          </div>
-          <div class="rounded-xl bg-[#111111] border border-white/[0.06] px-4 py-3">
-            <div class="text-[11px] text-neutral-400 uppercase tracking-wider">Rapid</div>
-            <div class="font-mono text-lg font-bold text-white mt-0.5">{user.rapid_rating}</div>
-          </div>
-          <div class="rounded-xl bg-[#111111] border border-white/[0.06] px-4 py-3">
-            <div class="text-[11px] text-neutral-400 uppercase tracking-wider">Puzzle</div>
-            <div class="font-mono text-lg font-bold text-amber-300 mt-0.5">{user.puzzle_rating}</div>
-          </div>
+        <!-- Rating Sparkline Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {#each [
+            { label: 'Bullet', rating: user.bullet_rating, color: '#f59e0b', icon: Flame },
+            { label: 'Blitz', rating: user.blitz_rating, color: '#ebbbff', icon: Zap },
+            { label: 'Rapid', rating: user.rapid_rating, color: '#81b64c', icon: Clock },
+            { label: 'Puzzles', rating: user.puzzle_rating, color: '#7dd3fc', icon: Puzzle }
+          ] as card}
+            {@const CardIcon = card.icon}
+            <div class="rounded-xl bg-[#141414] p-4 space-y-3">
+              <div class="flex items-center gap-3">
+                <CardIcon class="w-6 h-6 shrink-0" style="color: {card.color}" />
+                <div>
+                  <div class="text-xs text-neutral-400 font-medium">{card.label}</div>
+                  <div class="text-xl font-extrabold text-white leading-tight">{card.rating}</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 220 36" class="w-full h-9 overflow-visible" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id={`grad-${card.label}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color={card.color} stop-opacity="0.22" />
+                    <stop offset="100%" stop-color={card.color} stop-opacity="0.03" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0 10 L220 10 L220 36 L0 36 Z"
+                  fill={`url(#grad-${card.label})`}
+                />
+                <line x1="0" y1="10" x2="220" y2="10" stroke={card.color} stroke-width="2" />
+              </svg>
+            </div>
+          {/each}
         </div>
 
-        <div class="space-y-3">
-          <h2 class="text-sm font-bold text-white">Recent Games</h2>
+        <!-- Chess.com-style Game History Table -->
+        <div class="rounded-xl bg-[#141414] overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">
+              Game History <span class="text-neutral-400 font-normal">({games.length})</span>
+            </h2>
+          </div>
+
           {#if games.length === 0}
-            <p class="text-xs text-neutral-500">No games played yet.</p>
+            <p class="px-5 py-6 text-xs text-neutral-500">No games played yet.</p>
           {:else}
-            <div class="divide-y divide-white/[0.06] rounded-xl bg-[#111111] border border-white/[0.06] overflow-hidden">
-              {#each games.slice(0, 8) as g}
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3">
-                  <div>
-                    <div class="text-sm font-semibold text-white">
-                      {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
-                    </div>
-                    <div class="text-xs text-neutral-400">
-                      {g.time_control} · {g.result} ({g.termination})
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onclick={() => navigator.clipboard.writeText(g.pgn)}
-                      class="inline-flex items-center gap-1 rounded-lg bg-white/5 hover:bg-white/10 px-2.5 py-1 text-xs text-neutral-300 cursor-pointer"
-                    >
-                      <Copy class="w-3 h-3" />
-                      PGN
-                    </button>
-                    <a
-                      href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
-                      class="inline-flex items-center gap-1 rounded-lg bg-[#ebbbff]/15 hover:bg-[#ebbbff]/25 px-2.5 py-1 text-xs font-semibold text-[#ebbbff]"
-                    >
-                      <Microscope class="w-3 h-3" />
-                      Analyze
-                    </a>
-                  </div>
-                </div>
-              {/each}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/[0.06] text-neutral-400">
+                    <th class="py-2.5 pl-5 pr-3 font-medium"></th>
+                    <th class="py-2.5 px-3 font-medium">Players</th>
+                    <th class="py-2.5 px-3 font-medium">Result</th>
+                    <th class="py-2.5 px-3 font-medium text-center">Review</th>
+                    <th class="py-2.5 px-3 font-medium text-center">Moves</th>
+                    <th class="py-2.5 pl-3 pr-5 font-medium text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06]">
+                  {#each games.slice(0, 6) as g}
+                    {@const outcome = gameOutcomeForProfile(g, user.id)}
+                    <tr class="hover:bg-white/[0.02] transition">
+                      <td class="py-3 pl-5 pr-3 whitespace-nowrap">
+                        <div class="flex flex-col items-center gap-1 w-14 text-center">
+                          {#if isRapidTc(g.time_control)}
+                            <Clock class="w-4 h-4 text-[#81b64c]" />
+                          {:else if isBulletTc(g.time_control)}
+                            <Flame class="w-4 h-4 text-amber-400" />
+                          {:else}
+                            <Zap class="w-4 h-4 text-[#ebbbff]" />
+                          {/if}
+                          <span class="text-[11px] text-neutral-400 font-mono">{g.time_control}</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3">
+                        <div class="space-y-1">
+                          <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-[2px] bg-white shrink-0"></span>
+                            <span class="font-semibold text-white">{g.white_name}</span>
+                            <span class="text-neutral-400 font-mono">({g.white_rating})</span>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-[2px] bg-neutral-600 shrink-0"></span>
+                            <span class="font-semibold text-neutral-200">{g.black_name}</span>
+                            <span class="text-neutral-400 font-mono">({g.black_rating})</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3">
+                        <div class="flex items-center gap-2.5">
+                          <div class="flex flex-col font-mono font-bold text-neutral-200 leading-tight">
+                            <span>{whiteScoreLabel(g.result)}</span>
+                            <span>{blackScoreLabel(g.result)}</span>
+                          </div>
+                          {#if outcome === 'win'}
+                            <span class="h-4 w-4 rounded-[3px] bg-[#81b64c] text-[#0a0a0a] flex items-center justify-center">
+                              <Plus class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {:else if outcome === 'loss'}
+                            <span class="h-4 w-4 rounded-[3px] bg-rose-500 text-white flex items-center justify-center">
+                              <Minus class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {:else}
+                            <span class="h-4 w-4 rounded-[3px] bg-neutral-500 text-white flex items-center justify-center">
+                              <Equal class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {/if}
+                        </div>
+                      </td>
+                      <td class="py-3 px-3 text-center">
+                        <a
+                          href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
+                          class="inline-flex items-center gap-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] px-3.5 py-1.5 text-xs font-semibold text-neutral-100 transition"
+                        >
+                          <Microscope class="w-3.5 h-3.5 text-[#ebbbff]" />
+                          <span>Review game</span>
+                        </a>
+                      </td>
+                      <td class="py-3 px-3 text-center font-mono text-neutral-300">
+                        {g.moves_count ?? '—'}
+                      </td>
+                      <td class="py-3 pl-3 pr-5 text-right text-neutral-400 whitespace-nowrap">
+                        {formatShortDate(g.created_at)}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
             </div>
+            {#if games.length > 6}
+              <button
+                type="button"
+                onclick={() => (activeTab = 'games')}
+                class="w-full py-2.5 border-t border-white/[0.06] flex items-center justify-center gap-1 text-xs font-semibold text-neutral-300 hover:bg-white/[0.03] hover:text-white transition cursor-pointer"
+              >
+                <span>Show more</span>
+                <ChevronRight class="w-3.5 h-3.5" />
+              </button>
+            {/if}
           {/if}
         </div>
       {:else if activeTab === 'games'}
-        <div class="space-y-3">
-          <h2 class="text-sm font-bold text-white">All Recorded Games ({games.length})</h2>
+        <div class="rounded-xl bg-[#141414] overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">
+              All Recorded Games <span class="text-neutral-400 font-normal">({games.length})</span>
+            </h2>
+          </div>
           {#if games.length === 0}
-            <p class="text-xs text-neutral-500">No games played yet.</p>
+            <p class="px-5 py-6 text-xs text-neutral-500">No games played yet.</p>
           {:else}
-            <div class="divide-y divide-white/[0.06] rounded-xl bg-[#111111] border border-white/[0.06] overflow-hidden">
-              {#each games as g}
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3">
-                  <div>
-                    <div class="text-sm font-semibold text-white">
-                      {g.white_name} ({g.white_rating}) vs {g.black_name} ({g.black_rating})
-                    </div>
-                    <div class="text-xs text-neutral-400">
-                      {g.time_control} · {g.result} ({g.termination})
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onclick={() => navigator.clipboard.writeText(g.pgn)}
-                      class="inline-flex items-center gap-1 rounded-lg bg-white/5 hover:bg-white/10 px-2.5 py-1 text-xs text-neutral-300 cursor-pointer"
-                    >
-                      <Copy class="w-3 h-3" />
-                      PGN
-                    </button>
-                    <a
-                      href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
-                      class="inline-flex items-center gap-1 rounded-lg bg-[#ebbbff]/15 hover:bg-[#ebbbff]/25 px-2.5 py-1 text-xs font-semibold text-[#ebbbff]"
-                    >
-                      <Microscope class="w-3 h-3" />
-                      Analyze
-                    </a>
-                  </div>
-                </div>
-              {/each}
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-white/[0.06] text-neutral-400">
+                    <th class="py-2.5 pl-5 pr-3 font-medium"></th>
+                    <th class="py-2.5 px-3 font-medium">Players</th>
+                    <th class="py-2.5 px-3 font-medium">Result</th>
+                    <th class="py-2.5 px-3 font-medium text-center">Review</th>
+                    <th class="py-2.5 px-3 font-medium text-center">Moves</th>
+                    <th class="py-2.5 pl-3 pr-5 font-medium text-right">Date</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/[0.06]">
+                  {#each games as g}
+                    {@const outcome = gameOutcomeForProfile(g, user.id)}
+                    <tr class="hover:bg-white/[0.02] transition">
+                      <td class="py-3 pl-5 pr-3 whitespace-nowrap">
+                        <div class="flex flex-col items-center gap-1 w-14 text-center">
+                          {#if isRapidTc(g.time_control)}
+                            <Clock class="w-4 h-4 text-[#81b64c]" />
+                          {:else if isBulletTc(g.time_control)}
+                            <Flame class="w-4 h-4 text-amber-400" />
+                          {:else}
+                            <Zap class="w-4 h-4 text-[#ebbbff]" />
+                          {/if}
+                          <span class="text-[11px] text-neutral-400 font-mono">{g.time_control}</span>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3">
+                        <div class="space-y-1">
+                          <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-[2px] bg-white shrink-0"></span>
+                            <span class="font-semibold text-white">{g.white_name}</span>
+                            <span class="text-neutral-400 font-mono">({g.white_rating})</span>
+                          </div>
+                          <div class="flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-[2px] bg-neutral-600 shrink-0"></span>
+                            <span class="font-semibold text-neutral-200">{g.black_name}</span>
+                            <span class="text-neutral-400 font-mono">({g.black_rating})</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3">
+                        <div class="flex items-center gap-2.5">
+                          <div class="flex flex-col font-mono font-bold text-neutral-200 leading-tight">
+                            <span>{whiteScoreLabel(g.result)}</span>
+                            <span>{blackScoreLabel(g.result)}</span>
+                          </div>
+                          {#if outcome === 'win'}
+                            <span class="h-4 w-4 rounded-[3px] bg-[#81b64c] text-[#0a0a0a] flex items-center justify-center">
+                              <Plus class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {:else if outcome === 'loss'}
+                            <span class="h-4 w-4 rounded-[3px] bg-rose-500 text-white flex items-center justify-center">
+                              <Minus class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {:else}
+                            <span class="h-4 w-4 rounded-[3px] bg-neutral-500 text-white flex items-center justify-center">
+                              <Equal class="w-3 h-3" strokeWidth={3} />
+                            </span>
+                          {/if}
+                        </div>
+                      </td>
+                      <td class="py-3 px-3 text-center">
+                        <div class="inline-flex items-center gap-1.5">
+                          <a
+                            href={`/analysis?pgn=${encodeURIComponent(g.pgn)}`}
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] px-3 py-1.5 text-xs font-semibold text-neutral-100 transition"
+                          >
+                            <Microscope class="w-3.5 h-3.5 text-[#ebbbff]" />
+                            <span>Review game</span>
+                          </a>
+                          <button
+                            type="button"
+                            onclick={() => navigator.clipboard.writeText(g.pgn)}
+                            class="inline-flex items-center rounded-lg bg-[#1e1e1e] hover:bg-[#282828] p-1.5 text-neutral-400 hover:text-white cursor-pointer"
+                            title="Copy PGN"
+                          >
+                            <Copy class="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                      <td class="py-3 px-3 text-center font-mono text-neutral-300">
+                        {g.moves_count ?? '—'}
+                      </td>
+                      <td class="py-3 pl-3 pr-5 text-right text-neutral-400 whitespace-nowrap">
+                        {formatShortDate(g.created_at)}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
             </div>
           {/if}
         </div>
