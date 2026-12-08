@@ -24,7 +24,8 @@
     Pencil,
     X,
     ImagePlus,
-    RotateCcw
+    RotateCcw,
+    Camera
   } from 'lucide-svelte';
 
   interface ProfileData {
@@ -93,6 +94,7 @@
   let savingCustom = $state(false);
   let bannerFileEl = $state<HTMLInputElement | null>(null);
   let avatarFileEl = $state<HTMLInputElement | null>(null);
+  let directAvatarFileEl = $state<HTMLInputElement | null>(null);
 
   const AVATAR_COLORS = ['#ebbbff', '#e58f2a', '#4a90e2', '#9b59b6', '#e74c3c', '#1abc9c'];
 
@@ -151,6 +153,28 @@
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         draftAvatarImage = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleDirectAvatarUpload(e: Event) {
+    if (!user) return;
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string' && user) {
+        const nextCustom: ProfileCustomization = {
+          ...custom,
+          avatarImage: reader.result
+        };
+        custom = nextCustom;
+        draftAvatarImage = reader.result;
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(`alyxia_profile_custom_${user.id}`, JSON.stringify(nextCustom));
+        }
       }
     };
     reader.readAsDataURL(file);
@@ -312,15 +336,33 @@
 
       <div class="px-4 md:px-6 -mt-12 space-y-3">
         <div class="flex items-end justify-between gap-4">
-          <!-- Overlapping Circular Avatar with Status Dot -->
+          <!-- Overlapping Circular Avatar with Hover Camera Upload & Status Dot -->
           <div class="relative shrink-0">
             <img
               src={custom.avatarImage || '/starter-avatar.webp'}
               alt={custom.displayName || user.username}
               class="h-24 w-24 rounded-full object-cover bg-[#181818] ring-4 ring-[#0a0a0a]"
             />
+            {#if isOwnProfile}
+              <input
+                bind:this={directAvatarFileEl}
+                type="file"
+                accept="image/*"
+                onchange={handleDirectAvatarUpload}
+                class="hidden"
+              />
+              <button
+                type="button"
+                onclick={() => directAvatarFileEl?.click()}
+                class="group/avatar absolute inset-0 rounded-full flex items-center justify-center bg-black/0 hover:bg-black/55 transition cursor-pointer focus:outline-none"
+                title="Change profile icon"
+                aria-label="Change profile icon"
+              >
+                <Camera class="w-7 h-7 text-white opacity-0 group-hover/avatar:opacity-100 transition" />
+              </button>
+            {/if}
             <span
-              class="absolute bottom-1 right-1 h-4 w-4 rounded-full bg-[#ebbbff] ring-[3px] ring-[#0a0a0a]"
+              class="pointer-events-none absolute bottom-1 right-1 h-4 w-4 rounded-full bg-[#ebbbff] ring-[3px] ring-[#0a0a0a]"
               title="Online"
             ></span>
           </div>
