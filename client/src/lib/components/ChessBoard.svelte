@@ -2,10 +2,18 @@
   import { Chess, type Square } from 'chess.js';
   import ChessPiece from './ChessPiece.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
+  import { unlockChessAudio } from '#lib/utils/sound';
 
   interface MovePair {
     from: string;
     to: string;
+  }
+
+  interface TrackedPiece {
+    id: number;
+    square: Square;
+    piece: string;
+    snap: boolean;
   }
 
   interface Props {
@@ -41,7 +49,8 @@
   // Right-click annotations
   let markedSquares = $state<Set<string>>(new Set());
   let arrows = $state<MovePair[]>([]);
-  let arrowStart = $state<string | null>(null);
+  let arrowStart = $state<Square | null>(null);
+  let arrowPreviewTo = $state<Square | null>(null);
 
   // Drag state
   let dragging = $state<{
@@ -51,6 +60,13 @@
     y: number;
     size: number;
   } | null>(null);
+
+  // Track recent drag-drop so it snaps without double-animating
+  let recentDragDrop: { from: Square; to: Square; ts: number } | null = null;
+  let nextPieceId = 1;
+  let trackedPieces = $state<TrackedPiece[]>([]);
+  let prevMap = new Map<string, string>();
+  let prevOrientation: 'w' | 'b' | null = null;
 
   const chess = $derived.by(() => {
     try {
@@ -81,6 +97,113 @@
     return map;
   });
 
+  // Reconcile piece IDs across FEN updates so moved pieces glide smoothly
+  $effect.pre(() => {
+    const currentMap = boardMap;
+    const currentOrient = orientation;
+    const orientationChanged = prevOrientation !== null && prevOrientation !== currentOrient;
+    prevOrientation = currentOrient;
+
+    if (prevMap.size === 0 || orientationChanged) {
+      trackedPieces = Array.from(currentMap.entries()).map(([sq, piece]) => ({
+        id: nextPieceId++,
+        square: sq as Square,
+        piece,
+        snap: true
+      }));
+      prevMap = new Map(currentMap);
+      return;
+    }
+
+    const prevBySquare = new Map(trackedPieces.map((p) => [p.square as string, p]));
+    const nextList: TrackedPiece[] = [];
+    const unmatchedNew: Array<{ sq: string; piece: string }> = [];
+    const usedOldSquares = new Set<string>();
+
+    // 1. Keep unchanged pieces on their exact square
+    for (const [sq, piece] of currentMap.entries()) {
+      const prev = prevBySquare.get(sq);
+      if (prev && prev.piece === piece) {
+        nextList.push({ id: prev.id, square: sq as Square, piece, snap: false });
+        usedOldSquares.add(sq);
+      } else {
+        unmatchedNew.push({ sq, piece });
+      }
+    }
+
+    // 2. Collect pieces that left their old square
+    const unmatchedOld: TrackedPiece[] = [];
+    for (const oldItem of trackedPieces) {
+      if (!usedOldSquares.has(oldItem.square)) {
+        unmatchedOld.push(oldItem);
+      }
+    }
+
+    // If too many squares changed at once (e.g. board reset / jump), snap all
+    if (unmatchedNew.length > 4 || unmatchedOld.length > 4) {
+      trackedPieces = Array.from(currentMap.entries()).map(([sq, piece]) => ({
+        id: nextPieceId++,
+        square: sq as Square,
+        piece,
+        snap: true
+      }));
+      prevMap = new Map(currentMap);
+      return;
+    }
+
+    const dragJustDropped =
+      recentDragDrop && Date.now() - recentDragDrop.ts < 350 ? recentDragDrop : null;
+    if (dragJustDropped) recentDragDrop = null;
+
+    // 3. Match primary move using lastMove (handles promotions too)
+    if (lastMove) {
+      const oldIdx = unmatchedOld.findIndex((o) => o.square === lastMove.from);
+      const newIdx = unmatchedNew.findIndex((n) => n.sq === lastMove.to);
+      if (oldIdx !== -1 && newIdx !== -1) {
+        const oldItem = unmatchedOld.splice(oldIdx, 1)[0];
+        const newItem = unmatchedNew.splice(newIdx, 1)[0];
+        const snap =
+          dragJustDropped?.from === lastMove.from && dragJustDropped?.to === lastMove.to;
+        nextList.push({
+          id: oldItem.id,
+          square: newItem.sq as Square,
+          piece: newItem.piece,
+          snap
+        });
+      }
+    }
+
+    // 4. Match remaining moved pieces by exact piece code (e.g. castling rook or moves without lastMove)
+    for (let i = unmatchedNew.length - 1; i >= 0; i--) {
+      const n = unmatchedNew[i];
+      const oldIdx = unmatchedOld.findIndex((o) => o.piece === n.piece);
+      if (oldIdx !== -1) {
+        const oldItem = unmatchedOld.splice(oldIdx, 1)[0];
+        unmatchedNew.splice(i, 1);
+        const snap = dragJustDropped?.from === oldItem.square && dragJustDropped?.to === n.sq;
+        nextList.push({
+          id: oldItem.id,
+          square: n.sq as Square,
+          piece: n.piece,
+          snap
+        });
+      }
+    }
+
+    // 5. Any newly spawned pieces (e.g. promotion without lastMove)
+    for (const n of unmatchedNew) {
+      nextList.push({
+        id: nextPieceId++,
+        square: n.sq as Square,
+        piece: n.piece,
+        snap: true
+      });
+    }
+
+    trackedPieces = nextList;
+    prevMap = new Map(currentMap);
+  });
+
   const checkSquare = $derived.by(() => {
     if (!chess.inCheck()) return null;
     for (const [sq, p] of boardMap.entries()) {
@@ -104,6 +227,17 @@
     return targets;
   });
 
+  const dragLegalTargets = $derived.by(() => {
+    if (!dragging || !interactive) return new Set<string>();
+    if (!isMyTurn) return new Set<string>();
+    return new Set(chess.moves({ square: dragging.square, verbose: true }).map((m) => m.to));
+  });
+
+  const dragHoverSquare = $derived.by(() => {
+    if (!dragging) return null;
+    return getSquareFromPoint(dragging.x, dragging.y);
+  });
+
   // Execute queued premove when turn becomes ours
   $effect(() => {
     if (allowPremove && premove && isMyTurn && interactive) {
@@ -125,7 +259,7 @@
     return isMyTurn ? pColor === turn : pColor === playerColor;
   }
 
-  function attemptMove(from: Square, to: Square) {
+  function attemptMove(from: Square, to: Square, viaDrag = false) {
     if (from === to) return;
     if (!isMyTurn) {
       if (allowPremove) {
@@ -147,6 +281,9 @@
       return;
     }
 
+    if (viaDrag) {
+      recentDragDrop = { from, to, ts: Date.now() };
+    }
     selectedSquare = null;
     onMove?.(from, to);
   }
@@ -171,8 +308,16 @@
   }
 
   function handleSquarePointerDown(e: PointerEvent, sq: Square) {
+    unlockChessAudio();
+
+    if (promotionPending) {
+      promotionPending = null;
+      return;
+    }
+
     if (e.button === 2) {
       arrowStart = sq;
+      arrowPreviewTo = sq;
       return;
     }
     if (e.button !== 0) return;
@@ -214,6 +359,9 @@
   }
 
   function handleWindowPointerMove(e: PointerEvent) {
+    if (arrowStart) {
+      arrowPreviewTo = getSquareFromPoint(e.clientX, e.clientY);
+    }
     if (!dragging) return;
     dragging = { ...dragging, x: e.clientX, y: e.clientY };
   }
@@ -235,6 +383,7 @@
         }
       }
       arrowStart = null;
+      arrowPreviewTo = null;
       return;
     }
 
@@ -244,28 +393,56 @@
     dragging = null;
 
     if (dropSquare && dropSquare !== fromSquare) {
-      attemptMove(fromSquare, dropSquare);
+      attemptMove(fromSquare, dropSquare, true);
     }
   }
 
-  function squareCenterPercent(sq: string): { x: number; y: number } {
-    const fileIdx = displayFiles.indexOf(sq[0]);
-    const rankIdx = displayRanks.indexOf(sq[1]);
+  function clearInteraction() {
+    dragging = null;
+    arrowStart = null;
+    arrowPreviewTo = null;
+  }
+
+  function handleWindowKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      promotionPending = null;
+      selectedSquare = null;
+      clearInteraction();
+    }
+  }
+
+  function squareGridPos(sq: string): { col: number; row: number } {
     return {
-      x: (fileIdx + 0.5) * 12.5,
-      y: (rankIdx + 0.5) * 12.5
+      col: displayFiles.indexOf(sq[0]),
+      row: displayRanks.indexOf(sq[1])
+    };
+  }
+
+  function squareCenterPercent(sq: string): { x: number; y: number } {
+    const { col, row } = squareGridPos(sq);
+    return {
+      x: (col + 0.5) * 12.5,
+      y: (row + 0.5) * 12.5
     };
   }
 </script>
 
-<svelte:window onpointermove={handleWindowPointerMove} onpointerup={handleWindowPointerUp} />
+<svelte:window
+  onpointermove={handleWindowPointerMove}
+  onpointerup={handleWindowPointerUp}
+  onpointercancel={clearInteraction}
+  onblur={clearInteraction}
+  onkeydown={handleWindowKeydown}
+/>
 
 <div
   bind:this={boardEl}
   oncontextmenu={(e) => e.preventDefault()}
   role="grid"
   tabindex="0"
-  class="relative aspect-square w-full select-none overflow-hidden rounded-md shadow-2xl touch-none"
+  class="relative aspect-square w-full select-none overflow-hidden rounded-md shadow-2xl touch-none {dragging
+    ? 'cursor-grabbing'
+    : ''}"
 >
   <div class="grid h-full w-full grid-cols-8 grid-rows-8">
     {#each displayRanks as rank, rIdx}
@@ -279,13 +456,24 @@
         {@const isMarked = markedSquares.has(sq)}
         {@const isCheck = checkSquare === sq}
         {@const targetInfo = legalTargets.get(sq)}
-        {@const isBeingDragged = dragging?.square === sq}
+        {@const isDragTarget =
+          dragging &&
+          dragHoverSquare === sq &&
+          sq !== dragging.square &&
+          (isMyTurn ? dragLegalTargets.has(sq) : allowPremove)}
+        {@const canGrab = Boolean(piece && canTouchPiece(piece))}
 
         <div
           role="gridcell"
           tabindex="-1"
           onpointerdown={(e) => handleSquarePointerDown(e, sq)}
-          class="relative flex items-center justify-center cursor-pointer"
+          class="relative flex items-center justify-center {dragging
+            ? 'cursor-grabbing'
+            : canGrab
+              ? 'cursor-grab'
+              : targetInfo
+                ? 'cursor-pointer'
+                : 'cursor-default'}"
           style="background-color: {isLight ? prefs.theme.light : prefs.theme.dark};"
         >
           {#if isLast}
@@ -302,6 +490,10 @@
 
           {#if isMarked}
             <div class="absolute inset-0 pointer-events-none bg-rose-500/50"></div>
+          {/if}
+
+          {#if isDragTarget}
+            <div class="absolute inset-0 pointer-events-none bg-white/15 ring-inset ring-[3px] ring-white/55"></div>
           {/if}
 
           {#if isCheck}
@@ -329,32 +521,48 @@
             </span>
           {/if}
 
-          <!-- Legal move indicator -->
+          <!-- Proportional legal move indicator -->
           {#if targetInfo}
             {#if targetInfo.isCapture}
-              <div class="absolute inset-1 rounded-full border-[5px] border-black/20 pointer-events-none z-10"></div>
+              <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 z-20 h-full w-full">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0, 0, 0, 0.22)" stroke-width="9" />
+              </svg>
             {:else}
-              <div class="h-[28%] w-[28%] rounded-full bg-black/20 pointer-events-none z-10"></div>
+              <div class="h-[28%] w-[28%] rounded-full bg-black/22 pointer-events-none z-20"></div>
             {/if}
-          {/if}
-
-          <!-- Piece -->
-          {#if piece && !isBeingDragged}
-            <div class="relative z-10 h-[86%] w-[86%] transition-transform duration-75">
-              <ChessPiece {piece} />
-            </div>
           {/if}
         </div>
       {/each}
     {/each}
   </div>
 
+  <!-- Animated Piece Layer -->
+  <div class="pointer-events-none absolute inset-0 z-10">
+    {#each trackedPieces as item (item.id)}
+      {@const pos = squareGridPos(item.square)}
+      {@const isBeingDragged = dragging?.square === item.square}
+      <div
+        class="absolute left-0 top-0 flex h-[12.5%] w-[12.5%] items-center justify-center {!item.snap
+          ? 'transition-transform duration-[130ms] ease-[cubic-bezier(0.2,0.9,0.3,1)] will-change-transform'
+          : ''}"
+        style="transform: translate3d({pos.col * 100}%, {pos.row * 100}%, 0); opacity: {isBeingDragged ? 0 : 1};"
+      >
+        <div class="h-[88%] w-[88%]">
+          <ChessPiece piece={item.piece} />
+        </div>
+      </div>
+    {/each}
+  </div>
+
   <!-- SVG Arrow Overlay -->
-  {#if arrows.length > 0 || bestMoveArrow}
+  {#if arrows.length > 0 || bestMoveArrow || (arrowStart && arrowPreviewTo && arrowStart !== arrowPreviewTo)}
     <svg viewBox="0 0 100 100" class="pointer-events-none absolute inset-0 z-20 h-full w-full">
       <defs>
         <marker id="arrow-orange" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
           <path d="M0,0 L4,2 L0,4 Z" fill="rgba(255, 170, 0, 0.82)" />
+        </marker>
+        <marker id="arrow-orange-preview" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+          <path d="M0,0 L4,2 L0,4 Z" fill="rgba(255, 170, 0, 0.5)" />
         </marker>
         <marker id="arrow-green" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
           <path d="M0,0 L4,2 L0,4 Z" fill="rgba(129, 182, 76, 0.88)" />
@@ -390,24 +598,49 @@
           marker-end="url(#arrow-orange)"
         />
       {/each}
+
+      {#if arrowStart && arrowPreviewTo && arrowStart !== arrowPreviewTo}
+        {@const start = squareCenterPercent(arrowStart)}
+        {@const end = squareCenterPercent(arrowPreviewTo)}
+        <line
+          x1={start.x}
+          y1={start.y}
+          x2={end.x}
+          y2={end.y}
+          stroke="rgba(255, 170, 0, 0.5)"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          marker-end="url(#arrow-orange-preview)"
+        />
+      {/if}
     </svg>
   {/if}
 
-  <!-- Promotion Modal -->
+  <!-- Anchored Promotion Picker -->
   {#if promotionPending}
-    <div class="absolute inset-0 z-30 flex items-center justify-center bg-black/55 backdrop-blur-[1px]">
-      <div class="flex gap-2 rounded-xl bg-[#181818] p-3 shadow-2xl border border-white/10">
-        {#each ['q', 'r', 'b', 'n'] as const as promo}
-          <button
-            type="button"
-            onclick={() => choosePromotion(promo)}
-            class="h-16 w-16 rounded-lg bg-[#222222] p-2 hover:bg-[#ebbbff]/30 transition cursor-pointer"
-            title={`Promote to ${promo.toUpperCase()}`}
-          >
-            <ChessPiece piece={`${promotionPending.color}${promo.toUpperCase()}`} />
-          </button>
-        {/each}
-      </div>
+    {@const promoPos = squareGridPos(promotionPending.to)}
+    {@const fromBottom = promoPos.row >= 4}
+    {@const promoPieces = fromBottom ? (['n', 'b', 'r', 'q'] as const) : (['q', 'r', 'b', 'n'] as const)}
+    <button
+      type="button"
+      aria-label="Cancel promotion"
+      onclick={() => (promotionPending = null)}
+      class="absolute inset-0 z-30 bg-black/35 cursor-default"
+    ></button>
+    <div
+      class="absolute z-40 flex w-[12.5%] flex-col overflow-hidden rounded-lg bg-[#141414]/95 shadow-2xl backdrop-blur-md ring-1 ring-white/15"
+      style="left: {promoPos.col * 12.5}%; {fromBottom ? 'bottom: 0;' : 'top: 0;'} height: 50%;"
+    >
+      {#each promoPieces as promo}
+        <button
+          type="button"
+          onclick={() => choosePromotion(promo)}
+          class="flex h-1/4 w-full items-center justify-center p-1.5 hover:bg-[#ebbbff]/25 transition cursor-pointer"
+          title={`Promote to ${promo.toUpperCase()}`}
+        >
+          <ChessPiece piece={`${promotionPending.color}${promo.toUpperCase()}`} />
+        </button>
+      {/each}
     </div>
   {/if}
 </div>
@@ -415,8 +648,8 @@
 <!-- Floating dragged piece -->
 {#if dragging}
   <div
-    class="pointer-events-none fixed z-50"
-    style="left: {dragging.x - dragging.size / 2}px; top: {dragging.y - dragging.size / 2}px; width: {dragging.size}px; height: {dragging.size}px;"
+    class="pointer-events-none fixed z-50 scale-110"
+    style="left: {dragging.x - dragging.size / 2}px; top: {dragging.y - dragging.size / 2}px; width: {dragging.size}px; height: {dragging.size}px; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.5));"
   >
     <ChessPiece piece={dragging.piece} />
   </div>
