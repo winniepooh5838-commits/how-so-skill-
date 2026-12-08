@@ -34,6 +34,7 @@ function mapProfile(row: {
 
 class AuthStore {
   user = $state<UserProfile | null>(null);
+  avatarSrc = $state<string>('/starter-avatar.webp');
   email = $state<string>('');
   emailVerified = $state<boolean>(false);
   loading = $state<boolean>(true);
@@ -66,17 +67,24 @@ class AuthStore {
     return this.user?.username ?? this.guestName;
   }
 
-  get avatarSrc(): string {
-    if (typeof window !== 'undefined' && this.user) {
-      const raw = localStorage.getItem(`alyxia_profile_custom_${this.user.id}`);
+  setCustomAvatar(src: string) {
+    this.avatarSrc = src || '/starter-avatar.webp';
+  }
+
+  private syncAvatarFromStorage(userId?: string) {
+    if (typeof window !== 'undefined' && userId) {
+      const raw = localStorage.getItem(`alyxia_profile_custom_${userId}`);
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
-          if (parsed?.avatarImage) return parsed.avatarImage;
+          if (parsed?.avatarImage) {
+            this.avatarSrc = parsed.avatarImage;
+            return;
+          }
         } catch {}
       }
     }
-    return '/starter-avatar.webp';
+    this.avatarSrc = '/starter-avatar.webp';
   }
 
   async refreshMe() {
@@ -89,12 +97,14 @@ class AuthStore {
       const sessionUser = sessionData.session?.user;
       if (!sessionUser) {
         this.user = null;
+        this.avatarSrc = '/starter-avatar.webp';
         this.email = '';
         this.emailVerified = false;
         return;
       }
       this.email = sessionUser.email ?? '';
       this.emailVerified = Boolean(sessionUser.email_confirmed_at);
+      this.syncAvatarFromStorage(sessionUser.id);
 
       const { data } = await supabase
         .from('profiles')
@@ -282,6 +292,7 @@ class AuthStore {
 
   async logout() {
     this.user = null;
+    this.avatarSrc = '/starter-avatar.webp';
     if (supabase) {
       await supabase.auth.signOut();
     }

@@ -183,6 +183,7 @@
         if (typeof window !== 'undefined') {
           localStorage.setItem(`alyxia_profile_custom_${user.id}`, JSON.stringify(nextCustom));
         }
+        auth.setCustomAvatar(reader.result);
       }
     };
     reader.readAsDataURL(file);
@@ -204,6 +205,7 @@
     if (typeof window !== 'undefined') {
       localStorage.setItem(`alyxia_profile_custom_${user.id}`, JSON.stringify(nextCustom));
     }
+    auth.setCustomAvatar(nextCustom.avatarImage);
     if (supabase) {
       await supabase.auth.updateUser({
         data: {

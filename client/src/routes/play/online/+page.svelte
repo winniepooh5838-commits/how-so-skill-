@@ -629,12 +629,11 @@
     <!-- Bottom Player Bar -->
     <div class="flex items-center justify-between rounded-lg bg-[#111111] px-3.5 py-2">
       <div class="flex items-center gap-2.5">
-        <div
-          class="h-7 w-7 rounded-md flex items-center justify-center text-xs font-bold text-[#0a0a0a] shrink-0"
-          style="background-color: {auth.user?.avatarColor ?? '#ebbbff'}"
-        >
-          {auth.displayName[0].toUpperCase()}
-        </div>
+        <img
+          src={auth.avatarSrc}
+          alt={auth.displayName}
+          class="h-7 w-7 rounded-md object-cover bg-[#181818] shrink-0"
+        />
         <div>
           {#if lobbyState === 'playing'}
             <div class="text-sm font-bold text-white flex items-center gap-2">
