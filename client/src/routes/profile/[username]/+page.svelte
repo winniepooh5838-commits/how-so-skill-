@@ -741,11 +741,22 @@
       <div class="rounded-xl bg-[#0b0b0b] border border-white/[0.06] overflow-hidden">
         <div class="h-20 w-full" style={previewBannerCss}></div>
         <div class="px-4 pb-3 -mt-8 flex items-end gap-3">
-          <img
-            src={draftAvatarImage || '/starter-avatar.webp'}
-            alt={draftDisplayName || user.username}
-            class="h-14 w-14 rounded-full object-cover bg-[#181818] ring-4 ring-[#0b0b0b] shrink-0"
-          />
+          <div class="relative shrink-0">
+            <img
+              src={draftAvatarImage || '/starter-avatar.webp'}
+              alt={draftDisplayName || user.username}
+              class="h-14 w-14 rounded-full object-cover bg-[#181818] ring-4 ring-[#0b0b0b]"
+            />
+            <button
+              type="button"
+              onclick={() => avatarFileEl?.click()}
+              class="group/preview-avatar absolute inset-0 rounded-full flex items-center justify-center bg-black/0 hover:bg-black/55 transition cursor-pointer focus:outline-none"
+              title="Change profile icon"
+              aria-label="Change profile icon"
+            >
+              <Camera class="w-5 h-5 text-white opacity-0 group-hover/preview-avatar:opacity-100 transition" />
+            </button>
+          </div>
           <div class="min-w-0 pb-0.5">
             <div class="text-sm font-bold text-white truncate">
               {draftDisplayName || user.username}
