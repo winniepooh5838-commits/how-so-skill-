@@ -55,7 +55,7 @@
     pgn: string;
   }
 
-  type ProfileTab = 'about' | 'games' | 'ratings';
+  type ProfileTab = 'about' | 'games';
 
   let user = $state<ProfileData | null>(null);
   let games = $state<GameRow[]>([]);
@@ -531,8 +531,7 @@
         <div class="flex items-center gap-1 pb-1 pt-2">
           {#each [
             { id: 'about', label: 'About' },
-            { id: 'games', label: 'Games' },
-            { id: 'ratings', label: 'Ratings' }
+            { id: 'games', label: 'Games' }
           ] as tab}
             <button
               type="button"
@@ -831,23 +830,6 @@
               </table>
             </div>
           {/if}
-        </div>
-      {:else if activeTab === 'ratings'}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
-          {#each [
-            { label: 'Bullet', value: user.bullet_rating, desc: 'Fast under-3-minute games' },
-            { label: 'Blitz', value: user.blitz_rating, desc: '3 to 5 minute tactical battles' },
-            { label: 'Rapid', value: user.rapid_rating, desc: '10+ minute classical thinking' },
-            { label: 'Puzzles', value: user.puzzle_rating, desc: 'Tactical calculation rating' }
-          ] as row}
-            <div class="rounded-xl bg-[#111111]/55 backdrop-blur-md border border-white/[0.06] p-4 flex items-center justify-between">
-              <div>
-                <div class="text-sm font-bold text-white">{row.label}</div>
-                <div class="text-xs text-neutral-400">{row.desc}</div>
-              </div>
-              <div class="font-mono text-xl font-extrabold text-[#ebbbff]">{row.value}</div>
-            </div>
-          {/each}
         </div>
       {/if}
     </div>
