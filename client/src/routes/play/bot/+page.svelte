@@ -293,7 +293,7 @@
         : 'bg-[#111111]/55'}"
     >
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="h-9 w-9 rounded-lg bg-[#181818]/70 flex items-center justify-center text-lg overflow-hidden shrink-0">
+        <div class="h-9 w-9 rounded-lg flex items-center justify-center text-lg overflow-hidden shrink-0">
           {#if selectedBot.avatar.startsWith('/')}
             <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
           {:else}
@@ -344,7 +344,7 @@
         <img
           src={auth.avatarSrc}
           alt={auth.displayName}
-          class="h-9 w-9 rounded-lg object-cover bg-[#181818]/70 shrink-0"
+          class="h-9 w-9 rounded-lg object-cover shrink-0"
         />
         <div class="min-w-0">
           <div class="text-sm font-bold text-white flex items-center gap-2">
@@ -403,7 +403,7 @@
       <div class="relative px-4 pt-4 pb-3 shrink-0">
         <div class="rounded-xl bg-[#161616]/60 p-4">
           <div class="flex items-center gap-3.5">
-            <div class="relative h-16 w-16 rounded-2xl bg-[#181818] flex items-center justify-center text-3xl overflow-hidden shrink-0 shadow-lg">
+            <div class="relative h-16 w-16 rounded-2xl flex items-center justify-center text-3xl overflow-hidden shrink-0">
               {#if selectedBot.avatar.startsWith('/')}
                 <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
               {:else}
@@ -458,10 +458,10 @@
                 <img
                   src={bot.avatar}
                   alt={bot.name}
-                  class="h-9 w-9 rounded-lg object-cover shrink-0 bg-[#181818]"
+                  class="h-9 w-9 rounded-lg object-cover shrink-0"
                 />
               {:else}
-                <span class="h-9 w-9 rounded-lg bg-[#181818] flex items-center justify-center text-lg shrink-0">
+                <span class="h-9 w-9 rounded-lg flex items-center justify-center text-lg shrink-0">
                   {bot.avatar}
                 </span>
               {/if}
