@@ -14,13 +14,13 @@
 
   const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-  const BOT_TIERS: Record<string, string> = {
-    elly: 'Beginner',
-    elena: 'Casual',
-    sven: 'Intermediate',
-    antonio: 'Advanced',
-    sophia: 'Master',
-    stockfish: 'Engine'
+  const BOT_TIERS: Record<string, { label: string; bars: number }> = {
+    elly: { label: 'Beginner', bars: 1 },
+    elena: { label: 'Casual', bars: 2 },
+    sven: { label: 'Intermediate', bars: 3 },
+    antonio: { label: 'Advanced', bars: 4 },
+    sophia: { label: 'Master', bars: 5 },
+    stockfish: { label: 'Engine', bars: 5 }
   };
 
   let selectedBot = $state<BotProfile>(BOT_PROFILES[2]); // Sven 1200
@@ -37,6 +37,7 @@
   let lastMove = $state<{ from: string; to: string } | null>(null);
   let botThinking = $state(false);
   let gameOverText = $state<string | null>(null);
+  let gameOutcome = $state<'win' | 'loss' | 'draw' | null>(null);
 
   const engine = new StockfishEngine();
 
@@ -91,15 +92,19 @@
       result = winnerColor === 'w' ? '1-0' : '0-1';
       termination = 'checkmate';
       baseText = `Checkmate! ${winner} wins.`;
+      gameOutcome = winnerColor === playerColor ? 'win' : 'loss';
     } else if (chess.isStalemate()) {
       termination = 'stalemate';
       baseText = 'Draw by stalemate.';
+      gameOutcome = 'draw';
     } else if (chess.isThreefoldRepetition()) {
       termination = 'repetition';
       baseText = 'Draw by threefold repetition.';
+      gameOutcome = 'draw';
     } else if (chess.isInsufficientMaterial()) {
       termination = 'insufficient';
       baseText = 'Draw by insufficient material.';
+      gameOutcome = 'draw';
     }
 
     gameOverText = baseText;
@@ -228,6 +233,7 @@
     viewIndex = -1;
     lastMove = null;
     gameOverText = null;
+    gameOutcome = null;
     gameStarted = true;
 
     if (resolvedColor === 'b') {
@@ -246,6 +252,7 @@
     viewIndex = -1;
     lastMove = null;
     gameOverText = null;
+    gameOutcome = null;
     orientation = 'w';
   }
 
@@ -269,19 +276,20 @@
     engine.stop();
     botThinking = false;
     gameOverText = `You resigned. ${selectedBot.name} wins.`;
+    gameOutcome = 'loss';
     playChessSound('gameover', prefs.soundEnabled);
     const result: '1-0' | '0-1' = playerColor === 'w' ? '0-1' : '1-0';
     void recordBotGameResult(result, 'resignation');
   }
 </script>
 
-<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+<div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
   <!-- Left Column: Board -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player (Bot) -->
     <div
-      class="flex items-center justify-between rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isBotTurn
-        ? 'ring-1 ring-[#ebbbff]/40'
+      class="flex items-center justify-between gap-3 rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isBotTurn
+        ? 'ring-1 ring-[#ebbbff]/45'
         : ''}"
     >
       <div class="flex items-center gap-2.5 min-w-0">
@@ -295,13 +303,9 @@
         <div class="min-w-0">
           <div class="text-sm font-bold text-white flex items-center gap-2">
             <span class="truncate">{selectedBot.name}</span>
-            <span class="text-xs font-mono font-normal text-neutral-400">{selectedBot.rating}</span>
-            {#if botThinking}
-              <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#ebbbff]">
-                <span class="h-1.5 w-1.5 rounded-full bg-[#ebbbff] animate-pulse"></span>
-                thinking
-              </span>
-            {/if}
+            <span class="rounded bg-white/[0.07] px-1.5 py-0.5 text-[11px] font-mono font-medium text-neutral-300">
+              {selectedBot.rating}
+            </span>
           </div>
           <div class="min-h-[18px] flex items-center">
             {#if gameStarted}
@@ -312,6 +316,13 @@
           </div>
         </div>
       </div>
+
+      {#if botThinking}
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#ebbbff]/15 px-2.5 py-1 text-[11px] font-semibold text-[#ebbbff] shrink-0">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#ebbbff] animate-pulse"></span>
+          Thinking
+        </span>
+      {/if}
     </div>
 
     <ChessBoard
@@ -325,8 +336,8 @@
 
     <!-- Bottom Player (You) -->
     <div
-      class="flex items-center justify-between rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isPlayerTurn
-        ? 'ring-1 ring-[#ebbbff]/40'
+      class="flex items-center justify-between gap-3 rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isPlayerTurn
+        ? 'ring-1 ring-[#ebbbff]/45'
         : ''}"
     >
       <div class="flex items-center gap-2.5 min-w-0">
@@ -339,7 +350,9 @@
           <div class="text-sm font-bold text-white flex items-center gap-2">
             <span class="truncate">{auth.displayName}</span>
             {#if auth.user}
-              <span class="text-xs font-mono font-normal text-neutral-400">{auth.user.blitzRating}</span>
+              <span class="rounded bg-white/[0.07] px-1.5 py-0.5 text-[11px] font-mono font-medium text-neutral-300">
+                {auth.user.blitzRating}
+              </span>
             {/if}
           </div>
           <div class="min-h-[18px] flex items-center">
@@ -351,11 +364,18 @@
           </div>
         </div>
       </div>
+
+      {#if isPlayerTurn}
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11px] font-semibold text-neutral-200 shrink-0">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#ebbbff]"></span>
+          Your turn
+        </span>
+      {/if}
     </div>
   </div>
 
-  <!-- Right Panel: Bot Selector & Game Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111]/55 backdrop-blur-md overflow-hidden lg:h-[672px]">
+  <!-- Right Panel: Redesigned Bot Selector & Game Panel -->
+  <div class="flex flex-col rounded-xl bg-[#111111]/55 backdrop-blur-md overflow-hidden lg:h-[676px]">
     <!-- Header -->
     <div class="flex items-center justify-between bg-[#161616]/55 backdrop-blur-md px-4 py-3 shrink-0">
       {#if gameStarted}
@@ -378,72 +398,94 @@
     </div>
 
     {#if !gameStarted}
-      <!-- Bot Spotlight -->
-      <div class="p-4 flex items-center gap-3.5 shrink-0">
-        <div class="h-16 w-16 rounded-xl bg-[#181818]/70 ring-1 ring-white/10 flex items-center justify-center text-3xl overflow-hidden shrink-0">
-          {#if selectedBot.avatar.startsWith('/')}
-            <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
-          {:else}
-            {selectedBot.avatar}
-          {/if}
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base font-extrabold text-white">{selectedBot.name}</span>
-            <span class="rounded-md bg-[#ebbbff]/15 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#ebbbff]">
-              {selectedBot.rating}
-            </span>
-            <span class="text-[11px] font-medium text-neutral-400">
-              {BOT_TIERS[selectedBot.id] ?? 'Bot'}
-            </span>
+      {@const activeTier = BOT_TIERS[selectedBot.id] ?? { label: 'Bot', bars: 3 }}
+      <!-- Featured Bot Showcase -->
+      <div class="relative px-4 pt-4 pb-3 shrink-0">
+        <div class="rounded-xl bg-gradient-to-b from-[#1a1621]/75 to-[#141414]/60 p-4 ring-1 ring-white/[0.07]">
+          <div class="flex items-center gap-3.5">
+            <div class="relative h-16 w-16 rounded-2xl bg-[#181818] ring-1 ring-[#ebbbff]/30 flex items-center justify-center text-3xl overflow-hidden shrink-0 shadow-lg">
+              {#if selectedBot.avatar.startsWith('/')}
+                <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
+              {:else}
+                {selectedBot.avatar}
+              {/if}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-base font-extrabold text-white truncate">{selectedBot.name}</span>
+                <span class="rounded-md bg-[#ebbbff]/15 px-2 py-0.5 text-xs font-mono font-bold text-[#ebbbff] shrink-0">
+                  {selectedBot.rating}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-[11px] font-semibold text-neutral-300">{activeTier.label}</span>
+                <span class="flex items-center gap-0.5" aria-label={`Strength ${activeTier.bars} of 5`}>
+                  {#each [1, 2, 3, 4, 5] as lvl}
+                    <span
+                      class="h-1.5 w-3 rounded-full transition-colors {lvl <= activeTier.bars
+                        ? 'bg-[#ebbbff]'
+                        : 'bg-white/10'}"
+                    ></span>
+                  {/each}
+                </span>
+              </div>
+              <p class="text-xs text-neutral-400 mt-1.5 leading-snug line-clamp-2">{selectedBot.tagline}</p>
+            </div>
           </div>
-          <p class="text-xs text-neutral-400 mt-1 leading-relaxed">{selectedBot.tagline}</p>
         </div>
       </div>
 
-      <!-- All Bots List -->
+      <!-- 2-Column Bot Grid -->
       <div class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 min-h-0">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-1">
-          Opponents
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+            Select Opponent
+          </span>
+          <span class="text-[11px] text-neutral-500">{BOT_PROFILES.length} bots</span>
         </div>
-        <div class="space-y-1.5">
+        <div class="grid grid-cols-2 gap-2">
           {#each BOT_PROFILES as bot}
             {@const isSelected = selectedBot.id === bot.id}
+            {@const tier = BOT_TIERS[bot.id] ?? { label: 'Bot', bars: 3 }}
             <button
               type="button"
               onclick={() => (selectedBot = bot)}
-              class="w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer {isSelected
-                ? 'bg-white/[0.10] ring-1 ring-[#ebbbff]/50 text-white'
-                : 'bg-[#161616]/55 text-neutral-300 hover:bg-white/[0.06] hover:text-white'}"
+              class="group flex items-center gap-2.5 rounded-xl p-2.5 text-left transition cursor-pointer {isSelected
+                ? 'bg-white/[0.11] ring-1 ring-[#ebbbff]/65 text-white'
+                : 'bg-[#161616]/55 text-neutral-300 hover:bg-white/[0.07] hover:text-white'}"
             >
-              <span class="flex items-center gap-2.5 min-w-0">
-                {#if bot.avatar.startsWith('/')}
-                  <img
-                    src={bot.avatar}
-                    alt={bot.name}
-                    class="h-7 w-7 rounded-lg object-cover shrink-0 bg-[#181818]"
-                  />
-                {:else}
-                  <span class="w-7 h-7 flex items-center justify-center text-base shrink-0">{bot.avatar}</span>
-                {/if}
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold truncate">{bot.name}</span>
-                  <span class="block text-[10px] text-neutral-500">{BOT_TIERS[bot.id] ?? 'Bot'}</span>
+              {#if bot.avatar.startsWith('/')}
+                <img
+                  src={bot.avatar}
+                  alt={bot.name}
+                  class="h-9 w-9 rounded-lg object-cover shrink-0 bg-[#181818] ring-1 ring-white/[0.06]"
+                />
+              {:else}
+                <span class="h-9 w-9 rounded-lg bg-[#181818] flex items-center justify-center text-lg shrink-0">
+                  {bot.avatar}
                 </span>
-              </span>
-              <span class="text-xs font-mono {isSelected ? 'text-[#ebbbff] font-semibold' : 'text-neutral-400'}">
-                {bot.rating}
-              </span>
+              {/if}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold truncate">{bot.name}</div>
+                <div class="flex items-center justify-between gap-1 mt-0.5">
+                  <span class="text-[10px] text-neutral-500 truncate">{tier.label}</span>
+                  <span class="text-[11px] font-mono {isSelected ? 'text-[#ebbbff] font-semibold' : 'text-neutral-400'}">
+                    {bot.rating}
+                  </span>
+                </div>
+              </div>
             </button>
           {/each}
         </div>
       </div>
 
       <!-- Bottom Play Dock -->
-      <div class="p-4 bg-[#141414]/55 backdrop-blur-md space-y-3 shrink-0">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="text-neutral-400 font-medium">Play as</span>
-          <div class="grid grid-cols-3 gap-1.5 flex-1 max-w-[230px]">
+      <div class="p-4 bg-[#141414]/60 backdrop-blur-md space-y-3 shrink-0">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-0.5">
+            Play As
+          </div>
+          <div class="grid grid-cols-3 gap-1 rounded-xl bg-[#181818]/75 p-1">
             {#each [
               { id: 'w', label: 'White' },
               { id: 'random', label: 'Random' },
@@ -453,9 +495,9 @@
               <button
                 type="button"
                 onclick={() => (colorChoice = opt.id)}
-                class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer {active
-                  ? 'bg-white/[0.12] ring-1 ring-white/20 text-white'
-                  : 'bg-[#181818]/55 text-neutral-400 hover:text-white hover:bg-white/[0.06]'}"
+                class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition cursor-pointer {active
+                  ? 'bg-white/[0.12] text-white shadow-sm'
+                  : 'text-neutral-400 hover:text-white'}"
               >
                 {#if opt.id === 'w'}
                   <span class="h-2.5 w-2.5 rounded-full bg-white border border-black/30 shrink-0"></span>
@@ -473,7 +515,7 @@
         <button
           type="button"
           onclick={startNewGame}
-          class="btn-primary w-full rounded-lg py-3 text-sm font-extrabold cursor-pointer"
+          class="btn-primary w-full rounded-xl py-3 text-sm font-extrabold cursor-pointer"
         >
           Play {selectedBot.name}
         </button>
@@ -481,8 +523,34 @@
     {:else}
       <!-- Active Game Panel -->
       <div class="flex-1 flex flex-col gap-3 p-4 min-h-0">
+        <!-- Compact Match Banner -->
+        <div class="flex items-center justify-between gap-2 rounded-xl bg-[#161616]/60 px-3 py-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            {#if selectedBot.avatar.startsWith('/')}
+              <img src={selectedBot.avatar} alt={selectedBot.name} class="h-6 w-6 rounded-md object-cover shrink-0" />
+            {/if}
+            <span class="text-xs font-bold text-white truncate">vs. {selectedBot.name}</span>
+            <span class="text-[11px] font-mono text-neutral-400">({selectedBot.rating})</span>
+          </div>
+          <span class="text-[11px] font-medium shrink-0 {botThinking ? 'text-[#ebbbff]' : 'text-neutral-400'}">
+            {#if gameOverText}
+              Finished
+            {:else if botThinking}
+              Thinking...
+            {:else}
+              Move {Math.floor(moveHistory.length / 2) + 1}
+            {/if}
+          </span>
+        </div>
+
         {#if gameOverText}
-          <div class="rounded-xl bg-[#ebbbff]/12 ring-1 ring-[#ebbbff]/25 p-3 text-center space-y-2.5">
+          <div
+            class="rounded-xl p-3 text-center space-y-2.5 ring-1 {gameOutcome === 'win'
+              ? 'bg-emerald-500/12 ring-emerald-500/30'
+              : gameOutcome === 'loss'
+                ? 'bg-rose-500/12 ring-rose-500/30'
+                : 'bg-[#ebbbff]/12 ring-[#ebbbff]/25'}"
+          >
             <div class="text-sm font-bold text-white">{gameOverText}</div>
             <div class="flex gap-2 justify-center">
               <button
@@ -494,7 +562,7 @@
               </button>
               <a
                 href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
-                class="inline-flex items-center gap-1.5 rounded-lg bg-[#181818]/70 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#222222] transition"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#181818]/75 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#222222] transition"
               >
                 <Microscope class="w-3.5 h-3.5" />
                 Analyze
@@ -509,11 +577,11 @@
           onSelect={(idx) => (viewIndex = idx)}
         />
 
-        <div class="grid grid-cols-4 gap-2 pt-1">
+        <div class="grid grid-cols-4 gap-2 pt-1 shrink-0">
           <button
             type="button"
             onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-white/[0.08] py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#181818]/55 hover:bg-white/[0.08] py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
           >
             <RotateCw class="w-4 h-4" />
             <span>Flip</span>
@@ -522,7 +590,7 @@
             type="button"
             onclick={takeback}
             disabled={!canTakeback}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-white/[0.08] disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#181818]/55 hover:bg-white/[0.08] disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
           >
             <Undo2 class="w-4 h-4" />
             <span>Takeback</span>
@@ -531,7 +599,7 @@
             type="button"
             onclick={resign}
             disabled={Boolean(gameOverText)}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-rose-200 transition cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#181818]/55 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-rose-200 transition cursor-pointer"
           >
             <Flag class="w-4 h-4" />
             <span>Resign</span>
@@ -539,7 +607,7 @@
           <button
             type="button"
             onclick={startNewGame}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#ebbbff]/15 hover:bg-[#ebbbff]/25 py-2 text-[11px] text-[#ebbbff] font-semibold transition cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-xl bg-[#ebbbff]/15 hover:bg-[#ebbbff]/25 py-2 text-[11px] text-[#ebbbff] font-semibold transition cursor-pointer"
           >
             <PlusCircle class="w-4 h-4" />
             <span>New</span>
