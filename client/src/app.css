@@ -24,6 +24,44 @@
   transform: translateY(0.5px);
 }
 
+.alyxia-ripple-host {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.alyxia-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.16) 55%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  transform: translate(-50%, -50%) scale(0.15);
+  animation: alyxia-ripple-expand 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes alyxia-ripple-expand {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alyxia-ripple {
+    animation-duration: 150ms;
+  }
+}
+
 body {
   background-color: #0a0a0a;
   color: #ffffff;

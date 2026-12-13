@@ -24,7 +24,46 @@
     if (p === '/') return 'Home';
     return ROUTE_TITLES.find(([prefix]) => p.startsWith(prefix))?.[1] ?? null;
   });
+
+  function handleGlobalPointerDown(e: PointerEvent) {
+    if (e.button !== 0) return;
+    const target = e.target as HTMLElement | null;
+    const btn = target?.closest('button, [role="button"], a.btn-primary, nav a') as HTMLElement | null;
+    if (!btn || (btn as HTMLButtonElement).disabled) return;
+    if (btn.closest('[data-no-ripple], [role="grid"]')) return;
+
+    const rect = btn.getBoundingClientRect();
+    if (rect.width < 12 || rect.height < 12) return;
+
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
+
+    const host = document.createElement('span');
+    host.className = 'alyxia-ripple-host';
+    host.style.left = `${rect.left}px`;
+    host.style.top = `${rect.top}px`;
+    host.style.width = `${rect.width}px`;
+    host.style.height = `${rect.height}px`;
+    host.style.borderRadius = getComputedStyle(btn).borderRadius;
+
+    const ripple = document.createElement('span');
+    ripple.className = 'alyxia-ripple';
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+    ripple.style.width = `${radius * 2}px`;
+    ripple.style.height = `${radius * 2}px`;
+
+    host.appendChild(ripple);
+    document.body.appendChild(host);
+
+    const cleanup = () => host.remove();
+    ripple.addEventListener('animationend', cleanup, { once: true });
+    setTimeout(cleanup, 500);
+  }
 </script>
+
+<svelte:window onpointerdown={handleGlobalPointerDown} />
 
 <svelte:head>
   <title>{pageTitle ? `Alyxia │ ${pageTitle}` : 'Alyxia'}</title>
