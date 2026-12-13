@@ -513,11 +513,11 @@
 
         {#if gameOverText}
           <div
-            class="rounded-xl p-3 text-center space-y-2.5 ring-1 {gameOutcome === 'win'
-              ? 'bg-emerald-500/12 ring-emerald-500/30'
+            class="rounded-xl p-3 text-center space-y-2.5 {gameOutcome === 'win'
+              ? 'bg-emerald-500/12'
               : gameOutcome === 'loss'
-                ? 'bg-rose-500/12 ring-rose-500/30'
-                : 'bg-[#ebbbff]/12 ring-[#ebbbff]/25'}"
+                ? 'bg-rose-500/12'
+                : 'bg-[#ebbbff]/12'}"
           >
             <div class="text-sm font-bold text-white">{gameOverText}</div>
             <div class="flex gap-2 justify-center">
