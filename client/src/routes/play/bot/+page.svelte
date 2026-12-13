@@ -288,12 +288,12 @@
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player (Bot) -->
     <div
-      class="flex items-center justify-between gap-3 rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isBotTurn
-        ? 'ring-1 ring-[#ebbbff]/45'
-        : ''}"
+      class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 backdrop-blur-md transition {isBotTurn
+        ? 'bg-[#181818]/65'
+        : 'bg-[#111111]/55'}"
     >
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="h-9 w-9 rounded-lg bg-[#181818]/70 flex items-center justify-center text-lg overflow-hidden shrink-0 ring-1 ring-white/[0.06]">
+        <div class="h-9 w-9 rounded-lg bg-[#181818]/70 flex items-center justify-center text-lg overflow-hidden shrink-0">
           {#if selectedBot.avatar.startsWith('/')}
             <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
           {:else}
@@ -336,15 +336,15 @@
 
     <!-- Bottom Player (You) -->
     <div
-      class="flex items-center justify-between gap-3 rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isPlayerTurn
-        ? 'ring-1 ring-[#ebbbff]/45'
-        : ''}"
+      class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 backdrop-blur-md transition {isPlayerTurn
+        ? 'bg-[#181818]/65'
+        : 'bg-[#111111]/55'}"
     >
       <div class="flex items-center gap-2.5 min-w-0">
         <img
           src={auth.avatarSrc}
           alt={auth.displayName}
-          class="h-9 w-9 rounded-lg object-cover bg-[#181818]/70 shrink-0 ring-1 ring-white/[0.06]"
+          class="h-9 w-9 rounded-lg object-cover bg-[#181818]/70 shrink-0"
         />
         <div class="min-w-0">
           <div class="text-sm font-bold text-white flex items-center gap-2">
@@ -401,9 +401,9 @@
       {@const activeTier = BOT_TIERS[selectedBot.id] ?? { label: 'Bot', bars: 3 }}
       <!-- Featured Bot Showcase -->
       <div class="relative px-4 pt-4 pb-3 shrink-0">
-        <div class="rounded-xl bg-gradient-to-b from-[#1a1621]/75 to-[#141414]/60 p-4 ring-1 ring-white/[0.07]">
+        <div class="rounded-xl bg-[#161616]/60 p-4">
           <div class="flex items-center gap-3.5">
-            <div class="relative h-16 w-16 rounded-2xl bg-[#181818] ring-1 ring-[#ebbbff]/30 flex items-center justify-center text-3xl overflow-hidden shrink-0 shadow-lg">
+            <div class="relative h-16 w-16 rounded-2xl bg-[#181818] flex items-center justify-center text-3xl overflow-hidden shrink-0 shadow-lg">
               {#if selectedBot.avatar.startsWith('/')}
                 <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
               {:else}
@@ -451,14 +451,14 @@
               type="button"
               onclick={() => (selectedBot = bot)}
               class="group flex items-center gap-2.5 rounded-xl p-2.5 text-left transition cursor-pointer {isSelected
-                ? 'bg-white/[0.11] ring-1 ring-[#ebbbff]/65 text-white'
+                ? 'bg-white/[0.12] text-white'
                 : 'bg-[#161616]/55 text-neutral-300 hover:bg-white/[0.07] hover:text-white'}"
             >
               {#if bot.avatar.startsWith('/')}
                 <img
                   src={bot.avatar}
                   alt={bot.name}
-                  class="h-9 w-9 rounded-lg object-cover shrink-0 bg-[#181818] ring-1 ring-white/[0.06]"
+                  class="h-9 w-9 rounded-lg object-cover shrink-0 bg-[#181818]"
                 />
               {:else}
                 <span class="h-9 w-9 rounded-lg bg-[#181818] flex items-center justify-center text-lg shrink-0">
@@ -469,7 +469,7 @@
                 <div class="text-xs font-bold truncate">{bot.name}</div>
                 <div class="flex items-center justify-between gap-1 mt-0.5">
                   <span class="text-[10px] text-neutral-500 truncate">{tier.label}</span>
-                  <span class="text-[11px] font-mono {isSelected ? 'text-[#ebbbff] font-semibold' : 'text-neutral-400'}">
+                  <span class="text-[11px] font-mono {isSelected ? 'text-white font-semibold' : 'text-neutral-400'}">
                     {bot.rating}
                   </span>
                 </div>
