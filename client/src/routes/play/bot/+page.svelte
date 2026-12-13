@@ -10,7 +10,18 @@
   import { supabase } from '#lib/supabase';
   import { prefs } from '#lib/stores/preferences.svelte';
   import { playChessSound } from '#lib/utils/sound';
-  import { Bot, RotateCw, Undo2, Flag, PlusCircle, Microscope, ArrowLeft } from 'lucide-svelte';
+  import { Bot, RotateCw, Undo2, Flag, PlusCircle, Microscope, ArrowLeft, Shuffle } from 'lucide-svelte';
+
+  const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  const BOT_TIERS: Record<string, string> = {
+    elly: 'Beginner',
+    elena: 'Casual',
+    sven: 'Intermediate',
+    antonio: 'Advanced',
+    sophia: 'Master',
+    stockfish: 'Engine'
+  };
 
   let selectedBot = $state<BotProfile>(BOT_PROFILES[2]); // Sven 1200
   let colorChoice = $state<'w' | 'b' | 'random'>('w');
@@ -37,6 +48,13 @@
     viewIndex >= 0 && viewIndex < moveHistory.length ? fenHistory[viewIndex + 1] : fen
   );
   const isViewingLatest = $derived(viewIndex === -1 || viewIndex === moveHistory.length - 1);
+  const isBotTurn = $derived(gameStarted && !gameOverText && chess.turn() !== playerColor);
+  const isPlayerTurn = $derived(gameStarted && !gameOverText && chess.turn() === playerColor);
+  const canTakeback = $derived(
+    !botThinking &&
+      !gameOverText &&
+      (playerColor === 'w' ? moveHistory.length >= 1 : moveHistory.length >= 2)
+  );
 
   async function recordBotGameResult(result: '1-0' | '0-1' | '1/2-1/2', termination: string) {
     if (!auth.user || !supabase || moveHistory.length < 2) return;
@@ -232,17 +250,18 @@
   }
 
   function takeback() {
-    if (botThinking || moveHistory.length === 0 || gameOverText) return;
+    if (!canTakeback) return;
     chess.undo();
     if (chess.turn() !== playerColor && chess.history().length > 0) {
       chess.undo();
     }
-    const hist = chess.history();
-    moveHistory = hist;
+    const verbose = chess.history({ verbose: true });
+    const prev = verbose.at(-1);
+    moveHistory = verbose.map((m) => m.san);
     fen = chess.fen();
-    fenHistory = fenHistory.slice(0, hist.length + 1);
-    viewIndex = hist.length - 1;
-    lastMove = null;
+    fenHistory = fenHistory.slice(0, verbose.length + 1);
+    viewIndex = verbose.length - 1;
+    lastMove = prev ? { from: prev.from, to: prev.to } : null;
   }
 
   function resign() {
@@ -260,84 +279,13 @@
   <!-- Left Column: Board -->
   <div class="w-full max-w-[600px] mx-auto space-y-2.5">
     <!-- Top Player (Bot) -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111]/55 backdrop-blur-md px-3.5 py-2">
-      <div class="flex items-center gap-2.5">
-        <div class="h-8 w-8 rounded-md bg-[#181818]/55 flex items-center justify-center text-lg overflow-hidden shrink-0">
-          {#if selectedBot.avatar.startsWith('/')}
-            <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
-          {:else}
-            {selectedBot.avatar}
-          {/if}
-        </div>
-        <div>
-          <div class="text-sm font-bold text-white flex items-center gap-2">
-            <span>{selectedBot.name}</span>
-            <span class="text-xs font-normal text-neutral-400">({selectedBot.rating})</span>
-            {#if botThinking}
-              <span class="text-[11px] text-[#ebbbff] animate-pulse">thinking...</span>
-            {/if}
-          </div>
-          {#if gameStarted}
-            <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
-          {/if}
-        </div>
-      </div>
-    </div>
-
-    <ChessBoard
-      fen={gameStarted ? displayFen : new Chess().fen()}
-      {orientation}
-      {playerColor}
-      interactive={gameStarted && !gameOverText && isViewingLatest && !botThinking}
-      {lastMove}
-      onMove={handlePlayerMove}
-    />
-
-    <!-- Bottom Player (You) -->
-    <div class="flex items-center justify-between rounded-lg bg-[#111111]/55 backdrop-blur-md px-3.5 py-2">
-      <div class="flex items-center gap-2.5">
-        <img
-          src={auth.avatarSrc}
-          alt={auth.displayName}
-          class="h-8 w-8 rounded-md object-cover bg-[#181818]/55 shrink-0"
-        />
-        <div>
-          <div class="text-sm font-bold text-white">{auth.displayName}</div>
-          {#if gameStarted}
-            <CapturedPieces {fen} color={orientation} />
-          {/if}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right Panel: Chess.com-style Bot Selector & Game Panel -->
-  <div class="flex flex-col rounded-xl bg-[#111111]/55 backdrop-blur-md overflow-hidden h-[660px]">
-    <!-- Header -->
-    <div class="flex items-center justify-between bg-[#161616]/60 backdrop-blur-md px-4 py-3 shrink-0">
-      {#if gameStarted}
-        <button
-          type="button"
-          onclick={backToBotSelect}
-          class="text-neutral-400 hover:text-white transition cursor-pointer"
-          title="Back to bots"
-        >
-          <ArrowLeft class="w-4 h-4" />
-        </button>
-      {:else}
-        <div class="w-4"></div>
-      {/if}
-      <div class="flex items-center gap-2 text-sm font-bold text-white">
-        <Bot class="w-4 h-4 text-[#ebbbff]" />
-        <span>Play vs. Bots</span>
-      </div>
-      <div class="w-4"></div>
-    </div>
-
-    {#if !gameStarted}
-      <!-- Bot Spotlight -->
-      <div class="p-4 flex items-center gap-3.5 shrink-0">
-        <div class="h-14 w-14 rounded-xl bg-[#181818]/55 flex items-center justify-center text-3xl overflow-hidden shrink-0">
+    <div
+      class="flex items-center justify-between rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isBotTurn
+        ? 'ring-1 ring-[#ebbbff]/40'
+        : ''}"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="h-9 w-9 rounded-lg bg-[#181818]/70 flex items-center justify-center text-lg overflow-hidden shrink-0 ring-1 ring-white/[0.06]">
           {#if selectedBot.avatar.startsWith('/')}
             <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
           {:else}
@@ -345,37 +293,147 @@
           {/if}
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-base font-extrabold text-white">{selectedBot.name}</span>
-            <span class="text-xs font-mono text-[#ebbbff]">{selectedBot.rating}</span>
+          <div class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="truncate">{selectedBot.name}</span>
+            <span class="text-xs font-mono font-normal text-neutral-400">{selectedBot.rating}</span>
+            {#if botThinking}
+              <span class="inline-flex items-center gap-1 text-[11px] font-medium text-[#ebbbff]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#ebbbff] animate-pulse"></span>
+                thinking
+              </span>
+            {/if}
           </div>
-          <p class="text-xs text-neutral-400 mt-0.5">{selectedBot.tagline}</p>
+          <div class="min-h-[18px] flex items-center">
+            {#if gameStarted}
+              <CapturedPieces {fen} color={orientation === 'w' ? 'b' : 'w'} />
+            {:else}
+              <span class="text-[11px] text-neutral-500 truncate">{selectedBot.tagline}</span>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ChessBoard
+      fen={gameStarted ? displayFen : STARTING_FEN}
+      orientation={gameStarted ? orientation : colorChoice === 'b' ? 'b' : 'w'}
+      {playerColor}
+      interactive={gameStarted && !gameOverText && isViewingLatest && !botThinking}
+      {lastMove}
+      onMove={handlePlayerMove}
+    />
+
+    <!-- Bottom Player (You) -->
+    <div
+      class="flex items-center justify-between rounded-xl bg-[#111111]/55 backdrop-blur-md px-3.5 py-2.5 transition {isPlayerTurn
+        ? 'ring-1 ring-[#ebbbff]/40'
+        : ''}"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img
+          src={auth.avatarSrc}
+          alt={auth.displayName}
+          class="h-9 w-9 rounded-lg object-cover bg-[#181818]/70 shrink-0 ring-1 ring-white/[0.06]"
+        />
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-white flex items-center gap-2">
+            <span class="truncate">{auth.displayName}</span>
+            {#if auth.user}
+              <span class="text-xs font-mono font-normal text-neutral-400">{auth.user.blitzRating}</span>
+            {/if}
+          </div>
+          <div class="min-h-[18px] flex items-center">
+            {#if gameStarted}
+              <CapturedPieces {fen} color={orientation} />
+            {:else}
+              <span class="text-[11px] text-neutral-500">Unrated practice game</span>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Bot Selector & Game Panel -->
+  <div class="flex flex-col rounded-xl bg-[#111111]/55 backdrop-blur-md overflow-hidden lg:h-[672px]">
+    <!-- Header -->
+    <div class="flex items-center justify-between bg-[#161616]/55 backdrop-blur-md px-4 py-3 shrink-0">
+      {#if gameStarted}
+        <button
+          type="button"
+          onclick={backToBotSelect}
+          class="rounded-md p-1 -ml-1 text-neutral-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
+          title="Back to bots"
+        >
+          <ArrowLeft class="w-4 h-4" />
+        </button>
+      {:else}
+        <div class="w-6"></div>
+      {/if}
+      <div class="flex items-center gap-2 text-sm font-bold text-white">
+        <Bot class="w-4 h-4 text-[#ebbbff]" />
+        <span>Play vs. Bots</span>
+      </div>
+      <div class="w-6"></div>
+    </div>
+
+    {#if !gameStarted}
+      <!-- Bot Spotlight -->
+      <div class="p-4 flex items-center gap-3.5 shrink-0">
+        <div class="h-16 w-16 rounded-xl bg-[#181818]/70 ring-1 ring-white/10 flex items-center justify-center text-3xl overflow-hidden shrink-0">
+          {#if selectedBot.avatar.startsWith('/')}
+            <img src={selectedBot.avatar} alt={selectedBot.name} class="h-full w-full object-cover" />
+          {:else}
+            {selectedBot.avatar}
+          {/if}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base font-extrabold text-white">{selectedBot.name}</span>
+            <span class="rounded-md bg-[#ebbbff]/15 px-1.5 py-0.5 text-[11px] font-mono font-semibold text-[#ebbbff]">
+              {selectedBot.rating}
+            </span>
+            <span class="text-[11px] font-medium text-neutral-400">
+              {BOT_TIERS[selectedBot.id] ?? 'Bot'}
+            </span>
+          </div>
+          <p class="text-xs text-neutral-400 mt-1 leading-relaxed">{selectedBot.tagline}</p>
         </div>
       </div>
 
       <!-- All Bots List -->
-      <div class="flex-1 overflow-y-auto px-4 space-y-2">
+      <div class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 min-h-0">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 px-1">
-          All Bots
+          Opponents
         </div>
         <div class="space-y-1.5">
           {#each BOT_PROFILES as bot}
+            {@const isSelected = selectedBot.id === bot.id}
             <button
               type="button"
               onclick={() => (selectedBot = bot)}
-              class="w-full flex items-center justify-between rounded-lg px-3 py-2 text-left transition cursor-pointer {selectedBot.id === bot.id
-                ? 'bg-[#242424] text-white'
-                : 'bg-[#161616]/60 backdrop-blur-md text-neutral-300 hover:bg-[#1e1e1e]'}"
+              class="w-full flex items-center justify-between rounded-xl px-3 py-2 text-left transition cursor-pointer {isSelected
+                ? 'bg-white/[0.10] ring-1 ring-[#ebbbff]/50 text-white'
+                : 'bg-[#161616]/55 text-neutral-300 hover:bg-white/[0.06] hover:text-white'}"
             >
-              <span class="flex items-center gap-2.5 text-xs font-semibold">
+              <span class="flex items-center gap-2.5 min-w-0">
                 {#if bot.avatar.startsWith('/')}
-                  <img src={bot.avatar} alt={bot.name} class="h-5 w-5 rounded object-cover shrink-0" />
+                  <img
+                    src={bot.avatar}
+                    alt={bot.name}
+                    class="h-7 w-7 rounded-lg object-cover shrink-0 bg-[#181818]"
+                  />
                 {:else}
-                  <span class="w-5 text-center">{bot.avatar}</span>
+                  <span class="w-7 h-7 flex items-center justify-center text-base shrink-0">{bot.avatar}</span>
                 {/if}
-                <span>{bot.name}</span>
+                <span class="min-w-0">
+                  <span class="block text-xs font-semibold truncate">{bot.name}</span>
+                  <span class="block text-[10px] text-neutral-500">{BOT_TIERS[bot.id] ?? 'Bot'}</span>
+                </span>
               </span>
-              <span class="text-xs font-mono text-neutral-400">{bot.rating}</span>
+              <span class="text-xs font-mono {isSelected ? 'text-[#ebbbff] font-semibold' : 'text-neutral-400'}">
+                {bot.rating}
+              </span>
             </button>
           {/each}
         </div>
@@ -385,20 +443,28 @@
       <div class="p-4 bg-[#141414]/55 backdrop-blur-md space-y-3 shrink-0">
         <div class="flex items-center justify-between gap-2 text-xs">
           <span class="text-neutral-400 font-medium">Play as</span>
-          <div class="grid grid-cols-3 gap-1.5 flex-1 max-w-[220px]">
+          <div class="grid grid-cols-3 gap-1.5 flex-1 max-w-[230px]">
             {#each [
               { id: 'w', label: 'White' },
               { id: 'random', label: 'Random' },
               { id: 'b', label: 'Black' }
             ] as const as opt}
+              {@const active = colorChoice === opt.id}
               <button
                 type="button"
                 onclick={() => (colorChoice = opt.id)}
-                class="rounded-md py-1.5 text-xs font-semibold transition cursor-pointer {colorChoice === opt.id
-                  ? 'bg-[#2a2a2a] text-white'
-                  : 'bg-[#181818]/55 text-neutral-400 hover:text-white'}"
+                class="flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition cursor-pointer {active
+                  ? 'bg-white/[0.12] ring-1 ring-white/20 text-white'
+                  : 'bg-[#181818]/55 text-neutral-400 hover:text-white hover:bg-white/[0.06]'}"
               >
-                {opt.label}
+                {#if opt.id === 'w'}
+                  <span class="h-2.5 w-2.5 rounded-full bg-white border border-black/30 shrink-0"></span>
+                {:else if opt.id === 'b'}
+                  <span class="h-2.5 w-2.5 rounded-full bg-[#262626] border border-white/40 shrink-0"></span>
+                {:else}
+                  <Shuffle class="w-3 h-3 shrink-0" />
+                {/if}
+                <span>{opt.label}</span>
               </button>
             {/each}
           </div>
@@ -409,26 +475,26 @@
           onclick={startNewGame}
           class="btn-primary w-full rounded-lg py-3 text-sm font-extrabold cursor-pointer"
         >
-          Play
+          Play {selectedBot.name}
         </button>
       </div>
     {:else}
       <!-- Active Game Panel -->
       <div class="flex-1 flex flex-col gap-3 p-4 min-h-0">
         {#if gameOverText}
-          <div class="rounded-lg bg-[#ebbbff]/15 p-3 text-center space-y-2">
+          <div class="rounded-xl bg-[#ebbbff]/12 ring-1 ring-[#ebbbff]/25 p-3 text-center space-y-2.5">
             <div class="text-sm font-bold text-white">{gameOverText}</div>
             <div class="flex gap-2 justify-center">
               <button
                 type="button"
                 onclick={startNewGame}
-                class="btn-primary rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer"
+                class="btn-primary rounded-lg px-3.5 py-1.5 text-xs font-bold cursor-pointer"
               >
                 Rematch
               </button>
               <a
                 href={`/analysis?pgn=${encodeURIComponent(chess.pgn())}`}
-                class="inline-flex items-center gap-1 rounded-lg bg-[#181818]/55 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#222222]"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#181818]/70 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#222222] transition"
               >
                 <Microscope class="w-3.5 h-3.5" />
                 Analyze
@@ -447,7 +513,7 @@
           <button
             type="button"
             onclick={() => (orientation = orientation === 'w' ? 'b' : 'w')}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-[#222222] py-2 text-[11px] text-stone-300 cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-white/[0.08] py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
           >
             <RotateCw class="w-4 h-4" />
             <span>Flip</span>
@@ -455,8 +521,8 @@
           <button
             type="button"
             onclick={takeback}
-            disabled={botThinking || moveHistory.length === 0 || Boolean(gameOverText)}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-[#222222] disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+            disabled={!canTakeback}
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-white/[0.08] disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-white transition cursor-pointer"
           >
             <Undo2 class="w-4 h-4" />
             <span>Takeback</span>
@@ -465,7 +531,7 @@
             type="button"
             onclick={resign}
             disabled={Boolean(gameOverText)}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] text-stone-300 cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#181818]/55 hover:bg-rose-500/20 disabled:opacity-40 py-2 text-[11px] font-medium text-neutral-300 hover:text-rose-200 transition cursor-pointer"
           >
             <Flag class="w-4 h-4" />
             <span>Resign</span>
@@ -473,7 +539,7 @@
           <button
             type="button"
             onclick={startNewGame}
-            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#ebbbff]/20 hover:bg-[#ebbbff]/30 py-2 text-[11px] text-[#ebbbff] font-semibold cursor-pointer"
+            class="flex flex-col items-center justify-center gap-1 rounded-lg bg-[#ebbbff]/15 hover:bg-[#ebbbff]/25 py-2 text-[11px] text-[#ebbbff] font-semibold transition cursor-pointer"
           >
             <PlusCircle class="w-4 h-4" />
             <span>New</span>
