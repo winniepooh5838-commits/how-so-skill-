@@ -81,13 +81,17 @@
         loop
         muted
         playsinline
-        class="h-full w-full object-cover opacity-35 grayscale contrast-125 brightness-50"
+        class="h-full w-full object-cover opacity-40 grayscale contrast-125 brightness-50 blur-[14px] scale-105"
       ></video>
       <div
-        class="absolute inset-0 mix-blend-color opacity-35"
+        class="absolute inset-0 mix-blend-color opacity-40 backdrop-blur-sm"
         style="background: radial-gradient(circle at 60% 25%, #ebbbff 0%, #1a1224 55%, #0a0a0a 100%);"
       ></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/60 via-[#0a0a0a]/35 to-[#0a0a0a]/85"></div>
+      <div
+        class="absolute inset-0"
+        style="background: radial-gradient(ellipse at 50% 45%, rgba(10, 10, 10, 0.12) 0%, rgba(10, 10, 10, 0.58) 58%, rgba(5, 5, 8, 0.94) 100%);"
+      ></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-[#0a0a0a]/55 via-transparent to-[#0a0a0a]/85"></div>
     </div>
 
     <Navbar onOpenAuth={() => (authOpen = true)} />
