@@ -413,7 +413,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-base font-extrabold text-white truncate">{selectedBot.name}</span>
-                <span class="rounded-md bg-[#ebbbff]/15 px-2 py-0.5 text-xs font-mono font-bold text-[#ebbbff] shrink-0">
+                <span class="text-xs font-mono font-bold text-[#ebbbff] shrink-0">
                   {selectedBot.rating}
                 </span>
               </div>
