@@ -6,6 +6,41 @@ export interface EngineEval {
   pv?: string[];
 }
 
+export interface SimpleMove {
+  from: string;
+  to: string;
+  promotion?: string;
+  captured?: string;
+  san: string;
+}
+
+export function pickWeightedMove(
+  legal: SimpleMove[]
+): { from: string; to: string; promotion?: string } | null {
+  if (legal.length === 0) return null;
+  const weighted = legal.map((m) => {
+    let w = 1;
+    if (m.captured) w += 1.5;
+    if (m.san.includes('+')) w += 1;
+    return { move: m, w };
+  });
+
+  const total = weighted.reduce((sum, x) => sum + x.w, 0);
+  let r = Math.random() * total;
+  for (const item of weighted) {
+    r -= item.w;
+    if (r <= 0) {
+      return {
+        from: item.move.from,
+        to: item.move.to,
+        promotion: item.move.promotion || undefined
+      };
+    }
+  }
+  const last = legal[legal.length - 1];
+  return { from: last.from, to: last.to, promotion: last.promotion || undefined };
+}
+
 export class StockfishEngine {
   private worker: Worker | null = null;
   private ready = false;

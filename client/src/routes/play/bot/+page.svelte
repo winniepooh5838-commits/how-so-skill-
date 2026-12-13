@@ -5,7 +5,7 @@
   import MoveList from '#lib/components/MoveList.svelte';
   import CapturedPieces from '#lib/components/CapturedPieces.svelte';
   import { BOT_PROFILES, type BotProfile } from '#lib/config';
-  import { StockfishEngine } from '#lib/engine/stockfish';
+  import { StockfishEngine, pickWeightedMove } from '#lib/engine/stockfish';
   import { auth } from '#lib/stores/auth.svelte';
   import { supabase } from '#lib/supabase';
   import { prefs } from '#lib/stores/preferences.svelte';
@@ -121,34 +121,6 @@
     else playChessSound('move', prefs.soundEnabled);
   }
 
-  function pickBeginnerMove(): { from: string; to: string; promotion?: string } | null {
-    const legal = chess.moves({ verbose: true });
-    if (legal.length === 0) return null;
-
-    // Weight captures/checks lightly so low-Elo bots still notice obvious takes sometimes
-    const weighted = legal.map((m) => {
-      let w = 1;
-      if (m.captured) w += 1.5;
-      if (m.san.includes('+')) w += 1;
-      return { move: m, w };
-    });
-
-    const total = weighted.reduce((sum, x) => sum + x.w, 0);
-    let r = Math.random() * total;
-    for (const item of weighted) {
-      r -= item.w;
-      if (r <= 0) {
-        return {
-          from: item.move.from,
-          to: item.move.to,
-          promotion: item.move.promotion || undefined
-        };
-      }
-    }
-    const last = legal[legal.length - 1];
-    return { from: last.from, to: last.to, promotion: last.promotion || undefined };
-  }
-
   async function triggerBotMove() {
     if (chess.isGameOver() || gameOverText) return;
     if (chess.turn() === playerColor) return;
@@ -160,7 +132,7 @@
       if (selectedBot.blunderRate && Math.random() < selectedBot.blunderRate) {
         await new Promise((r) => setTimeout(r, 250 + Math.random() * 250));
         if (gameOverText) return;
-        moveInput = pickBeginnerMove();
+        moveInput = pickWeightedMove(chess.moves({ verbose: true }));
       } else {
         const uci = await engine.getBestMove(
           chess.fen(),

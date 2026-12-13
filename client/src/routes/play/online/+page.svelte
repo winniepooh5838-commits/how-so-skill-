@@ -9,6 +9,7 @@
   import Clock from '#lib/components/Clock.svelte';
   import TimeControlDropdown from '#lib/components/TimeControlDropdown.svelte';
   import { TIME_CONTROLS } from '#lib/config';
+  import { StockfishEngine, pickWeightedMove } from '#lib/engine/stockfish';
   import { supabase, isSupabaseConfigured, calculateElo, getTimeCategory } from '#lib/supabase';
   import { auth } from '#lib/stores/auth.svelte';
   import { prefs } from '#lib/stores/preferences.svelte';
@@ -71,9 +72,33 @@
   let recentGames = $state<RecentGameRow[]>([]);
   let topPlayers = $state<TopPlayerRow[]>([]);
 
+  const FALLBACK_BOT_NAMES = [
+    'lucas_m',
+    'aria_chess',
+    'noah99',
+    'kaito_v',
+    'maya_k',
+    'theo_b',
+    'soren_x',
+    'elena_r',
+    'julian_c',
+    'zoe_t',
+    'liam_p',
+    'chloe_w',
+    'mateo_g',
+    'nina_s',
+    'felix_d',
+    'hana_y'
+  ];
+
   let queueChannel: RealtimeChannel | null = null;
   let challengeChannel: RealtimeChannel | null = null;
   let gameChannel: RealtimeChannel | null = null;
+  let queueTimeout: ReturnType<typeof setTimeout> | null = null;
+  let botMoveTimeout: ReturnType<typeof setTimeout> | null = null;
+  let botEngine: StockfishEngine | null = null;
+  let isBotMatch = $state(false);
+  let botTargetElo = 1150;
 
   // Active game state
   let gameId = $state('');
@@ -140,6 +165,14 @@
   }
 
   function cleanupChannels() {
+    if (queueTimeout) {
+      clearTimeout(queueTimeout);
+      queueTimeout = null;
+    }
+    if (botMoveTimeout) {
+      clearTimeout(botMoveTimeout);
+      botMoveTimeout = null;
+    }
     if (queueChannel && supabase) {
       void supabase.removeChannel(queueChannel);
       queueChannel = null;
@@ -174,13 +207,15 @@
       lastLocalTick = now;
       if (turn === 'w') {
         whiteTimeMs = Math.max(0, whiteTimeMs - dt);
-        if (whiteTimeMs === 0 && yourColor === 'w') {
-          void broadcastAndFinish('0-1', 'timeout');
+        if (whiteTimeMs === 0) {
+          if (yourColor === 'w') void broadcastAndFinish('0-1', 'timeout');
+          else if (isBotMatch) void persistAndFinish('0-1', 'timeout');
         }
       } else {
         blackTimeMs = Math.max(0, blackTimeMs - dt);
-        if (blackTimeMs === 0 && yourColor === 'b') {
-          void broadcastAndFinish('1-0', 'timeout');
+        if (blackTimeMs === 0) {
+          if (yourColor === 'b') void broadcastAndFinish('1-0', 'timeout');
+          else if (isBotMatch) void persistAndFinish('1-0', 'timeout');
         }
       }
     }, 100);
@@ -192,6 +227,7 @@
 
     let ratingDelta = 0;
     const isRated =
+      !isBotMatch &&
       result !== '*' &&
       moveHistory.length >= 2 &&
       Boolean(auth.user) &&
@@ -221,7 +257,7 @@
     }
 
     let savedGameId: string | undefined;
-    if (yourColor === 'w' && supabase) {
+    if ((yourColor === 'w' || isBotMatch) && supabase) {
       const { data } = await supabase
         .from('games')
         .insert({
@@ -259,16 +295,125 @@
     await persistAndFinish(result, termination);
   }
 
+  function applyBotMoveResult(from: string, to: string, promotion?: string) {
+    if (gameOver || lobbyState !== 'playing') return;
+    const botColor = yourColor === 'w' ? 'b' : 'w';
+    if (chess.turn() !== botColor) return;
+
+    const m = chess.move({ from, to, promotion: promotion || 'q' });
+    if (!m) return;
+
+    if (moveHistory.length > 0) {
+      if (m.color === 'w') whiteTimeMs += incrementMs;
+      else blackTimeMs += incrementMs;
+    }
+
+    fen = chess.fen();
+    turn = chess.turn();
+    lastLocalTick = Date.now();
+    lastMove = { from: m.from, to: m.to };
+    moveHistory = [...moveHistory, m.san];
+    fenHistory = [...fenHistory, fen];
+    viewIndex = moveHistory.length - 1;
+    incomingDrawOffer = false;
+
+    if (chess.inCheck()) playChessSound('check', prefs.soundEnabled);
+    else if (m.san.startsWith('O-O')) playChessSound('castle', prefs.soundEnabled);
+    else if (m.captured) playChessSound('capture', prefs.soundEnabled);
+    else playChessSound('move', prefs.soundEnabled);
+
+    if (chess.isGameOver()) {
+      const mover = m.color;
+      if (chess.isCheckmate()) {
+        void persistAndFinish(mover === 'w' ? '1-0' : '0-1', 'checkmate');
+      } else if (chess.isStalemate()) {
+        void persistAndFinish('1/2-1/2', 'stalemate');
+      } else if (chess.isThreefoldRepetition()) {
+        void persistAndFinish('1/2-1/2', 'repetition');
+      } else if (chess.isInsufficientMaterial()) {
+        void persistAndFinish('1/2-1/2', 'insufficient');
+      } else {
+        void persistAndFinish('1/2-1/2', 'draw');
+      }
+    }
+  }
+
+  function scheduleBotMove() {
+    if (!isBotMatch || gameOver || lobbyState !== 'playing') return;
+    const botColor = yourColor === 'w' ? 'b' : 'w';
+    if (chess.turn() !== botColor) return;
+
+    if (botMoveTimeout) clearTimeout(botMoveTimeout);
+    const botClock = botColor === 'w' ? whiteTimeMs : blackTimeMs;
+    const thinkMs = botClock < 15000 ? 250 + Math.random() * 300 : 450 + Math.random() * 950;
+
+    botMoveTimeout = setTimeout(async () => {
+      botMoveTimeout = null;
+      if (!isBotMatch || gameOver || lobbyState !== 'playing' || chess.turn() !== botColor) return;
+
+      const blunderRate =
+        botTargetElo < 1320 ? Math.max(0.08, Math.min(0.62, (1320 - botTargetElo) / 1450)) : 0;
+
+      if (Math.random() < blunderRate) {
+        const picked = pickWeightedMove(chess.moves({ verbose: true }));
+        if (picked) applyBotMoveResult(picked.from, picked.to, picked.promotion);
+        return;
+      }
+
+      if (!botEngine) botEngine = new StockfishEngine();
+      const depth = botTargetElo < 700 ? 1 : botTargetElo < 1050 ? 2 : 3;
+      const uci = await botEngine.getBestMove(
+        chess.fen(),
+        0,
+        140,
+        botTargetElo >= 1320 ? { elo: Math.min(2600, botTargetElo) } : { depth }
+      );
+      if (!uci || uci === '(none)' || gameOver || lobbyState !== 'playing') return;
+      applyBotMoveResult(uci.slice(0, 2), uci.slice(2, 4), uci.slice(4) || undefined);
+    }, thinkMs);
+  }
+
+  function startBotFallbackMatch() {
+    if (lobbyState !== 'searching') return;
+    const me = getMySummary(selectedTimeControl);
+    const candidates = FALLBACK_BOT_NAMES.filter(
+      (n) => n.toLowerCase() !== me.username.toLowerCase()
+    );
+    const botName = candidates[Math.floor(Math.random() * candidates.length)] ?? 'lucas_m';
+    const jitter = Math.floor(Math.random() * 61) - 30;
+    const botRating = Math.max(400, me.rating + jitter);
+
+    // Target ~55% expected win rate for the human player
+    botTargetElo = Math.max(400, me.rating - 40);
+
+    const botSummary: PlayerSummary = {
+      clientId: `bot_${Math.random().toString(36).slice(2, 10)}`,
+      username: botName,
+      rating: botRating
+    };
+    const p1White = Math.random() < 0.5;
+    const white = p1White ? me : botSummary;
+    const black = p1White ? botSummary : me;
+    const newGameId =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID().slice(0, 12)
+        : Math.random().toString(36).slice(2, 12);
+
+    enterGame(newGameId, white, black, selectedTimeControl, true);
+  }
+
   function enterGame(
     newGameId: string,
     white: PlayerSummary,
     black: PlayerSummary,
-    tc: string
+    tc: string,
+    botFallback = false
   ) {
     cleanupChannels();
-    if (!supabase) return;
+    if (!supabase && !botFallback) return;
 
     const { baseMs, incMs } = parseTimeControl(tc);
+    isBotMatch = botFallback;
     gameId = newGameId;
     selectedTimeControl = tc;
     whitePlayer = white;
@@ -290,6 +435,13 @@
     oppRematchVote = false;
     gameOver = null;
     lobbyState = 'playing';
+
+    if (botFallback || !supabase) {
+      playChessSound('move', prefs.soundEnabled);
+      startLocalClock();
+      if (yourColor === 'b') scheduleBotMove();
+      return;
+    }
 
     gameChannel = supabase.channel(`game:${newGameId}`, {
       config: { broadcast: { self: false } }
@@ -419,6 +571,12 @@
           await queueChannel?.track(me);
         }
       });
+
+    queueTimeout = setTimeout(() => {
+      if (lobbyState === 'searching') {
+        startBotFallbackMatch();
+      }
+    }, 20_000);
   }
 
   function leaveQueue() {
@@ -511,6 +669,8 @@
   onDestroy(() => {
     stopLocalClock();
     cleanupChannels();
+    botEngine?.destroy();
+    botEngine = null;
   });
 
   function copyInviteLink() {
@@ -546,17 +706,19 @@
       else if (m.captured) playChessSound('capture', prefs.soundEnabled);
       else playChessSound('move', prefs.soundEnabled);
 
-      void gameChannel?.send({
-        type: 'broadcast',
-        event: 'move',
-        payload: {
-          from: m.from,
-          to: m.to,
-          promotion: m.promotion,
-          whiteTimeMs: Math.round(whiteTimeMs),
-          blackTimeMs: Math.round(blackTimeMs)
-        }
-      });
+      if (!isBotMatch) {
+        void gameChannel?.send({
+          type: 'broadcast',
+          event: 'move',
+          payload: {
+            from: m.from,
+            to: m.to,
+            promotion: m.promotion,
+            whiteTimeMs: Math.round(whiteTimeMs),
+            blackTimeMs: Math.round(blackTimeMs)
+          }
+        });
+      }
 
       if (chess.isGameOver()) {
         if (chess.isCheckmate()) {
@@ -570,6 +732,8 @@
         } else {
           void persistAndFinish('1/2-1/2', 'draw');
         }
+      } else if (isBotMatch) {
+        scheduleBotMove();
       }
     } catch {
       playChessSound('illegal', prefs.soundEnabled);
@@ -577,6 +741,10 @@
   }
 
   function voteRematch() {
+    if (isBotMatch) {
+      enterGame(`${gameId}_r`, blackPlayer, whitePlayer, selectedTimeControl, true);
+      return;
+    }
     myRematchVote = true;
     void gameChannel?.send({ type: 'broadcast', event: 'rematch', payload: {} });
     if (oppRematchVote) {
