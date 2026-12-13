@@ -108,7 +108,7 @@
       style="left: {menuPos.left}px; width: {menuPos.width}px; {menuPos.top !== undefined
         ? `top: ${menuPos.top}px;`
         : `bottom: ${menuPos.bottom}px;`}"
-      class="fixed z-[60] max-h-[300px] overflow-y-auto rounded-xl bg-[#141414] border border-[#262626] p-1 shadow-2xl space-y-0.5"
+      class="fixed z-[60] max-h-[300px] overflow-y-auto rounded-xl bg-[#141414]/95 backdrop-blur-xl border border-white/[0.09] p-1 shadow-2xl space-y-0.5"
     >
       {#each TIME_CONTROLS as tc}
         {@const isSelected = tc.value === value}
