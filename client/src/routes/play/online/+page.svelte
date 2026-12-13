@@ -227,7 +227,6 @@
 
     let ratingDelta = 0;
     const isRated =
-      !isBotMatch &&
       result !== '*' &&
       moveHistory.length >= 2 &&
       Boolean(auth.user) &&
