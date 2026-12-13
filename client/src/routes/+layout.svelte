@@ -81,10 +81,10 @@
         loop
         muted
         playsinline
-        class="h-full w-full object-cover opacity-40 grayscale contrast-125 brightness-50 blur-[14px] scale-105"
+        class="h-full w-full object-cover opacity-40 grayscale contrast-125 brightness-50 blur-[8px] scale-[1.03]"
       ></video>
       <div
-        class="absolute inset-0 mix-blend-color opacity-40 backdrop-blur-sm"
+        class="absolute inset-0 mix-blend-color opacity-40"
         style="background: radial-gradient(circle at 60% 25%, #ebbbff 0%, #1a1224 55%, #0a0a0a 100%);"
       ></div>
       <div
