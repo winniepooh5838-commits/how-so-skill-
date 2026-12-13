@@ -499,11 +499,7 @@
                   ? 'bg-white/[0.12] text-white shadow-sm'
                   : 'text-neutral-400 hover:text-white'}"
               >
-                {#if opt.id === 'w'}
-                  <span class="h-2.5 w-2.5 rounded-full bg-white border border-black/30 shrink-0"></span>
-                {:else if opt.id === 'b'}
-                  <span class="h-2.5 w-2.5 rounded-full bg-[#262626] border border-white/40 shrink-0"></span>
-                {:else}
+                {#if opt.id === 'random'}
                   <Shuffle class="w-3 h-3 shrink-0" />
                 {/if}
                 <span>{opt.label}</span>
